@@ -3,6 +3,8 @@
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  padding: var(--z-safe-top) var(--z-safe-right) var(--z-safe-bottom)
+    var(--z-safe-left);
   overflow: hidden;
   background: radial-gradient(1100px 540px at 88% -12%, rgba(255, 92, 138, 0.13) 0%, transparent 62%),
     radial-gradient(900px 520px at 0% 105%, rgba(123, 97, 255, 0.1) 0%, transparent 58%),

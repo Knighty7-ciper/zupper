@@ -62,7 +62,7 @@ function SearchView({
     setCatalogError(null);
 
     const timer = window.setTimeout(() => {
-      searchCatalog(query, { limit: 20 })
+      searchCatalog(query, { limit: 60 })
         .then((tracks) => {
           if (cancelled) return;
           setCatalogResults(tracks);
@@ -162,7 +162,7 @@ function SearchView({
           <p>
             {query
               ? "Press play to stream a song from Zupper Music, or press the download icon to save it for offline listening."
-              : "Search millions of tracks, play online, and download the songs you love to your Downloads folder."}
+              : "Search the Zupper Music catalog, play online, and download the songs you love to your Downloads folder."}
           </p>
         </div>
       </div>
@@ -346,8 +346,8 @@ function SearchView({
               </div>
             ) : catalogResults.length === 0 ? (
               <p className="searchEmptyLine">
-                No downloadable songs found for “{query}”. Try another spelling
-                or a different artist.
+                No songs found for “{query}”. Try fewer words, another
+                spelling, or a different artist.
               </p>
             ) : (
               <div className="trackList">

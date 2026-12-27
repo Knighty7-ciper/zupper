@@ -1,6 +1,6 @@
 const API_BASE = "https://api.audius.co/v1";
 const APP_NAME = "Zupper";
-const CACHE_PREFIX = "zupper_music_v1_";
+const CACHE_PREFIX = "zupper_music_v2_";
 const SEARCH_CACHE_MS = 15 * 60 * 1000;
 const HOME_CACHE_MS = 45 * 60 * 1000;
 
@@ -49,10 +49,9 @@ function writeCache(key, data) {
 }
 
 function normalizeTrack(raw) {
-  if (!raw || !raw.id || raw.is_delete || raw.is_available === false) {
-    return null;
-  }
-  if (raw.is_downloadable !== true) return null;
+  if (!raw || !raw.id || raw.is_delete) return null;
+  if (raw.is_available === false || raw.is_streamable === false) return null;
+  if (raw.is_stream_gated === true) return null;
   const duration = Number(raw.duration) || 0;
   if (duration > 0 && duration > 1800) return null;
   const user = raw.user || {};
@@ -124,40 +123,60 @@ async function catalogGet(path, timeoutMs = 12000) {
   }
 }
 
-async function searchRaw(query, limit, sortByPopular) {
+async function searchRaw(query, limit, sortByPopular, offset = 0) {
   const params = new URLSearchParams({
     query,
     limit: String(limit),
     app_name: APP_NAME,
-    is_downloadable: "true",
   });
+  if (offset > 0) params.set("offset", String(offset));
   if (sortByPopular) params.set("sort_method", "popular");
   const body = await catalogGet(`/tracks/search?${params.toString()}`);
   const list = Array.isArray(body && body.data) ? body.data : [];
-  const tracks = uniqueTracks(list.map(normalizeTrack));
-  if (sortByPopular && tracks.length > 0) {
-    return tracks;
-  }
-  if (!sortByPopular) return tracks;
-  return [];
+  return uniqueTracks(list.map(normalizeTrack));
 }
 
 export async function searchCatalog(query, options = {}) {
   const clean = String(query || "").trim();
   if (clean.length < 2) return [];
-  const limit = options.limit || 20;
+  const limit = Math.max(1, options.limit || 60);
   const cacheKey = `search:${clean.toLowerCase()}`;
   if (options.force !== true) {
     const cached = readCache(cacheKey, SEARCH_CACHE_MS);
     if (cached) return cached.slice(0, limit);
   }
-  let tracks = await searchRaw(clean, 40, true);
-  if (!tracks.length) {
-    tracks = await searchRaw(clean, 40, false);
+
+  const errors = [];
+  const fetchSafe = (value, count, popular) =>
+    searchRaw(value, count, popular).catch((error) => {
+      errors.push(error);
+      return [];
+    });
+
+  // Merge popular and newest results so fewer songs are hidden.
+  const [popular, newest] = await Promise.all([
+    fetchSafe(clean, 100, true),
+    fetchSafe(clean, 100, false),
+  ]);
+  let merged = uniqueTracks(popular.concat(newest));
+
+  // A long query can be too narrow. Search single words as a fallback.
+  const words = clean
+    .split(/\s+/)
+    .filter((word) => word.length >= 3)
+    .slice(0, 3);
+  if (merged.length < 25 && words.length > 1) {
+    const extraGroups = await Promise.all(
+      words.map((word) => fetchSafe(word, 40, true))
+    );
+    extraGroups.forEach((group) => {
+      merged = uniqueTracks(merged.concat(group));
+    });
   }
-  const result = tracks.slice(0, limit);
-  writeCache(cacheKey, result);
-  return result;
+
+  if (!merged.length && errors.length) throw errors[0];
+  writeCache(cacheKey, merged);
+  return merged.slice(0, limit);
 }
 
 export async function getHomeCatalog(options = {}) {
@@ -188,7 +207,7 @@ export async function getHomeCatalog(options = {}) {
 }
 
 export async function downloadCatalogTrack(track) {
-  if (!track || !track.catalogId || !track.downloadable) {
+  if (!track || !track.catalogId) {
     throw new Error("This song is not available to download.");
   }
   const url =

@@ -172,9 +172,9 @@ function Body({
               Music for every moment. <span>Saved for every journey.</span>
             </h1>
             <p>
-              Search millions of songs and press play to stream them. Download
-              the ones you love to your Downloads folder and keep listening
-              without internet.
+              Search the Zupper Music catalog and press play to stream songs.
+              Download the ones you love to your Downloads folder and keep
+              listening without internet.
             </p>
             <div className="homeHero__actions">
               <button

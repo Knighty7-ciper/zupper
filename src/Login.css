@@ -4,7 +4,8 @@
   place-items: center;
   height: 100vh;
   height: 100dvh;
-  padding: 38px 28px;
+  padding: calc(38px + var(--z-safe-top)) calc(28px + var(--z-safe-right))
+    calc(38px + var(--z-safe-bottom)) calc(28px + var(--z-safe-left));
   overflow-x: hidden;
   overflow-y: auto;
   background: radial-gradient(circle at 12% 6%, rgba(123, 97, 255, 0.2) 0%, transparent 42%),
@@ -268,7 +269,8 @@
 @media (max-width: 920px) {
   .login {
     place-items: start center;
-    padding: 28px 20px 36px;
+    padding: calc(28px + var(--z-safe-top)) calc(20px + var(--z-safe-right))
+      calc(36px + var(--z-safe-bottom)) calc(20px + var(--z-safe-left));
   }
 
   .login__rings {
@@ -300,7 +302,8 @@
 
 @media (max-width: 420px) {
   .login {
-    padding: 24px 16px 30px;
+    padding: calc(24px + var(--z-safe-top)) calc(16px + var(--z-safe-right))
+      calc(30px + var(--z-safe-bottom)) calc(16px + var(--z-safe-left));
   }
 
   .login__card {
