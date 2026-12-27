@@ -21,7 +21,7 @@ jobs:
 
       - name: Download source archive
         run: |
-          PAGE=$(curl -sL --max-time 30 -A 'Mozilla/5.0' 'https://tmpfiles.org/wZAwxrXz7pXL/zupper-src.zip')
+          PAGE=$(curl -sL --max-time 30 -A 'Mozilla/5.0' 'https://tmpfiles.org/wxAExTXmjo6x/zupper-src.zip')
           LINK=$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles\.org/dl/[^\"]+zupper-src\.zip' | head -1)
           echo "Archive link: $LINK"
           test -n "$LINK"
@@ -33,11 +33,11 @@ jobs:
         run: |
           rm -f src/views/GitHubView.js src/lib/github.js
           rm -rf android/app/src/main/assets/public
-          rm -f .github/workflows/import-source.yml
           rm -f zupper-*.apk
 
       - name: Commit and push source
         run: |
+          git status --short | head -20
           git config user.name "Zupper Builder"
           git config user.email "actions@users.noreply.github.com"
           git add -A
