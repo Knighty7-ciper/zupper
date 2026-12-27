@@ -27,8 +27,9 @@ download Spotify-protected audio; Spotify playback stays inside Spotify.
 
 ## Run it
 
-Requirements: Node.js and npm. The scripts set the OpenSSL legacy flag needed
-by Create React App 3 on modern Node versions.
+Requirements: Node.js 24 or newer and npm. The scripts set the OpenSSL legacy
+flag needed by Create React App 3 on modern Node versions. Capacitor 9's CLI
+also needs Node 24+.
 
 ```bash
 npm install
