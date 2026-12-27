@@ -1,0 +1,25 @@
+{
+  "short_name": "Zupper",
+  "name": "Zupper — Music offline and online",
+  "description": "An offline-first music player with Spotify, local files and GitHub music downloads.",
+  "icons": [
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#100c15",
+  "background_color": "#100c15"
+}

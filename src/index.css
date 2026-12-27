@@ -1,0 +1,77 @@
+:root {
+  --z-bg: #100c15;
+  --z-bg-2: #17111f;
+  --z-panel: #1d1628;
+  --z-panel-2: #241b31;
+  --z-surface: #2d223c;
+  --z-surface-2: #392b4b;
+  --z-border: rgba(255, 255, 255, 0.09);
+  --z-border-strong: rgba(255, 255, 255, 0.16);
+  --z-text: #fbf7ff;
+  --z-muted: #b3a8c2;
+  --z-faint: #81768f;
+  --z-accent: #ff7a59;
+  --z-accent-strong: #ff8f6e;
+  --z-accent-soft: #ffd166;
+  --z-accent-glow: rgba(255, 122, 89, 0.32);
+  --z-teal: #53d8c4;
+  --z-danger: #ff5c7a;
+  --z-radius: 18px;
+  --z-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--z-bg);
+  color: var(--z-text);
+  font-family: var(--z-font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(255, 122, 89, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--z-accent-soft);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}

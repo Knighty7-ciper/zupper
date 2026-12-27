@@ -1,0 +1,92 @@
+import React, { useRef } from "react";
+import { Avatar } from "@material-ui/core";
+import SearchIcon from "@material-ui/icons/Search";
+import CloseIcon from "@material-ui/icons/Close";
+import { useStateValue } from "./StateProvider";
+import { accessUrl } from "./spotify";
+import "./Header.css";
+
+function Header() {
+  const [{ searchQuery, view, token, user }, dispatch] = useStateValue();
+  const inputRef = useRef(null);
+
+  const handleChange = (event) => {
+    const query = event.target.value;
+    dispatch({ type: "SET_SEARCH_QUERY", query });
+    if (view !== "search") {
+      dispatch({ type: "SET_VIEW", view: "search" });
+    }
+  };
+
+  const clearSearch = () => {
+    dispatch({ type: "SET_SEARCH_QUERY", query: "" });
+    if (inputRef.current) inputRef.current.focus();
+  };
+
+  const avatarSrc =
+    user && user.images && user.images[0] ? user.images[0].url : undefined;
+  const displayName = (user && (user.display_name || user.id)) || "Spotify";
+
+  return (
+    <header className="header">
+      <div className="header__left">
+        <SearchIcon className="header__searchIcon" aria-hidden="true" />
+        <input
+          ref={inputRef}
+          type="text"
+          value={searchQuery}
+          onChange={handleChange}
+          placeholder="Search songs, artists, albums"
+          aria-label="Search songs, artists and albums"
+          autoComplete="off"
+          spellCheck="false"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            className="header__clear"
+            onClick={clearSearch}
+            aria-label="Clear search"
+          >
+            <CloseIcon />
+          </button>
+        )}
+      </div>
+
+      <div className="header__right">
+        <div
+          className="header__status"
+          title={
+            token
+              ? "Spotify account linked"
+              : "Local and downloaded music plays without internet"
+          }
+        >
+          <span
+            className={`statusDot ${token ? "statusDot--on" : "statusDot--idle"}`}
+            aria-hidden="true"
+          />
+          {token ? "Spotify linked" : "Offline ready"}
+        </div>
+
+        {token && (
+          <div className="header__user" title={displayName}>
+            <Avatar className="header__avatar" alt={displayName} src={avatarSrc}>
+              {displayName.charAt(0).toUpperCase()}
+            </Avatar>
+            <span className="header__userName">{displayName}</span>
+          </div>
+        )}
+
+        {!token && (
+          <a className="btn btn--primary btn--small header__connect" href={accessUrl}>
+            <span className="header__connectFull">Connect Spotify</span>
+            <span className="header__connectShort">Spotify</span>
+          </a>
+        )}
+      </div>
+    </header>
+  );
+}
+
+export default Header;

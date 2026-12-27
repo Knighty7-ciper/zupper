@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Zupper">
+  <defs>
+    <linearGradient id="zGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7a59" />
+      <stop offset="1" stop-color="#ffd166" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="url(#zGradient)" />
+  <path d="M140 140h232v54L228 318h144v54H140v-54l144-124H140z" fill="#1b1022" />
+</svg>

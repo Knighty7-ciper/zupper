@@ -1,0 +1,38 @@
+.coverArt {
+  display: block;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--z-surface);
+}
+
+.coverArt--fallback {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.coverArt--fallback svg {
+  width: 46%;
+  height: 46%;
+  opacity: 0.9;
+}
+
+.coverArt--v0 {
+  background: linear-gradient(135deg, #ff7a59 0%, #7a3cff 100%);
+}
+
+.coverArt--v1 {
+  background: linear-gradient(135deg, #ffd166 0%, #ff5f8f 100%);
+}
+
+.coverArt--v2 {
+  background: linear-gradient(135deg, #3ed6c4 0%, #4e4bd8 100%);
+}
+
+.coverArt--v3 {
+  background: linear-gradient(135deg, #7f5af0 0%, #ff8a5b 100%);
+}

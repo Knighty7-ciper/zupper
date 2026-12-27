@@ -1,0 +1,154 @@
+.trackRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 12px;
+  transition: background 130ms ease;
+}
+
+.trackRow:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.trackRow--active {
+  background: rgba(255, 122, 89, 0.09);
+}
+
+.trackRow--active:hover {
+  background: rgba(255, 122, 89, 0.13);
+}
+
+.trackRow__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--z-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.trackRow__index {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  color: var(--z-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trackRow__art {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+}
+
+.trackRow__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.trackRow__title {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackRow--active .trackRow__title {
+  color: #ffd9ce;
+}
+
+.trackRow__sub {
+  overflow: hidden;
+  color: var(--z-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackRow__meta {
+  flex-shrink: 0;
+  min-width: 40px;
+  color: var(--z-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.trackRow__play {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--z-muted);
+  transition: background 130ms ease, color 130ms ease, transform 130ms ease;
+}
+
+.trackRow__play svg {
+  width: 19px;
+  height: 19px;
+}
+
+.trackRow__main:hover .trackRow__play,
+.trackRow--active .trackRow__play {
+  background: var(--z-accent);
+  color: #1b1022;
+  transform: scale(1.04);
+}
+
+.trackRow__remove {
+  width: 34px;
+  height: 34px;
+  margin-right: 4px;
+  opacity: 0.6;
+}
+
+.trackRow__remove svg {
+  width: 18px;
+  height: 18px;
+}
+
+.trackRow:hover .trackRow__remove,
+.trackRow__remove:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .trackRow__main {
+    gap: 9px;
+    padding: 7px 4px;
+  }
+
+  .trackRow__index,
+  .trackRow__badge {
+    display: none;
+  }
+
+  .trackRow__art {
+    width: 40px;
+    height: 40px;
+  }
+
+  .trackRow__meta {
+    min-width: 34px;
+    font-size: 11px;
+  }
+
+  .trackRow__remove {
+    margin-right: 0;
+    opacity: 0.85;
+  }
+}
