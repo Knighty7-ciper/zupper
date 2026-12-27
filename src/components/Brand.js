@@ -1,16 +1,17 @@
 import React from "react";
+import LogoMark from "./LogoMark";
 import "./Brand.css";
 
-function Brand({ size = "md", tagline = false }) {
+function Brand({ size = "md", tagline = false, wordmark = true }) {
   return (
     <div className={`brand brand--${size}`} aria-label="Zupper">
-      <span className="brand__mark" aria-hidden="true">
-        Z
-      </span>
-      <span className="brand__text">
-        zupper
-        {tagline && <small>music, your way</small>}
-      </span>
+      <LogoMark className="brand__mark" />
+      {wordmark && (
+        <span className="brand__text">
+          zupper
+          {tagline && <small>music in motion</small>}
+        </span>
+      )}
     </div>
   );
 }

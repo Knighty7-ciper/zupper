@@ -6,21 +6,27 @@ import SearchIcon from "@material-ui/icons/Search";
 import LibraryMusicIcon from "@material-ui/icons/LibraryMusic";
 import FolderOpenIcon from "@material-ui/icons/FolderOpen";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
-import GitHubIcon from "@material-ui/icons/GitHub";
+import FavoriteIcon from "@material-ui/icons/Favorite";
+import SystemUpdateAltIcon from "@material-ui/icons/SystemUpdateAlt";
 import { useStateValue } from "./StateProvider";
 import { accessUrl } from "./spotify";
 import "./Sidebar.css";
 
-function Sidebar({ onLogout }) {
-  const [{ view, libraryFilter, playlists, token, localTracks }, dispatch] =
-    useStateValue();
+function Sidebar({ onLogout, onCheckUpdates }) {
+  const [
+    { view, libraryFilter, playlists, token, localTracks, likedTracks },
+    dispatch,
+  ] = useStateValue();
 
   const go = (viewName, filter) =>
     dispatch({ type: "SET_VIEW", view: viewName, filter });
 
   const playlistItems = (playlists && playlists.items) || [];
-  const localCount = localTracks.filter((track) => track.source === "local").length;
-  const githubCount = localTracks.filter((track) => track.source === "github").length;
+  const localCount = localTracks.filter(
+    (track) => track.source === "local"
+  ).length;
+  const downloadCount = localTracks.length - localCount;
+  const likedCount = (likedTracks || []).length;
 
   return (
     <aside className="sidebar">
@@ -48,37 +54,45 @@ function Sidebar({ onLogout }) {
           badge={localTracks.length || null}
           onClick={() => go("library", "all")}
         />
-        <SidebarOption
-          Icon={FolderOpenIcon}
-          option="Local Music"
-          active={view === "library" && libraryFilter === "local"}
-          badge={localCount || null}
-          onClick={() => go("library", "local")}
-        />
-        <SidebarOption
-          Icon={CloudDownloadIcon}
-          option="Downloads"
-          active={view === "library" && libraryFilter === "github"}
-          badge={githubCount || null}
-          onClick={() => go("library", "github")}
-        />
-        <SidebarOption
-          Icon={GitHubIcon}
-          option="GitHub Source"
-          active={view === "github"}
-          onClick={() => go("github")}
-        />
       </nav>
 
       <div className="sidebar__section">
-        <strong className="sidebar__title">SPOTIFY PLAYLISTS</strong>
-        <hr />
+        <strong className="sidebar__title">COLLECTION</strong>
+        <div className="sidebar__group">
+          <SidebarOption
+            Icon={FavoriteIcon}
+            option="Liked Songs"
+            active={view === "library" && libraryFilter === "liked"}
+            badge={likedCount || null}
+            onClick={() => go("library", "liked")}
+          />
+          <SidebarOption
+            Icon={CloudDownloadIcon}
+            option="Downloads"
+            active={view === "library" && libraryFilter === "downloads"}
+            badge={downloadCount || null}
+            onClick={() => go("library", "downloads")}
+          />
+          <SidebarOption
+            Icon={FolderOpenIcon}
+            option="Local Files"
+            active={view === "library" && libraryFilter === "local"}
+            badge={localCount || null}
+            onClick={() => go("library", "local")}
+          />
+        </div>
+      </div>
+
+      <div className="sidebar__section sidebar__playlistsSection">
+        <strong className="sidebar__title">YOUR PLAYLISTS</strong>
         {token ? (
           playlistItems.length ? (
             <div className="sidebar__playlists">
               {playlistItems.slice(0, 30).map((playlist, index) => (
                 <SidebarOption
-                  key={playlist.id || `${playlist.name || "playlist"}-${index}`}
+                  key={
+                    playlist.id || `${playlist.name || "playlist"}-${index}`
+                  }
                   option={playlist.name || "Untitled playlist"}
                   title={playlist.name}
                   badge={
@@ -95,8 +109,8 @@ function Sidebar({ onLogout }) {
         ) : (
           <div className="sidebar__connect">
             <p>
-              Connect Spotify to bring back Discover Weekly, playlists and
-              remote playback.
+              Connect Spotify to see your playlists, Discover Weekly and remote
+              playback.
             </p>
             <a className="btn btn--soft btn--small btn--block" href={accessUrl}>
               Connect Spotify
@@ -123,16 +137,26 @@ function Sidebar({ onLogout }) {
         ) : (
           <div className="sidebar__status">
             <span className="statusDot statusDot--idle" aria-hidden="true" />
-            Offline mode
+            Ready offline
           </div>
         )}
         <p className="sidebar__offline">
           {localTracks.length
             ? `${localTracks.length} ${
-                localTracks.length === 1 ? "track" : "tracks"
-              } ready offline`
-            : "No offline music yet"}
+                localTracks.length === 1 ? "song" : "songs"
+              } saved on this device`
+            : "No saved music yet"}
         </p>
+        {onCheckUpdates && (
+          <button
+            type="button"
+            className="sidebar__updateBtn"
+            onClick={onCheckUpdates}
+          >
+            <SystemUpdateAltIcon />
+            Check for updates
+          </button>
+        )}
       </div>
     </aside>
   );

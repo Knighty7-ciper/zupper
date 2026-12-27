@@ -1,29 +1,38 @@
 .songRow {
-  display: grid;
-  grid-template-columns: 28px 44px minmax(0, 1fr) auto auto 28px;
+  display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0;
   width: 100%;
-  padding: 8px 12px;
+  border-radius: 12px;
+  transition: background 150ms ease;
+}
+
+.songRow:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.songRow--active {
+  background: rgba(255, 92, 138, 0.08);
+}
+
+.songRow--active:hover {
+  background: rgba(255, 92, 138, 0.12);
+}
+
+.songRow__main {
+  display: grid;
+  grid-template-columns: 24px 46px minmax(0, 1fr) auto auto 30px;
+  align-items: center;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   background: transparent;
   color: var(--z-text);
   text-align: left;
   cursor: pointer;
-  transition: background 130ms ease;
-}
-
-.songRow:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.songRow--active {
-  background: rgba(255, 122, 89, 0.09);
-}
-
-.songRow--active:hover {
-  background: rgba(255, 122, 89, 0.13);
 }
 
 .songRow__index {
@@ -35,9 +44,10 @@
 }
 
 .songRow__album {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
 }
 
 .songRow__info {
@@ -50,13 +60,13 @@
 .songRow__title {
   overflow: hidden;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .songRow--active .songRow__title {
-  color: #ffd9ce;
+  color: #ffd6e3;
 }
 
 .songRow__sub {
@@ -67,15 +77,9 @@
   white-space: nowrap;
 }
 
-.songRow__badge {
-  border: 1px solid rgba(83, 216, 196, 0.2);
-  background: rgba(83, 216, 196, 0.09);
-  color: #9bf0e4;
-}
-
 .songRow__duration {
   color: var(--z-faint);
-  font-size: 12px;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -83,14 +87,14 @@
 .songRow__playIcon {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--z-accent);
-  color: #1b1022;
+  background: var(--z-accent-soft);
+  color: #1a1024;
   opacity: 0;
   transform: scale(0.85);
-  transition: opacity 130ms ease, transform 130ms ease;
+  transition: opacity 150ms ease, transform 150ms ease;
 }
 
 .songRow__playIcon svg {
@@ -99,9 +103,31 @@
 }
 
 .songRow:hover .songRow__playIcon,
-.songRow:focus-visible .songRow__playIcon {
+.songRow:focus-within .songRow__playIcon {
   opacity: 1;
   transform: scale(1);
+}
+
+.songRow__like {
+  width: 34px;
+  height: 34px;
+  margin-right: 4px;
+  opacity: 0.58;
+}
+
+.songRow__like svg {
+  width: 18px;
+  height: 18px;
+}
+
+.songRow__like.is-liked {
+  color: var(--z-accent);
+  opacity: 1;
+}
+
+.songRow:hover .songRow__like,
+.songRow__like:focus-visible {
+  opacity: 1;
 }
 
 .playingBars {
@@ -141,26 +167,35 @@
   }
 }
 
-@media (max-width: 600px) {
-  .songRow {
-    grid-template-columns: 22px 40px minmax(0, 1fr) auto 28px;
+@media (max-width: 640px) {
+  .songRow__main {
+    grid-template-columns: 40px minmax(0, 1fr) auto 30px;
     gap: 9px;
     padding: 7px 6px;
   }
 
-  .songRow__album {
-    width: 40px;
-    height: 40px;
-  }
-
+  .songRow__index,
   .songRow__badge {
     display: none;
+  }
+
+  .songRow__album {
+    width: 43px;
+    height: 43px;
+    border-radius: 9px;
   }
 
   .songRow__playIcon {
     opacity: 1;
     transform: none;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .songRow__like {
+    width: 31px;
+    height: 31px;
+    margin-right: 0;
+    opacity: 0.85;
   }
 }

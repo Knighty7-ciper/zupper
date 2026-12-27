@@ -1,0 +1,125 @@
+.updatePrompt {
+  position: fixed;
+  right: 22px;
+  bottom: 112px;
+  z-index: 3800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(410px, calc(100vw - 32px));
+  padding: 12px 12px 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(20, 20, 29, 0.94);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  animation: updatePromptIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.updatePrompt__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--z-accent-grad);
+  color: #160c18;
+  box-shadow: 0 8px 22px var(--z-accent-glow);
+}
+
+.updatePrompt__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.updatePrompt__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.updatePrompt__title {
+  overflow: hidden;
+  font-family: var(--z-font-display);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.updatePrompt__sub {
+  color: var(--z-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.updatePrompt__track {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.updatePrompt__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--z-accent-grad);
+  transition: width 180ms ease;
+}
+
+.updatePrompt__action {
+  flex-shrink: 0;
+}
+
+.updatePrompt__close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--z-faint);
+  cursor: pointer;
+}
+
+.updatePrompt__close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--z-text);
+}
+
+.updatePrompt__close svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes updatePromptIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 760px) {
+  .updatePrompt {
+    right: 12px;
+    bottom: 98px;
+    left: 12px;
+    width: auto;
+  }
+}

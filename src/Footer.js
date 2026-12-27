@@ -3,6 +3,7 @@ import { Slider } from "@material-ui/core";
 import { useStateValue } from "./StateProvider";
 import CoverArt from "./components/CoverArt";
 import { formatTime } from "./lib/media";
+import { isTrackLiked, normalizeTrackForLike } from "./lib/tracks";
 import PlayArrowIcon from "@material-ui/icons/PlayArrow";
 import PauseIcon from "@material-ui/icons/Pause";
 import SkipPreviousIcon from "@material-ui/icons/SkipPrevious";
@@ -13,6 +14,8 @@ import RepeatOneIcon from "@material-ui/icons/RepeatOne";
 import VolumeDownIcon from "@material-ui/icons/VolumeDown";
 import VolumeOffIcon from "@material-ui/icons/VolumeOff";
 import QueueMusicIcon from "@material-ui/icons/QueueMusic";
+import FavoriteIcon from "@material-ui/icons/Favorite";
+import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import "./Footer.css";
 
 function Footer({
@@ -24,6 +27,8 @@ function Footer({
   onVolumeCommit,
   onToggleShuffle,
   onCycleRepeat,
+  onToggleLike,
+  likedTracks,
 }) {
   const [
     {
@@ -72,10 +77,15 @@ function Footer({
     ? spotifyTrack.id
     : "zupper";
 
-  const duration =
-    localDuration || (localTrack && localTrack.duration) || 0;
-  const progress =
-    duration > 0 ? Math.min(localProgress || 0, duration) : 0;
+  const likeTrack = localTrack
+    ? localTrack
+    : spotifyTrack
+    ? normalizeTrackForLike(spotifyTrack)
+    : null;
+  const liked = likeTrack ? isTrackLiked(likedTracks, likeTrack) : false;
+
+  const duration = localDuration || (localTrack && localTrack.duration) || 0;
+  const progress = duration > 0 ? Math.min(localProgress || 0, duration) : 0;
   const queueLength = queueIds ? queueIds.length : 0;
 
   const handleMute = () => {
@@ -97,19 +107,29 @@ function Footer({
         {title ? (
           <div className="footer__songInfo">
             <span className="footer__sourceTag">
-              {isLocal ? "Offline" : "Spotify"}
+              {isLocal ? "Playing offline" : "Playing on Spotify"}
             </span>
             <h4 title={title}>{title}</h4>
             <p title={artist}>{artist || "Unknown artist"}</p>
           </div>
         ) : (
           <div className="footer__songInfo">
-            <span className="footer__sourceTag">
-              {isLocal ? "Offline player" : "Spotify"}
-            </span>
-            <h4>No song is playing</h4>
-            <p>Pick a track to start</p>
+            <span className="footer__sourceTag">Zupper</span>
+            <h4>Nothing playing yet</h4>
+            <p>Pick a song to start listening</p>
           </div>
+        )}
+        {likeTrack && onToggleLike && (
+          <button
+            type="button"
+            className={`footer__like${liked ? " is-liked" : ""}`}
+            onClick={() => onToggleLike(likeTrack)}
+            aria-label={liked ? "Remove from Liked Songs" : "Add to Liked Songs"}
+            aria-pressed={liked}
+            title={liked ? "Liked" : "Add to Liked Songs"}
+          >
+            {liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+          </button>
         )}
       </div>
 
@@ -194,7 +214,7 @@ function Footer({
               ? spotifyTrack
                 ? "Playing on Spotify"
                 : "Spotify is connected"
-              : "Offline player"}
+              : "Ready to play"}
           </div>
         )}
       </div>
@@ -204,7 +224,9 @@ function Footer({
           className="footer__queue"
           title={
             queueLength
-              ? `${queueLength} ${queueLength === 1 ? "track" : "tracks"} in queue`
+              ? `${queueLength} ${
+                  queueLength === 1 ? "song" : "songs"
+                } in queue`
               : "Queue is empty"
           }
         >

@@ -3,9 +3,9 @@ import Brand from "./components/Brand";
 import { accessUrl } from "./spotify";
 import ArrowForwardIcon from "@material-ui/icons/ArrowForward";
 import OfflineBoltIcon from "@material-ui/icons/OfflineBolt";
-import FolderOpenIcon from "@material-ui/icons/FolderOpen";
-import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
+import FavoriteIcon from "@material-ui/icons/Favorite";
 import MusicNoteIcon from "@material-ui/icons/MusicNote";
+import SearchIcon from "@material-ui/icons/Search";
 import ErrorOutlineIcon from "@material-ui/icons/ErrorOutline";
 import "./Login.css";
 
@@ -14,37 +14,47 @@ function Login({ onOffline, authError }) {
     <div className="login">
       <div className="login__glow login__glow--one" aria-hidden="true" />
       <div className="login__glow login__glow--two" aria-hidden="true" />
+      <div className="login__rings" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+
       <div className="login__panel">
         <section className="login__intro">
           <Brand size="xl" tagline />
-          <span className="eyebrow login__eyebrow">OFFLINE-FIRST MUSIC</span>
+          <span className="eyebrow login__eyebrow">MUSIC IN MOTION</span>
           <h1>
-            Your music.
+            Find it. Play it.
             <br />
-            <span>No signal needed.</span>
+            <span>Keep it forever.</span>
           </h1>
           <p className="login__copy">
-            Zupper keeps Spotify, local files and GitHub music in one player.
-            Download songs for offline listening, or play what is already on
-            this device.
+            Zupper is a music player built for the way you listen. Search
+            millions of songs, save them offline automatically, and bring your
+            local files and Spotify along.
           </p>
           <ul className="login__features">
             <li>
               <span className="login__featureIcon">
-                <FolderOpenIcon />
+                <SearchIcon />
               </span>
               <span>
-                <strong>Play local music</strong>
-                <small>MP3, WAV, OGG, M4A, FLAC, AAC and OPUS files.</small>
+                <strong>Find any song</strong>
+                <small>
+                  Play from Zupper Music and save it to this device in one tap.
+                </small>
               </span>
             </li>
             <li>
               <span className="login__featureIcon">
-                <CloudDownloadIcon />
+                <FavoriteIcon />
               </span>
               <span>
-                <strong>Save GitHub tracks offline</strong>
-                <small>Load a public repo and download tracks to this device.</small>
+                <strong>Downloads that happen for you</strong>
+                <small>
+                  Press play or tap the heart. Zupper keeps the music close.
+                </small>
               </span>
             </li>
             <li>
@@ -52,19 +62,21 @@ function Login({ onOffline, authError }) {
                 <MusicNoteIcon />
               </span>
               <span>
-                <strong>Keep your Spotify</strong>
-                <small>Discover Weekly, playlists and remote playback stay here.</small>
+                <strong>Spotify when you want it</strong>
+                <small>
+                  Connect for playlists, Discover Weekly and remote playback.
+                </small>
               </span>
             </li>
           </ul>
         </section>
 
         <section className="login__card">
-          <span className="eyebrow">WELCOME</span>
+          <span className="eyebrow">WELCOME TO ZUPPER</span>
           <h2>Start listening</h2>
           <p className="login__cardCopy">
-            Spotify is optional. Open Zupper offline to play local and
-            downloaded music with no account.
+            Open Zupper right away. No account needed. Connect Spotify only if
+            you want your playlists and Discover Weekly.
           </p>
 
           {authError && (
@@ -74,34 +86,37 @@ function Login({ onOffline, authError }) {
             </div>
           )}
 
-          <a className="btn btn--primary btn--block login__button" href={accessUrl}>
-            Continue with Spotify
-            <ArrowForwardIcon />
-          </a>
           <button
             type="button"
-            className="btn btn--ghost btn--block login__button"
+            className="btn btn--primary btn--block login__button"
             onClick={onOffline}
           >
             <OfflineBoltIcon />
-            Open Zupper offline
+            Open Zupper
+            <ArrowForwardIcon />
           </button>
+          <a
+            className="btn btn--ghost btn--block login__button"
+            href={accessUrl}
+          >
+            Continue with Spotify
+          </a>
 
           <div className="login__divider">
-            <span>Ready on day one</span>
+            <span>Everything in one player</span>
           </div>
 
           <div className="login__pills">
+            <span>Millions of songs</span>
+            <span>Offline listening</span>
             <span>Local files</span>
-            <span>GitHub downloads</span>
-            <span>Offline playback</span>
-            <span>Capacitor ready</span>
+            <span>Automatic updates</span>
           </div>
 
           <p className="login__fineprint">
             Spotify playback needs a Spotify account, Premium for remote
-            control and an active Spotify device. Local and downloaded music
-            plays without Spotify.
+            control, and an active Spotify device. Zupper Music and local files
+            work without Spotify.
           </p>
         </section>
       </div>

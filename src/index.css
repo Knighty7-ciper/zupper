@@ -1,24 +1,27 @@
 :root {
-  --z-bg: #100c15;
-  --z-bg-2: #17111f;
-  --z-panel: #1d1628;
-  --z-panel-2: #241b31;
-  --z-surface: #2d223c;
-  --z-surface-2: #392b4b;
-  --z-border: rgba(255, 255, 255, 0.09);
-  --z-border-strong: rgba(255, 255, 255, 0.16);
-  --z-text: #fbf7ff;
-  --z-muted: #b3a8c2;
-  --z-faint: #81768f;
-  --z-accent: #ff7a59;
-  --z-accent-strong: #ff8f6e;
+  --z-bg: #07070b;
+  --z-bg-2: #0c0c12;
+  --z-panel: #111118;
+  --z-panel-2: #17171f;
+  --z-surface: #1e1e29;
+  --z-surface-2: #2a2a38;
+  --z-border: rgba(255, 255, 255, 0.075);
+  --z-border-strong: rgba(255, 255, 255, 0.15);
+  --z-text: #f7f5fb;
+  --z-muted: #a6a2b8;
+  --z-faint: #757187;
+  --z-accent: #ff5c8a;
+  --z-accent-strong: #ff7a9e;
   --z-accent-soft: #ffd166;
-  --z-accent-glow: rgba(255, 122, 89, 0.32);
-  --z-teal: #53d8c4;
+  --z-accent-glow: rgba(255, 92, 138, 0.28);
+  --z-accent-grad: linear-gradient(135deg, #ff9b6a 0%, #ff5c8a 48%, #7b61ff 100%);
+  --z-teal: #5be7c4;
   --z-danger: #ff5c7a;
   --z-radius: 18px;
-  --z-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --z-font: "Manrope Variable", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --z-font-display: "Sora Variable", "Manrope Variable", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 *,
@@ -43,6 +46,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -52,6 +56,7 @@ input {
 
 button {
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 a {
@@ -62,8 +67,31 @@ img {
   max-width: 100%;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 99px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 ::selection {
-  background: rgba(255, 122, 89, 0.35);
+  background: rgba(255, 92, 138, 0.35);
   color: #fff;
 }
 
@@ -74,4 +102,15 @@ img {
 
 code {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

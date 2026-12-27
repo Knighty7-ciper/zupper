@@ -6,7 +6,7 @@ import Body from "./Body";
 import Footer from "./Footer";
 import SearchView from "./views/SearchView";
 import LibraryView from "./views/LibraryView";
-import GitHubView from "./views/GitHubView";
+import UpdatePrompt from "./components/UpdatePrompt";
 import { showToast } from "./components/Toast";
 import {
   AUDIO_ACCEPT,
@@ -22,9 +22,14 @@ import {
   saveTrack,
 } from "./lib/localDb";
 import {
-  buildGithubTrack,
-  downloadGithubFile,
-} from "./lib/github";
+  buildCatalogLocalTrack,
+  downloadCatalogTrack,
+} from "./lib/catalog";
+import {
+  normalizeTrackForLike,
+  spotifyFromLiked,
+} from "./lib/tracks";
+import { useAppUpdate } from "./lib/appUpdate";
 import "./Player.css";
 
 function tracksForQueue(queueIds, localTracks) {
@@ -35,10 +40,11 @@ function tracksForQueue(queueIds, localTracks) {
 
 function Player({ spotify }) {
   const [state, dispatch] = useStateValue();
-  const { view, volume } = state;
+  const { view, volume, likedTracks } = state;
 
   const [hydrated, setHydrated] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [savingIds, setSavingIds] = useState({});
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -59,11 +65,35 @@ function Player({ spotify }) {
   const endedRef = useRef(() => {});
   const fileInputRef = useRef(null);
   const mountedRef = useRef(true);
+  const downloadingCatalogRef = useRef(new Set());
 
   const notify = useCallback(
     (message, tone = "info") => showToast(dispatch, message, tone),
     [dispatch]
   );
+
+  const update = useAppUpdate(notify);
+
+  const setSaving = useCallback((id, active) => {
+    if (!id) return;
+    setSavingIds((previous) => {
+      const next = Object.assign({}, previous);
+      if (active) next[id] = true;
+      else delete next[id];
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        "zupper_liked_tracks",
+        JSON.stringify(likedTracks || [])
+      );
+    } catch (error) {
+      // Likes still work in memory when storage is blocked.
+    }
+  }, [likedTracks]);
 
   const navigate = useCallback(
     (viewName, filter) => {
@@ -201,6 +231,94 @@ function Player({ spotify }) {
       startLocalPlayback(track, queue, index);
     },
     [startLocalPlayback]
+  );
+
+  const findSavedCatalogTrack = useCallback((catalogTrack, tracks) => {
+    if (!catalogTrack) return null;
+    return (tracks || []).find(
+      (track) =>
+        (track.sourceKey && track.sourceKey === catalogTrack.sourceKey) ||
+        (track.catalogId && track.catalogId === catalogTrack.catalogId) ||
+        track.id === catalogTrack.id
+    );
+  }, []);
+
+  const ensureCatalogSaved = useCallback(
+    async (catalogTrack, options = {}) => {
+      if (!catalogTrack || catalogTrack.source !== "catalog") return null;
+      const current = stateRef.current;
+      const existing = findSavedCatalogTrack(
+        catalogTrack,
+        current.localTracks
+      );
+      if (existing) return existing;
+
+      if (downloadingCatalogRef.current.has(catalogTrack.catalogId)) {
+        if (!options.quiet) {
+          notify(`"${catalogTrack.title}" is already being saved.`, "info");
+        }
+        return null;
+      }
+
+      downloadingCatalogRef.current.add(catalogTrack.catalogId);
+      setSaving(catalogTrack.id, true);
+      try {
+        if (!options.quiet) {
+          notify(
+            `Saving "${catalogTrack.title}" for offline listening…`,
+            "info"
+          );
+        }
+        const blob = await downloadCatalogTrack(catalogTrack);
+        const meta = buildCatalogLocalTrack(catalogTrack, blob);
+        const saved = await saveTrack(meta, blob);
+        dispatch({ type: "ADD_LOCAL_TRACK", track: saved });
+        if (!options.quiet) {
+          notify(
+            `"${catalogTrack.title}" is saved and ready offline.`,
+            "success"
+          );
+        }
+        return saved;
+      } catch (error) {
+        notify(
+          error && error.message
+            ? error.message
+            : `Could not save "${catalogTrack.title}".`,
+          "error"
+        );
+        return null;
+      } finally {
+        downloadingCatalogRef.current.delete(catalogTrack.catalogId);
+        if (mountedRef.current) setSaving(catalogTrack.id, false);
+      }
+    },
+    [dispatch, findSavedCatalogTrack, notify, setSaving]
+  );
+
+  const handlePlayCatalog = useCallback(
+    async (catalogTrack) => {
+      if (!catalogTrack) return;
+      const current = stateRef.current;
+      const existing = findSavedCatalogTrack(
+        catalogTrack,
+        current.localTracks
+      );
+      if (existing) {
+        handlePlayLocal(existing, current.localTracks);
+        return;
+      }
+      const saved = await ensureCatalogSaved(catalogTrack);
+      if (!saved) return;
+      const nextTracks = [
+        saved,
+        ...stateRef.current.localTracks.filter(
+          (track) => track.id !== saved.id
+        ),
+      ];
+      startLocalPlayback(saved, nextTracks, 0);
+    },
+    [ensureCatalogSaved, findSavedCatalogTrack, handlePlayLocal, startLocalPlayback]
   );
 
   const advanceLocal = useCallback(
@@ -396,7 +514,10 @@ function Player({ spotify }) {
       handlePlayLocal(tracks[0], tracks);
       return;
     }
-    notify("Add local music or download a GitHub track first.", "info");
+    notify(
+      "Find a song in Search or add music from this device first.",
+      "info"
+    );
   }, [dispatch, handlePlayLocal, notify, spotify]);
 
   const handlePlaySpotifyTrack = useCallback(
@@ -424,6 +545,63 @@ function Player({ spotify }) {
         });
     },
     [dispatch, notify, spotify]
+  );
+
+  const handlePlayTrack = useCallback(
+    (track) => {
+      if (!track) return;
+      const current = stateRef.current;
+      if (track.source === "spotify" || track.spotifyId) {
+        handlePlaySpotifyTrack(spotifyFromLiked(track));
+        return;
+      }
+      const local = current.localTracks.find((item) => item.id === track.id);
+      if (track.source === "catalog") {
+        handlePlayCatalog(track);
+        return;
+      }
+      if (!local && track.catalogId) {
+        handlePlayCatalog(Object.assign({}, track, { source: "catalog" }));
+        return;
+      }
+      handlePlayLocal(local || track, current.localTracks);
+    },
+    [handlePlayCatalog, handlePlayLocal, handlePlaySpotifyTrack]
+  );
+
+  const handleToggleLike = useCallback(
+    (track) => {
+      if (!track) return;
+      const normalized = normalizeTrackForLike(track);
+      if (!normalized || !normalized.id) return;
+      const current = stateRef.current;
+      const isLikedNow = current.likedTracks.some(
+        (item) => item.id === normalized.id
+      );
+      dispatch({ type: "TOGGLE_LIKED", track: normalized });
+      if (isLikedNow) {
+        notify(`Removed "${normalized.title}" from Liked Songs.`, "info");
+        return;
+      }
+      notify(`Added "${normalized.title}" to Liked Songs.`, "success");
+      if (normalized.source === "catalog" && normalized.catalogId) {
+        const alreadySaved = current.localTracks.some(
+          (item) =>
+            item.id === normalized.id ||
+            (item.sourceKey && item.sourceKey === normalized.sourceKey)
+        );
+        if (!alreadySaved) {
+          ensureCatalogSaved(
+            Object.assign({}, normalized, {
+              source: "catalog",
+              downloadable: true,
+            }),
+            { quiet: true }
+          );
+        }
+      }
+    },
+    [dispatch, ensureCatalogSaved, notify]
   );
 
   const handlePlayDiscover = useCallback(
@@ -640,17 +818,6 @@ function Player({ spotify }) {
     [dispatch, notify]
   );
 
-  const handleDownloadGithubTrack = useCallback(
-    async (catalogTrack) => {
-      const blob = await downloadGithubFile(catalogTrack);
-      const meta = buildGithubTrack(catalogTrack, blob);
-      const saved = await saveTrack(meta, blob);
-      dispatch({ type: "ADD_LOCAL_TRACK", track: saved });
-      return saved;
-    },
-    [dispatch]
-  );
-
   const handleRemoveTrack = useCallback(
     async (track) => {
       const current = stateRef.current;
@@ -680,6 +847,12 @@ function Player({ spotify }) {
       try {
         await removeTrack(track);
         dispatch({ type: "REMOVE_LOCAL_TRACK", id: track.id });
+        if (
+          track.source === "local" &&
+          current.likedTracks.some((item) => item.id === track.id)
+        ) {
+          dispatch({ type: "REMOVE_LIKED", id: track.id });
+        }
         notify(
           `Removed "${track.title}" from your offline library.`,
           "info"
@@ -699,11 +872,14 @@ function Player({ spotify }) {
   return (
     <div className="player">
       <div className="player__body">
-        <Sidebar onLogout={handleLogoutSpotify} />
+        <Sidebar
+          onLogout={handleLogoutSpotify}
+          onCheckUpdates={update.checkNow}
+        />
         <div className="player__main">
           <Header />
           <div className="player__view">
-            {!hydrated && view !== "github" ? (
+            {!hydrated ? (
               <div className="viewLoading">
                 <span className="spinner" />
                 Loading your offline library…
@@ -715,6 +891,10 @@ function Player({ spotify }) {
                     onPlayDiscover={handlePlayDiscover}
                     onPlaySpotifyTrack={handlePlaySpotifyTrack}
                     onPlayLocal={handlePlayLocal}
+                    onPlayCatalog={handlePlayCatalog}
+                    onToggleLike={handleToggleLike}
+                    likedTracks={likedTracks}
+                    busyIds={savingIds}
                     onImportLocal={openFilePicker}
                     onNavigate={navigate}
                     importing={importing}
@@ -724,6 +904,10 @@ function Player({ spotify }) {
                   <SearchView
                     onPlayLocal={handlePlayLocal}
                     onPlaySpotifyTrack={handlePlaySpotifyTrack}
+                    onPlayCatalog={handlePlayCatalog}
+                    onToggleLike={handleToggleLike}
+                    likedTracks={likedTracks}
+                    busyIds={savingIds}
                     onImportLocal={openFilePicker}
                     onNavigate={navigate}
                     importing={importing}
@@ -732,16 +916,14 @@ function Player({ spotify }) {
                 {view === "library" && (
                   <LibraryView
                     onPlayLocal={handlePlayLocal}
+                    onPlayTrack={handlePlayTrack}
+                    onToggleLike={handleToggleLike}
+                    likedTracks={likedTracks}
+                    busyIds={savingIds}
                     onImportLocal={openFilePicker}
                     onRemoveTrack={handleRemoveTrack}
                     onNavigate={navigate}
                     importing={importing}
-                  />
-                )}
-                {view === "github" && (
-                  <GitHubView
-                    onDownloadTrack={handleDownloadGithubTrack}
-                    onPlayLocal={handlePlayLocal}
                   />
                 )}
               </>
@@ -759,7 +941,11 @@ function Player({ spotify }) {
         onVolumeCommit={handleVolumeCommit}
         onToggleShuffle={handleToggleShuffle}
         onCycleRepeat={handleCycleRepeat}
+        onToggleLike={handleToggleLike}
+        likedTracks={likedTracks}
       />
+
+      <UpdatePrompt update={update} />
 
       <input
         ref={fileInputRef}

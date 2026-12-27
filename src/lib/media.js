@@ -111,10 +111,6 @@ export function cleanTitleFromFileName(fileName) {
     .join(" ");
 }
 
-export function humanizeRepoName(repoName) {
-  return cleanTitleFromFileName(repoName || "GitHub");
-}
-
 export function hashString(value) {
   let hash = 2166136261;
   const text = String(value || "");

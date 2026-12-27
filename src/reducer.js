@@ -10,6 +10,16 @@ function readStored(key) {
   }
 }
 
+function readLikedTracks() {
+  try {
+    const parsed = JSON.parse(readStored("zupper_liked_tracks") || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((track) => track && track.id);
+  } catch (error) {
+    return [];
+  }
+}
+
 const savedToken = readStored(TOKEN_KEY);
 
 export const initialState = {
@@ -29,6 +39,7 @@ export const initialState = {
   libraryFilter: "all",
 
   localTracks: [],
+  likedTracks: readLikedTracks(),
   localCurrentId: null,
   playbackSource: "local",
   localProgress: 0,
@@ -109,8 +120,28 @@ const reducer = (state, action) => {
     case "SET_LIBRARY_FILTER":
       return { ...state, libraryFilter: action.filter };
 
+    case "REMOVE_LIKED":
+      return {
+        ...state,
+        likedTracks: state.likedTracks.filter(
+          (item) => item.id !== action.id
+        ),
+      };
+
     case "SET_LOCAL_TRACKS":
       return { ...state, localTracks: action.tracks };
+
+    case "TOGGLE_LIKED": {
+      const track = action.track;
+      if (!track || !track.id) return state;
+      const exists = state.likedTracks.some((item) => item.id === track.id);
+      return {
+        ...state,
+        likedTracks: exists
+          ? state.likedTracks.filter((item) => item.id !== track.id)
+          : [track, ...state.likedTracks],
+      };
+    }
 
     case "ADD_LOCAL_TRACK": {
       const exists = state.localTracks.some(

@@ -3,31 +3,47 @@ import CoverArt from "./components/CoverArt";
 import PlayArrowIcon from "@material-ui/icons/PlayArrow";
 import GraphicEqIcon from "@material-ui/icons/GraphicEq";
 import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
+import FavoriteIcon from "@material-ui/icons/Favorite";
+import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import "./TrackRow.css";
+
+function badgeFor(track) {
+  if (track.source === "local") return { label: "Local", className: "local" };
+  if (track.source === "catalog") return { label: "Zupper", className: "catalog" };
+  if (track.source === "spotify") return { label: "Spotify", className: "spotify" };
+  return { label: "Offline", className: "saved" };
+}
 
 function TrackRow({
   track,
   index,
   isCurrent = false,
   isPlaying = false,
+  isLiked = false,
+  busy = false,
   onPlay,
   onRemove,
+  onToggleLike,
   meta,
 }) {
   if (!track) return null;
-  const badge = track.source === "github" ? "GitHub" : "Local";
-  const badgeClass = track.source === "github" ? "github" : "local";
+  const badge = badgeFor(track);
   const subtitle = [track.artist, track.album]
     .filter((value, position, list) => value && list.indexOf(value) === position)
-    .join(" • ");
+    .join(" · ");
 
   return (
-    <div className={`trackRow${isCurrent ? " trackRow--active" : ""}`}>
+    <div
+      className={`trackRow${isCurrent ? " trackRow--active" : ""}${
+        busy ? " trackRow--busy" : ""
+      }`}
+    >
       <button
         type="button"
         className="trackRow__main"
         onClick={onPlay}
-        title={`Play ${track.title || "track"}`}
+        disabled={busy}
+        title={`Play ${track.title || "song"}`}
       >
         {typeof index === "number" && (
           <span className="trackRow__index">
@@ -52,20 +68,42 @@ function TrackRow({
           <span className="trackRow__title">{track.title || "Untitled"}</span>
           <span className="trackRow__sub">{subtitle || "Unknown artist"}</span>
         </span>
-        <span className={`badge badge--${badgeClass} trackRow__badge`}>
-          {badge}
+        <span className={`badge badge--${badge.className} trackRow__badge`}>
+          {badge.label}
         </span>
         {meta && <span className="trackRow__meta">{meta}</span>}
         <span className="trackRow__play" aria-hidden="true">
-          {isCurrent && isPlaying ? <GraphicEqIcon /> : <PlayArrowIcon />}
+          {busy ? (
+            <span className="spinner spinner--tiny" />
+          ) : isCurrent && isPlaying ? (
+            <GraphicEqIcon />
+          ) : (
+            <PlayArrowIcon />
+          )}
         </span>
       </button>
+      {onToggleLike && (
+        <button
+          type="button"
+          className={`iconBtn trackRow__like${isLiked ? " is-liked" : ""}`}
+          onClick={() => onToggleLike(track)}
+          aria-label={
+            isLiked
+              ? `Remove ${track.title || "song"} from Liked Songs`
+              : `Add ${track.title || "song"} to Liked Songs`
+          }
+          aria-pressed={isLiked}
+          title={isLiked ? "Remove from Liked Songs" : "Add to Liked Songs"}
+        >
+          {isLiked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+        </button>
+      )}
       {onRemove && (
         <button
           type="button"
           className="iconBtn trackRow__remove"
           onClick={onRemove}
-          aria-label={`Remove ${track.title || "track"}`}
+          aria-label={`Remove ${track.title || "song"}`}
           title="Remove from this device"
         >
           <DeleteOutlineIcon />

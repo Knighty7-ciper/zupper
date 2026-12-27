@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Dialog,
   DialogActions,
@@ -7,23 +7,20 @@ import {
 } from "@material-ui/core";
 import { useStateValue } from "../StateProvider";
 import TrackRow from "../TrackRow";
-import { storageAdapterLabel } from "../lib/localDb";
 import { formatBytes, formatTime } from "../lib/media";
+import { isTrackLiked } from "../lib/tracks";
 import AddIcon from "@material-ui/icons/Add";
-import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
+import FavoriteIcon from "@material-ui/icons/Favorite";
 import FolderOpenIcon from "@material-ui/icons/FolderOpen";
-import GitHubIcon from "@material-ui/icons/GitHub";
 import LibraryMusicIcon from "@material-ui/icons/LibraryMusic";
 import "./Views.css";
 
-const FILTERS = [
-  { key: "all", label: "All songs" },
-  { key: "local", label: "Local files" },
-  { key: "github", label: "GitHub downloads" },
-];
-
 function LibraryView({
   onPlayLocal,
+  onPlayTrack,
+  onToggleLike,
+  likedTracks,
+  busyIds,
   onImportLocal,
   onRemoveTrack,
   onNavigate,
@@ -47,21 +44,47 @@ function LibraryView({
   const localCount = localTracks.filter(
     (track) => track.source === "local"
   ).length;
-  const githubCount = localTracks.length - localCount;
-  const counts = { all: localTracks.length, local: localCount, github: githubCount };
+  const downloadCount = localTracks.length - localCount;
+  const likedCount = (likedTracks || []).length;
+
+  const counts = {
+    all: localTracks.length,
+    downloads: downloadCount,
+    local: localCount,
+    liked: likedCount,
+  };
+
+  const filters = [
+    { key: "all", label: "All songs" },
+    { key: "downloads", label: "Downloads" },
+    { key: "local", label: "Local files" },
+    { key: "liked", label: "Liked" },
+  ];
+
+  const activeFilter = counts[libraryFilter] !== undefined ? libraryFilter : "all";
+
+  const filtered = useMemo(() => {
+    if (activeFilter === "all") return localTracks;
+    if (activeFilter === "downloads") {
+      return localTracks.filter((track) => track.source !== "local");
+    }
+    if (activeFilter === "local") {
+      return localTracks.filter((track) => track.source === "local");
+    }
+    return (likedTracks || []).map((liked) => {
+      const saved = localTracks.find(
+        (track) =>
+          track.id === liked.id ||
+          (liked.sourceKey && track.sourceKey === liked.sourceKey)
+      );
+      return saved ? Object.assign({}, liked, saved, { _saved: true }) : liked;
+    });
+  }, [activeFilter, likedTracks, localTracks]);
+
   const totalSize = localTracks.reduce(
     (sum, track) => sum + (track.size || 0),
     0
   );
-
-  const filtered =
-    libraryFilter === "all"
-      ? localTracks
-      : localTracks.filter((track) =>
-          libraryFilter === "local"
-            ? track.source === "local"
-            : track.source === "github"
-        );
 
   const confirmDelete = async () => {
     if (!pendingDelete || deleting) return;
@@ -74,35 +97,51 @@ function LibraryView({
   };
 
   const emptyState =
-    libraryFilter === "local"
+    activeFilter === "local"
       ? {
           icon: <FolderOpenIcon />,
           title: "No local files yet",
-          text: "Choose audio files from this device. Zupper saves a copy so they play offline.",
+          text: "Choose songs from this device. Zupper keeps a copy so they play offline.",
         }
-      : libraryFilter === "github"
+      : activeFilter === "downloads"
       ? {
-          icon: <GitHubIcon />,
-          title: "No GitHub downloads yet",
-          text: "Load a public repo with audio files and save tracks to this device for offline listening.",
+          icon: <LibraryMusicIcon />,
+          title: "No downloads yet",
+          text: "Search Zupper Music and tap a song. It plays and saves to this device automatically.",
+        }
+      : activeFilter === "liked"
+      ? {
+          icon: <FavoriteIcon />,
+          title: "No liked songs yet",
+          text: "Tap the heart on any song you love. Zupper keeps it here and saves it when possible.",
         }
       : {
           icon: <LibraryMusicIcon />,
-          title: "Your offline library is empty",
-          text: "Add music from this device, or download public-domain tracks from a GitHub repository.",
+          title: "Your library is empty",
+          text: "Find a song in Search or add music from this device. Everything here plays offline.",
         };
+
+  const openSearch = () => onNavigate("search");
 
   return (
     <div className="view libraryView">
       <div className="view__head">
         <div>
-          <span className="eyebrow">Offline collection</span>
+          <span className="eyebrow">Your collection</span>
           <h1>Your Library</h1>
           <p>
-            Every song here is saved on this device and plays without internet.
+            Songs saved on this device play without internet. Liked songs stay
+            in one place.
           </p>
         </div>
         <div className="view__actions">
+          <button
+            type="button"
+            className="btn btn--ghost btn--small"
+            onClick={openSearch}
+          >
+            Find music
+          </button>
           <button
             type="button"
             className="btn btn--primary btn--small"
@@ -121,20 +160,12 @@ function LibraryView({
               </>
             )}
           </button>
-          <button
-            type="button"
-            className="btn btn--ghost btn--small"
-            onClick={() => onNavigate("github")}
-          >
-            <CloudDownloadIcon />
-            GitHub source
-          </button>
         </div>
       </div>
 
       <div className="statStrip">
         <div className="statStrip__item">
-          <span>Offline songs</span>
+          <span>Saved songs</span>
           <strong>{localTracks.length}</strong>
         </div>
         <div className="statStrip__item">
@@ -142,20 +173,20 @@ function LibraryView({
           <strong>{formatBytes(totalSize)}</strong>
         </div>
         <div className="statStrip__item">
-          <span>Saved in</span>
-          <strong>{storageAdapterLabel()}</strong>
+          <span>Liked songs</span>
+          <strong>{likedCount}</strong>
         </div>
       </div>
 
       <div className="filterTabs" role="tablist" aria-label="Library filter">
-        {FILTERS.map((filter) => (
+        {filters.map((filter) => (
           <button
             key={filter.key}
             type="button"
             role="tab"
-            aria-selected={libraryFilter === filter.key}
+            aria-selected={activeFilter === filter.key}
             className={`filterTab${
-              libraryFilter === filter.key ? " is-active" : ""
+              activeFilter === filter.key ? " is-active" : ""
             }`}
             onClick={() =>
               dispatch({ type: "SET_LIBRARY_FILTER", filter: filter.key })
@@ -169,24 +200,46 @@ function LibraryView({
 
       {filtered.length ? (
         <div className="trackList">
-          {filtered.map((track, index) => (
-            <TrackRow
-              key={track.id}
-              index={index}
-              track={track}
-              isCurrent={
-                playbackSource === "local" && localCurrentId === track.id
-              }
-              isPlaying={playing}
-              onPlay={() => onPlayLocal(track, filtered)}
-              onRemove={() => setPendingDelete(track)}
-              meta={
-                track.duration
-                  ? formatTime(track.duration)
-                  : formatBytes(track.size)
-              }
-            />
-          ))}
+          {filtered.map((track, index) => {
+            const savedLocally = activeFilter === "liked" ? track._saved : true;
+            const isCurrent =
+              playbackSource === "local" &&
+              savedLocally &&
+              localCurrentId === track.id;
+            return (
+              <TrackRow
+                key={`${activeFilter}-${track.id}`}
+                index={index}
+                track={track}
+                isCurrent={isCurrent}
+                isPlaying={playing}
+                isLiked={
+                  activeFilter === "liked"
+                    ? true
+                    : isTrackLiked(likedTracks, track)
+                }
+                onToggleLike={onToggleLike}
+                busy={Boolean(busyIds && busyIds[track.id])}
+                onPlay={() =>
+                  savedLocally
+                    ? onPlayLocal(track, localTracks)
+                    : onPlayTrack(track)
+                }
+                onRemove={
+                  activeFilter === "liked" && !savedLocally
+                    ? undefined
+                    : () => setPendingDelete(track)
+                }
+                meta={
+                  track.duration
+                    ? formatTime(track.duration)
+                    : track.size
+                    ? formatBytes(track.size)
+                    : ""
+                }
+              />
+            );
+          })}
         </div>
       ) : (
         <div className="emptyState">
@@ -194,25 +247,22 @@ function LibraryView({
           <h3>{emptyState.title}</h3>
           <p>{emptyState.text}</p>
           <div className="emptyState__actions">
-            {libraryFilter !== "github" && (
+            <button
+              type="button"
+              className="btn btn--primary btn--small"
+              onClick={openSearch}
+            >
+              Find music
+            </button>
+            {activeFilter !== "liked" && activeFilter !== "local" && (
               <button
                 type="button"
-                className="btn btn--primary btn--small"
+                className="btn btn--ghost btn--small"
                 onClick={onImportLocal}
                 disabled={importing}
               >
                 <AddIcon />
-                {importing ? "Adding…" : "Add local files"}
-              </button>
-            )}
-            {libraryFilter !== "local" && (
-              <button
-                type="button"
-                className="btn btn--ghost btn--small"
-                onClick={() => onNavigate("github")}
-              >
-                <CloudDownloadIcon />
-                Browse GitHub source
+                Add local files
               </button>
             )}
           </div>
@@ -233,9 +283,9 @@ function LibraryView({
         </DialogTitle>
         <DialogContent>
           <p>
-            This deletes "{pendingDelete ? pendingDelete.title : "this song"}"
-            from your offline library on this device. You can add it again
-            later.
+            This deletes “
+            {pendingDelete ? pendingDelete.title : "this song"}” from your
+            offline library on this device. You can add it again later.
           </p>
         </DialogContent>
         <DialogActions>

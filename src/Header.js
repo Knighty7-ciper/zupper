@@ -36,7 +36,7 @@ function Header() {
           type="text"
           value={searchQuery}
           onChange={handleChange}
-          placeholder="Search songs, artists, albums"
+          placeholder="What do you want to listen to?"
           aria-label="Search songs, artists and albums"
           autoComplete="off"
           spellCheck="false"
@@ -66,7 +66,7 @@ function Header() {
             className={`statusDot ${token ? "statusDot--on" : "statusDot--idle"}`}
             aria-hidden="true"
           />
-          {token ? "Spotify linked" : "Offline ready"}
+          {token ? "Spotify connected" : "Ready offline"}
         </div>
 
         {token && (
@@ -81,7 +81,7 @@ function Header() {
         {!token && (
           <a className="btn btn--primary btn--small header__connect" href={accessUrl}>
             <span className="header__connectFull">Connect Spotify</span>
-            <span className="header__connectShort">Spotify</span>
+            <span className="header__connectShort">Connect</span>
           </a>
         )}
       </div>

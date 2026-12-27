@@ -1,13 +1,15 @@
 {
   "name": "zupper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Zupper — an offline-first music player with Spotify, local files and GitHub music downloads.",
+  "description": "Zupper is a music player for everyone \u2014 search songs, save them offline, and bring your local files and Spotify along.",
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/ios": "^9.2.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/sora": "^6.0.1",
     "@material-ui/core": "^4.11.0",
     "@material-ui/icons": "^4.9.1",
     "@testing-library/jest-dom": "^4.2.4",

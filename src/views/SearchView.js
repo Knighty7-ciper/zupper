@@ -1,17 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useStateValue } from "../StateProvider";
 import SongRow from "../SongRow";
 import TrackRow from "../TrackRow";
 import { accessUrl } from "../spotify";
 import { formatBytes, formatTime } from "../lib/media";
+import {
+  CATALOG_GENRES,
+  searchCatalog,
+} from "../lib/catalog";
+import { isTrackLiked } from "../lib/tracks";
 import AddIcon from "@material-ui/icons/Add";
-import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
 import MusicNoteIcon from "@material-ui/icons/MusicNote";
 import "./Views.css";
 
 function SearchView({
   onPlayLocal,
   onPlaySpotifyTrack,
+  onPlayCatalog,
+  onToggleLike,
+  likedTracks,
+  busyIds,
   onImportLocal,
   onNavigate,
   importing,
@@ -27,12 +35,55 @@ function SearchView({
       playbackSource,
       item,
     },
+    dispatch,
   ] = useStateValue();
 
   const [spotifyResults, setSpotifyResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const [spotifyError, setSpotifyError] = useState(null);
+  const [catalogResults, setCatalogResults] = useState([]);
+  const [catalogSearching, setCatalogSearching] = useState(false);
+  const [catalogError, setCatalogError] = useState(null);
+
   const query = searchQuery.trim();
+  const normalizedQuery = query.toLowerCase();
+
+  useEffect(() => {
+    if (query.length < 2) {
+      setCatalogResults([]);
+      setCatalogSearching(false);
+      setCatalogError(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setCatalogSearching(true);
+    setCatalogError(null);
+
+    const timer = window.setTimeout(() => {
+      searchCatalog(query, { limit: 20 })
+        .then((tracks) => {
+          if (cancelled) return;
+          setCatalogResults(tracks);
+          setCatalogSearching(false);
+        })
+        .catch((error) => {
+          if (cancelled) return;
+          setCatalogResults([]);
+          setCatalogSearching(false);
+          setCatalogError(
+            error && error.message
+              ? error.message
+              : "Could not search music right now."
+          );
+        });
+    }, 380);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
 
   useEffect(() => {
     if (!token || !spotify || query.length < 2) {
@@ -49,7 +100,7 @@ function SearchView({
 
     const timer = window.setTimeout(() => {
       Promise.resolve()
-        .then(() => spotify.searchTracks(query, { limit: 20 }))
+        .then(() => spotify.searchTracks(query, { limit: 12 }))
         .then((result) => {
           if (cancelled) return;
           const tracks =
@@ -75,121 +126,164 @@ function SearchView({
     };
   }, [query, token, spotify]);
 
-  const normalizedQuery = query.toLowerCase();
-  const localMatches = query
-    ? localTracks.filter((track) =>
-        [track.title, track.artist, track.album, track.fileName].some((value) =>
-          String(value || "")
-            .toLowerCase()
-            .includes(normalizedQuery)
-        )
+  const localMatches = useMemo(() => {
+    if (!query) return localTracks.slice(0, 8);
+    return localTracks.filter((track) =>
+      [track.title, track.artist, track.album, track.fileName].some((value) =>
+        String(value || "")
+          .toLowerCase()
+          .includes(normalizedQuery)
       )
-    : localTracks.slice(0, 8);
+    );
+  }, [localTracks, normalizedQuery, query]);
+
+  const savedCatalogKeys = useMemo(() => {
+    const keys = new Set();
+    localTracks.forEach((track) => {
+      if (track.sourceKey) keys.add(track.sourceKey);
+      if (track.catalogId) keys.add(`catalog:${track.catalogId}`);
+    });
+    return keys;
+  }, [localTracks]);
+
+  const browseGenre = (genreQuery) => {
+    dispatch({ type: "SET_SEARCH_QUERY", query: genreQuery });
+  };
 
   return (
     <div className="view searchView">
       <div className="view__head">
         <div>
           <span className="eyebrow">Search</span>
-          <h1>{query ? `Results for "${query}"` : "Find your next song"}</h1>
+          <h1>
+            {query ? `Results for “${query}”` : "Find your next favorite song"}
+          </h1>
           <p>
-            Search your offline library and Spotify at the same time. Local
-            files show up instantly, even with no internet.
+            {query
+              ? "Tap a song from Zupper Music to play it and save it to this device automatically."
+              : "Search millions of tracks, play instantly, and keep the songs you love offline."}
           </p>
         </div>
       </div>
 
-      {!query && localTracks.length === 0 && (
-        <div className="emptyState">
-          <span className="emptyState__icon">
-            <MusicNoteIcon />
-          </span>
-          <h3>Nothing to search yet</h3>
-          <p>
-            Add local files or download music from GitHub. Everything you save
-            shows up here.
-          </p>
-          <div className="emptyState__actions">
-            <button
-              type="button"
-              className="btn btn--primary btn--small"
-              onClick={onImportLocal}
-              disabled={importing}
-            >
-              {importing ? (
-                <>
-                  <span className="spinner spinner--small" />
-                  Adding…
-                </>
-              ) : (
-                <>
-                  <AddIcon />
-                  Add local files
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              className="btn btn--ghost btn--small"
-              onClick={() => onNavigate("github")}
-            >
-              <CloudDownloadIcon />
-              Browse GitHub source
-            </button>
-          </div>
-        </div>
-      )}
-
-      {!query && localTracks.length > 0 && (
-        <section className="searchSection">
-          <div className="section__head">
-            <div>
-              <span className="eyebrow">On this device</span>
-              <h2>In your offline library</h2>
-            </div>
-            <button
-              type="button"
-              className="textBtn"
-              onClick={() => onNavigate("library", "all")}
-            >
-              View library
-            </button>
-          </div>
-          <div className="trackList">
-            {localMatches.map((track, index) => (
-              <TrackRow
-                key={track.id}
-                index={index}
-                track={track}
-                isCurrent={
-                  playbackSource === "local" && localCurrentId === track.id
-                }
-                isPlaying={playing}
-                onPlay={() => onPlayLocal(track, localTracks)}
-                meta={
-                  track.duration
-                    ? formatTime(track.duration)
-                    : formatBytes(track.size)
-                }
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {query && (
+      {!query && (
         <>
+          <section className="searchSection">
+            <div className="section__head">
+              <div>
+                <span className="eyebrow">Browse</span>
+                <h2>Explore by mood</h2>
+              </div>
+            </div>
+            <div className="genreGrid">
+              {CATALOG_GENRES.map((genre) => (
+                <button
+                  key={genre.name}
+                  type="button"
+                  className={`genreTile genreTile--${genre.tone}`}
+                  onClick={() => browseGenre(genre.query)}
+                >
+                  <span className="genreTile__name">{genre.name}</span>
+                  <span className="genreTile__art" aria-hidden="true">
+                    <MusicNoteIcon />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
           <section className="searchSection">
             <div className="section__head">
               <div>
                 <span className="eyebrow">On this device</span>
                 <h2>
-                  {localMatches.length} local{" "}
-                  {localMatches.length === 1 ? "match" : "matches"}
+                  {localTracks.length
+                    ? "Recently added"
+                    : "Save your first song"}
                 </h2>
               </div>
+              {localTracks.length > 0 && (
+                <button
+                  type="button"
+                  className="textBtn"
+                  onClick={() => onNavigate("library", "all")}
+                >
+                  View library
+                </button>
+              )}
             </div>
-            {localMatches.length ? (
+
+            {localTracks.length ? (
+              <div className="trackList">
+                {localMatches.map((track, index) => (
+                  <TrackRow
+                    key={track.id}
+                    index={index}
+                    track={track}
+                    isCurrent={
+                      playbackSource === "local" && localCurrentId === track.id
+                    }
+                    isPlaying={playing}
+                    isLiked={isTrackLiked(likedTracks, track)}
+                    onToggleLike={onToggleLike}
+                    onPlay={() => onPlayLocal(track, localTracks)}
+                    meta={
+                      track.duration
+                        ? formatTime(track.duration)
+                        : formatBytes(track.size)
+                    }
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="searchEmptyCard">
+                <span className="searchEmptyCard__icon">
+                  <MusicNoteIcon />
+                </span>
+                <div className="searchEmptyCard__text">
+                  <strong>Your offline library is empty</strong>
+                  <span>
+                    Search Zupper Music above and tap a song to save it, or add
+                    music from this device.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small"
+                  onClick={onImportLocal}
+                  disabled={importing}
+                >
+                  {importing ? (
+                    <>
+                      <span className="spinner spinner--small" />
+                      Adding…
+                    </>
+                  ) : (
+                    <>
+                      <AddIcon />
+                      Add local files
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {query && (
+        <>
+          {localMatches.length > 0 && (
+            <section className="searchSection">
+              <div className="section__head">
+                <div>
+                  <span className="eyebrow">On this device</span>
+                  <h2>
+                    {localMatches.length} saved{" "}
+                    {localMatches.length === 1 ? "match" : "matches"}
+                  </h2>
+                </div>
+              </div>
               <div className="trackList">
                 {localMatches.map((track, index) => (
                   <TrackRow
@@ -201,6 +295,8 @@ function SearchView({
                       localCurrentId === track.id
                     }
                     isPlaying={playing}
+                    isLiked={isTrackLiked(likedTracks, track)}
+                    onToggleLike={onToggleLike}
                     onPlay={() => onPlayLocal(track, localMatches)}
                     meta={
                       track.duration
@@ -210,10 +306,71 @@ function SearchView({
                   />
                 ))}
               </div>
-            ) : (
+            </section>
+          )}
+
+          <section className="searchSection">
+            <div className="section__head">
+              <div>
+                <span className="eyebrow">Zupper Music</span>
+                <h2>
+                  {catalogSearching
+                    ? "Searching the catalog…"
+                    : `${catalogResults.length} ${
+                        catalogResults.length === 1 ? "song" : "songs"
+                      } found`}
+                </h2>
+              </div>
+              {catalogSearching && (
+                <span className="searching">
+                  <span className="spinner spinner--small" />
+                  Searching…
+                </span>
+              )}
+            </div>
+
+            {catalogError ? (
+              <p className="searchEmptyLine">{catalogError}</p>
+            ) : catalogSearching && catalogResults.length === 0 ? (
+              <div className="catalogSkeleton" aria-hidden="true">
+                {[0, 1, 2, 3].map((row) => (
+                  <div className="catalogSkeleton__row" key={row}>
+                    <span className="catalogSkeleton__art" />
+                    <span className="catalogSkeleton__lines">
+                      <span />
+                      <span />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : catalogResults.length === 0 ? (
               <p className="searchEmptyLine">
-                No offline tracks match "{query}".
+                No downloadable songs found for “{query}”. Try another spelling
+                or a different artist.
               </p>
+            ) : (
+              <div className="trackList">
+                {catalogResults.map((track, index) => (
+                  <TrackRow
+                    key={track.id}
+                    index={index}
+                    track={track}
+                    isCurrent={
+                      playbackSource === "local" && localCurrentId === track.id
+                    }
+                    isPlaying={playing}
+                    isLiked={isTrackLiked(likedTracks, track)}
+                    onToggleLike={onToggleLike}
+                    busy={Boolean(busyIds && busyIds[track.id])}
+                    onPlay={() => onPlayCatalog(track)}
+                    meta={
+                      savedCatalogKeys.has(track.sourceKey)
+                        ? "Saved"
+                        : formatTime(track.duration)
+                    }
+                  />
+                ))}
+              </div>
             )}
           </section>
 
@@ -237,8 +394,8 @@ function SearchView({
                   <MusicNoteIcon />
                 </span>
                 <div className="connectPrompt__text">
-                  <strong>Connect Spotify to search the full catalogue.</strong>
-                  <span>Local results still work offline.</span>
+                  <strong>Connect Spotify to search your playlists.</strong>
+                  <span>Zupper Music and local results work without Spotify.</span>
                 </div>
                 <a className="btn btn--soft btn--small" href={accessUrl}>
                   Connect
@@ -252,7 +409,7 @@ function SearchView({
               </p>
             ) : !searching && spotifyResults.length === 0 ? (
               <p className="searchEmptyLine">
-                No Spotify tracks found for "{query}".
+                No Spotify tracks found for “{query}”.
               </p>
             ) : (
               <div className="trackList">
@@ -268,6 +425,8 @@ function SearchView({
                         item.id === track.id
                     )}
                     isPlaying={playing}
+                    isLiked={isTrackLiked(likedTracks, track)}
+                    onToggleLike={onToggleLike}
                   />
                 ))}
               </div>

@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom";
 import { Capacitor } from "@capacitor/core";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/sora";
 import "./index.css";
 import App from "./App";
 import * as serviceWorker from "./serviceWorker";
@@ -16,10 +18,14 @@ ReactDOM.render(
   document.getElementById("root")
 );
 
-// Native Capacitor builds already bundle the app shell. Register the PWA
-// service worker on the web so the shell can load with no connection.
+// Native builds bundle the app shell. On the web, the service worker keeps
+// the app working offline and tells open pages when a new version is ready.
 if (Capacitor.isNativePlatform()) {
   serviceWorker.unregister();
 } else {
-  serviceWorker.register();
+  serviceWorker.register({
+    onUpdate: () => {
+      window.dispatchEvent(new CustomEvent("zupper:update-ready"));
+    },
+  });
 }
