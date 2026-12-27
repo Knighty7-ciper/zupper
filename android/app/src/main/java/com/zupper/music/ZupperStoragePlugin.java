@@ -31,11 +31,11 @@ import java.util.concurrent.Executors;
 @CapacitorPlugin(
     name = "ZupperStorage",
     permissions = {
-        @Permission(alias = "audio", permissions = { Manifest.permission.READ_MEDIA_AUDIO }),
-        @Permission(alias = "read", permissions = { Manifest.permission.READ_EXTERNAL_STORAGE }),
+        @Permission(alias = "audio", strings = { Manifest.permission.READ_MEDIA_AUDIO }),
+        @Permission(alias = "read", strings = { Manifest.permission.READ_EXTERNAL_STORAGE }),
         @Permission(
             alias = "legacy",
-            permissions = {
+            strings = {
                 Manifest.permission.READ_EXTERNAL_STORAGE,
                 Manifest.permission.WRITE_EXTERNAL_STORAGE
             }
