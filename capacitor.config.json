@@ -3,8 +3,7 @@
   "appName": "Zupper",
   "webDir": "build",
   "SystemBars": {
-    "insetsHandling": "css",
-    "initialViewportFitValueHint": "cover",
+    "insetsHandling": "native",
     "style": "DARK"
   }
 }

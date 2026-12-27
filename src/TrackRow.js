@@ -1,5 +1,6 @@
 import React from "react";
 import CoverArt from "./components/CoverArt";
+import LogoMark from "./components/LogoMark";
 import PlayArrowIcon from "@material-ui/icons/PlayArrow";
 import GraphicEqIcon from "@material-ui/icons/GraphicEq";
 import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
@@ -36,6 +37,7 @@ function TrackRow({
 }) {
   if (!track) return null;
   const badge = badgeFor(track);
+  const showZ = badge.className === "catalog";
   const subtitle = [track.artist, track.album]
     .filter((value, position, list) => value && list.indexOf(value) === position)
     .join(" · ");
@@ -76,9 +78,23 @@ function TrackRow({
           <span className="trackRow__title">{track.title || "Untitled"}</span>
           <span className="trackRow__sub">{subtitle || "Unknown artist"}</span>
         </span>
-        <span className={`badge badge--${badge.className} trackRow__badge`}>
-          {badge.label}
-        </span>
+        {showZ ? (
+          <span
+            className={`trackRow__z${isCurrent ? " is-current" : ""}${
+              isCurrent && isPlaying ? " is-spinning" : ""
+            }`}
+            title={track.preview ? "Preview song" : "Zupper Music"}
+            aria-hidden="true"
+          >
+            <span className="trackRow__zRing" />
+            <LogoMark />
+          </span>
+        ) : (
+          <span className={`badge badge--${badge.className} trackRow__badge`}>
+            {badge.label}
+          </span>
+        )}
+        {track.preview && <span className="trackRow__previewTag">Preview</span>}
         {meta && <span className="trackRow__meta">{meta}</span>}
         <span className="trackRow__play" aria-hidden="true">
           {busy ? (
@@ -130,11 +146,11 @@ function TrackRow({
           onClick={() => onToggleLike(track)}
           aria-label={
             isLiked
-              ? `Remove ${track.title || "song"} from Liked Songs`
-              : `Add ${track.title || "song"} to Liked Songs`
+              ? `Remove ${track.title || "song"} from Favourite songs`
+              : `Add ${track.title || "song"} to Favourite songs`
           }
           aria-pressed={isLiked}
-          title={isLiked ? "Remove from Liked Songs" : "Add to Liked Songs"}
+          title={isLiked ? "Remove from Favourite songs" : "Add to Favourite songs"}
         >
           {isLiked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
         </button>

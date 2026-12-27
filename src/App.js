@@ -2,7 +2,7 @@ import React, { useCallback, useEffect } from "react";
 import SpotifyWebApi from "spotify-web-api-js";
 import { useStateValue } from "./StateProvider";
 import Player from "./Player";
-import { getTokenFromResponse } from "./spotify";
+import { getTokenFromResponse, listenForSpotifyRedirect } from "./spotify";
 import Login from "./Login";
 import ToastStack from "./components/Toast";
 import "./App.css";
@@ -16,6 +16,23 @@ function App() {
   const [{ token, offlineSession, authError, toasts }, dispatch] = useStateValue();
 
   useEffect(() => {
+    const applyAuth = (hash) => {
+      if (!hash) return;
+      if (hash.error) {
+        const message =
+          hash.error === "access_denied"
+            ? "Spotify login was cancelled. You can still use Zupper offline."
+            : hash.error_description || "Spotify login failed. Try again.";
+        dispatch({ type: "SET_AUTH_ERROR", error: message });
+        return;
+      }
+      if (hash.access_token) {
+        dispatch({ type: "SET_AUTH_ERROR", error: null });
+        dispatch({ type: "SET_TOKEN", token: hash.access_token });
+        dispatch({ type: "SET_OFFLINE_SESSION", value: true });
+      }
+    };
+
     let hash = {};
     try {
       hash = getTokenFromResponse();
@@ -35,21 +52,23 @@ function App() {
         window.location.hash = "";
       }
     }
+    applyAuth(hash);
 
-    if (hash.error) {
-      const message =
-        hash.error === "access_denied"
-          ? "Spotify login was cancelled. You can still use Zupper offline."
-          : hash.error_description || "Spotify login failed. Try again.";
-      dispatch({ type: "SET_AUTH_ERROR", error: message });
-      return;
-    }
-
-    if (hash.access_token) {
-      dispatch({ type: "SET_AUTH_ERROR", error: null });
-      dispatch({ type: "SET_TOKEN", token: hash.access_token });
-      dispatch({ type: "SET_OFFLINE_SESSION", value: true });
-    }
+    // Android receives the Spotify redirect through com.zupper.music://callback.
+    return listenForSpotifyRedirect((data) => {
+      applyAuth(data);
+      try {
+        if (window.location.hash) {
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + window.location.search
+          );
+        }
+      } catch (error) {
+        // The token is already handled.
+      }
+    });
   }, [dispatch]);
 
   useEffect(() => {

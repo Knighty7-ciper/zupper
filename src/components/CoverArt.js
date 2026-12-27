@@ -22,6 +22,8 @@ function CoverArt({ src, alt = "", className = "", seed = "zupper", lazy = true 
         src={src}
         alt={alt}
         loading={lazy ? "lazy" : "eager"}
+        decoding="async"
+        draggable="false"
         onError={() => setFailed(true)}
       />
     );

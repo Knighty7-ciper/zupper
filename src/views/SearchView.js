@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useStateValue } from "../StateProvider";
 import SongRow from "../SongRow";
 import TrackRow from "../TrackRow";
-import { accessUrl } from "../spotify";
+import { accessUrl, openSpotifyAuth } from "../spotify";
 import { formatBytes, formatTime } from "../lib/media";
 import {
   CATALOG_GENRES,
@@ -62,7 +62,7 @@ function SearchView({
     setCatalogError(null);
 
     const timer = window.setTimeout(() => {
-      searchCatalog(query, { limit: 60 })
+      searchCatalog(query, { limit: 80 })
         .then((tracks) => {
           if (cancelled) return;
           setCatalogResults(tracks);
@@ -161,8 +161,8 @@ function SearchView({
           </h1>
           <p>
             {query
-              ? "Press play to stream a song from Zupper Music, or press the download icon to save it for offline listening."
-              : "Search the Zupper Music catalog, play online, and download the songs you love to your Downloads folder."}
+              ? "Press play to stream. Songs marked Preview play a 30-second clip from Apple Music or Deezer. Press the download icon to save full songs."
+              : "Search Zupper Music, Apple Music previews and Deezer previews together. Play online, and download full songs to your Downloads folder."}
           </p>
         </div>
       </div>
@@ -362,8 +362,8 @@ function SearchView({
                     isPlaying={playing}
                     isLiked={isTrackLiked(likedTracks, track)}
                     onToggleLike={onToggleLike}
-                    onDownload={onDownloadCatalog}
-                    downloaded={savedCatalogKeys.has(track.sourceKey)}
+                    onDownload={track.preview ? undefined : onDownloadCatalog}
+                    downloaded={!track.preview && savedCatalogKeys.has(track.sourceKey)}
                     downloading={Boolean(busyIds && busyIds[track.id])}
                     onPlay={() => onPlayCatalog(track, catalogResults)}
                     meta={formatTime(track.duration)}
@@ -396,7 +396,14 @@ function SearchView({
                   <strong>Connect Spotify to search your playlists.</strong>
                   <span>Zupper Music and local results work without Spotify.</span>
                 </div>
-                <a className="btn btn--soft btn--small" href={accessUrl}>
+                <a
+                  className="btn btn--soft btn--small"
+                  href={accessUrl || "#"}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    openSpotifyAuth();
+                  }}
+                >
                   Connect
                 </a>
               </div>

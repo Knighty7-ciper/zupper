@@ -1,12 +1,13 @@
 package com.zupper.music;
 
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
-import androidx.core.content.FileProvider;
 import androidx.core.content.pm.PackageInfoCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -14,9 +15,11 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
@@ -33,10 +36,10 @@ public class AppUpdaterPlugin extends Plugin {
         try {
             PackageManager manager = getContext().getPackageManager();
             PackageInfo info = manager.getPackageInfo(getContext().getPackageName(), 0);
-            result.put("versionName", info.versionName == null ? "1.2.1" : info.versionName);
+            result.put("versionName", info.versionName == null ? "1.3.0" : info.versionName);
             result.put("versionCode", PackageInfoCompat.getLongVersionCode(info));
         } catch (Exception error) {
-            result.put("versionName", "1.2.1");
+            result.put("versionName", "1.3.0");
             result.put("versionCode", 0);
         }
         call.resolve(result);
@@ -162,21 +165,49 @@ public class AppUpdaterPlugin extends Plugin {
                     throw new IOException("You already have the latest version.");
                 }
 
-                Uri uri = FileProvider.getUriForFile(
+                // Install through a PackageInstaller session so Zupper can reopen
+                // itself as soon as the update finishes.
+                PackageInstaller installer = manager.getPackageInstaller();
+                PackageInstaller.SessionParams params =
+                    new PackageInstaller.SessionParams(
+                        PackageInstaller.SessionParams.MODE_FULL_INSTALL
+                    );
+                params.setAppPackageName(getContext().getPackageName());
+                int sessionId = installer.createSession(params);
+                PackageInstaller.Session session = installer.openSession(sessionId);
+                try (
+                    InputStream input = new FileInputStream(apkFile);
+                    OutputStream output = session.openWrite(
+                        "zupper-update.apk",
+                        0,
+                        apkFile.length()
+                    )
+                ) {
+                    byte[] buffer = new byte[32768];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, read);
+                    }
+                    output.flush();
+                    session.fsync(output);
+                }
+                session.close();
+
+                Intent statusIntent = new Intent(
                     getContext(),
-                    getContext().getPackageName() + ".fileprovider",
-                    apkFile
+                    ZupperInstallReceiver.class
+                ).setAction(ZupperInstallReceiver.ACTION_INSTALL_STATUS);
+                int pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    pendingFlags |= PendingIntent.FLAG_MUTABLE;
+                }
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                    getContext(),
+                    sessionId,
+                    statusIntent,
+                    pendingFlags
                 );
-                Intent install = new Intent(Intent.ACTION_VIEW);
-                install.setDataAndType(
-                    uri,
-                    "application/vnd.android.package-archive"
-                );
-                install.addFlags(
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                    Intent.FLAG_ACTIVITY_NEW_TASK
-                );
-                getContext().startActivity(install);
+                session.commit(pendingIntent.getIntentSender());
                 call.resolve();
             } catch (Exception error) {
                 String message = error.getMessage();

@@ -9,7 +9,7 @@ import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import SystemUpdateAltIcon from "@material-ui/icons/SystemUpdateAlt";
 import { useStateValue } from "./StateProvider";
-import { accessUrl } from "./spotify";
+import { accessUrl, openSpotifyAuth } from "./spotify";
 import "./Sidebar.css";
 
 function Sidebar({ onLogout, onCheckUpdates }) {
@@ -61,7 +61,7 @@ function Sidebar({ onLogout, onCheckUpdates }) {
         <div className="sidebar__group">
           <SidebarOption
             Icon={FavoriteIcon}
-            option="Liked Songs"
+            option="Favourite songs"
             active={view === "library" && libraryFilter === "liked"}
             badge={likedCount || null}
             onClick={() => go("library", "liked")}
@@ -113,7 +113,14 @@ function Sidebar({ onLogout, onCheckUpdates }) {
                 Connect Spotify to see your playlists, Discover Weekly and remote
                 playback.
               </p>
-              <a className="btn btn--soft btn--small btn--block" href={accessUrl}>
+              <a
+                className="btn btn--soft btn--small btn--block"
+                href={accessUrl || "#"}
+                onClick={(event) => {
+                  event.preventDefault();
+                  openSpotifyAuth();
+                }}
+              >
                 Connect Spotify
               </a>
             </div>

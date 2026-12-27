@@ -1,8 +1,14 @@
 const API_BASE = "https://api.audius.co/v1";
 const APP_NAME = "Zupper";
-const CACHE_PREFIX = "zupper_music_v2_";
+const CACHE_PREFIX = "zupper_music_v3_";
 const SEARCH_CACHE_MS = 15 * 60 * 1000;
 const HOME_CACHE_MS = 45 * 60 * 1000;
+const ITUNES_BASE = "https://itunes.apple.com";
+const DEEZER_PROXY = "https://proxy.cors.dev/https://api.deezer.com";
+
+// Small in-memory cache keeps repeat searches instant without touching localStorage.
+const memoryCache = new Map();
+const inFlight = new Map();
 
 export const CATALOG_GENRES = [
   { name: "Electronic", query: "electronic", tone: "violet" },
@@ -25,12 +31,18 @@ const HOME_QUERIES = [
 ];
 
 function readCache(key, maxAge) {
+  const hit = memoryCache.get(key);
+  if (hit) {
+    if (Date.now() - hit.savedAt <= maxAge) return hit.data;
+    memoryCache.delete(key);
+  }
   try {
     const raw = window.localStorage.getItem(CACHE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.savedAt || !Array.isArray(parsed.data)) return null;
     if (Date.now() - parsed.savedAt > maxAge) return null;
+    memoryCache.set(key, { savedAt: parsed.savedAt, data: parsed.data });
     return parsed.data;
   } catch (error) {
     return null;
@@ -38,6 +50,7 @@ function readCache(key, maxAge) {
 }
 
 function writeCache(key, data) {
+  memoryCache.set(key, { savedAt: Date.now(), data });
   try {
     window.localStorage.setItem(
       CACHE_PREFIX + key,
@@ -48,7 +61,20 @@ function writeCache(key, data) {
   }
 }
 
-function normalizeTrack(raw) {
+function uniqueTracks(list) {
+  const seen = new Set();
+  const result = [];
+  list.forEach((track) => {
+    if (!track || seen.has(track.id)) return;
+    seen.add(track.id);
+    result.push(track);
+  });
+  return result;
+}
+
+/* ------------------------------ Audius (full songs) ---------------------- */
+
+function normalizeAudius(raw) {
   if (!raw || !raw.id || raw.is_delete) return null;
   if (raw.is_available === false || raw.is_streamable === false) return null;
   if (raw.is_stream_gated === true) return null;
@@ -61,6 +87,9 @@ function normalizeTrack(raw) {
     catalogId: raw.id,
     source: "catalog",
     sourceKey: `catalog:${raw.id}`,
+    provider: "audius",
+    providerLabel: "Zupper Music",
+    preview: false,
     title: raw.title || "Untitled",
     artist: user.name || user.handle || "Unknown artist",
     album: raw.genre || "Zupper Music",
@@ -80,18 +109,69 @@ function normalizeTrack(raw) {
   };
 }
 
-function uniqueTracks(list) {
-  const seen = new Set();
-  const result = [];
-  list.forEach((track) => {
-    if (!track || seen.has(track.id)) return;
-    seen.add(track.id);
-    result.push(track);
-  });
-  return result;
+/* ------------------------------ iTunes previews -------------------------- */
+
+function normalizeItunes(raw) {
+  if (!raw || !raw.previewUrl || !raw.trackId) return null;
+  const trackId = String(raw.trackId);
+  return {
+    id: `itunes-${trackId}`,
+    catalogId: `itunes-${trackId}`,
+    source: "catalog",
+    sourceKey: `itunes:${trackId}`,
+    provider: "itunes",
+    providerLabel: "Apple Music preview",
+    preview: true,
+    title: raw.trackName || "Untitled",
+    artist: raw.artistName || "Unknown artist",
+    album: raw.collectionName || "Apple Music",
+    genre: raw.primaryGenreName || "Music",
+    artwork: raw.artworkUrl100
+      ? String(raw.artworkUrl100).replace("100x100", "300x300")
+      : raw.artworkUrl60 || null,
+    duration: 30,
+    streamUrl: String(raw.previewUrl).replace(/^http:/, "https:"),
+    permalink: raw.trackViewUrl || null,
+    downloadable: false,
+    playCount: 0,
+  };
 }
 
-async function catalogGet(path, timeoutMs = 12000) {
+/* ------------------------------ Deezer previews -------------------------- */
+
+function normalizeDeezer(raw) {
+  if (!raw || !raw.preview || !raw.id) return null;
+  const artist = raw.artist || {};
+  const album = raw.album || {};
+  return {
+    id: `deezer-${raw.id}`,
+    catalogId: `deezer-${raw.id}`,
+    source: "catalog",
+    sourceKey: `deezer:${raw.id}`,
+    provider: "deezer",
+    providerLabel: "Deezer preview",
+    preview: true,
+    title: raw.title_short || raw.title || "Untitled",
+    artist: artist.name || "Unknown artist",
+    album: album.title || "Deezer",
+    genre: "Music",
+    artwork:
+      album.cover_medium ||
+      album.cover_big ||
+      album.cover_small ||
+      artist.picture_medium ||
+      null,
+    duration: 30,
+    streamUrl: raw.preview,
+    permalink: raw.link || null,
+    downloadable: false,
+    playCount: 0,
+  };
+}
+
+/* ------------------------------ HTTP helpers ----------------------------- */
+
+async function fetchJson(url, timeoutMs = 12000) {
   const controller =
     typeof AbortController === "function" ? new AbortController() : null;
   const timer = controller
@@ -100,13 +180,13 @@ async function catalogGet(path, timeoutMs = 12000) {
   try {
     let response;
     try {
-      response = await fetch(`${API_BASE}${path}`, {
+      response = await fetch(url, {
         headers: { Accept: "application/json" },
         signal: controller ? controller.signal : undefined,
       });
     } catch (error) {
       throw new Error(
-        "Could not reach Zupper Music. Check your connection and try again."
+        "Could not reach the music catalog. Check your connection and try again."
       );
     }
     if (!response.ok) {
@@ -123,6 +203,10 @@ async function catalogGet(path, timeoutMs = 12000) {
   }
 }
 
+async function catalogGet(path) {
+  return fetchJson(`${API_BASE}${path}`);
+}
+
 async function searchRaw(query, limit, sortByPopular, offset = 0) {
   const params = new URLSearchParams({
     query,
@@ -133,19 +217,34 @@ async function searchRaw(query, limit, sortByPopular, offset = 0) {
   if (sortByPopular) params.set("sort_method", "popular");
   const body = await catalogGet(`/tracks/search?${params.toString()}`);
   const list = Array.isArray(body && body.data) ? body.data : [];
-  return uniqueTracks(list.map(normalizeTrack));
+  return uniqueTracks(list.map(normalizeAudius));
 }
 
-export async function searchCatalog(query, options = {}) {
-  const clean = String(query || "").trim();
-  if (clean.length < 2) return [];
-  const limit = Math.max(1, options.limit || 60);
-  const cacheKey = `search:${clean.toLowerCase()}`;
-  if (options.force !== true) {
-    const cached = readCache(cacheKey, SEARCH_CACHE_MS);
-    if (cached) return cached.slice(0, limit);
-  }
+async function searchItunes(query, limit = 50) {
+  const params = new URLSearchParams({
+    term: query,
+    media: "music",
+    entity: "song",
+    limit: String(limit),
+  });
+  const body = await fetchJson(`${ITUNES_BASE}/search?${params.toString()}`);
+  const list = Array.isArray(body && body.results) ? body.results : [];
+  return uniqueTracks(list.map(normalizeItunes));
+}
 
+async function searchDeezer(query, limit = 50) {
+  const params = new URLSearchParams({
+    q: query,
+    limit: String(limit),
+  });
+  const body = await fetchJson(
+    `${DEEZER_PROXY}/search/track?${params.toString()}`
+  );
+  const list = Array.isArray(body && body.data) ? body.data : [];
+  return uniqueTracks(list.map(normalizeDeezer));
+}
+
+async function searchAudius(query) {
   const errors = [];
   const fetchSafe = (value, count, popular) =>
     searchRaw(value, count, popular).catch((error) => {
@@ -155,13 +254,13 @@ export async function searchCatalog(query, options = {}) {
 
   // Merge popular and newest results so fewer songs are hidden.
   const [popular, newest] = await Promise.all([
-    fetchSafe(clean, 100, true),
-    fetchSafe(clean, 100, false),
+    fetchSafe(query, 100, true),
+    fetchSafe(query, 100, false),
   ]);
   let merged = uniqueTracks(popular.concat(newest));
 
   // A long query can be too narrow. Search single words as a fallback.
-  const words = clean
+  const words = query
     .split(/\s+/)
     .filter((word) => word.length >= 3)
     .slice(0, 3);
@@ -173,10 +272,74 @@ export async function searchCatalog(query, options = {}) {
       merged = uniqueTracks(merged.concat(group));
     });
   }
-
   if (!merged.length && errors.length) throw errors[0];
-  writeCache(cacheKey, merged);
-  return merged.slice(0, limit);
+  return merged;
+}
+
+function interleave(groups) {
+  const result = [];
+  const seen = new Set();
+  const longest = groups.reduce(
+    (max, group) => Math.max(max, group ? group.length : 0),
+    0
+  );
+  for (let index = 0; index < longest; index += 1) {
+    for (let g = 0; g < groups.length; g += 1) {
+      const group = groups[g];
+      const track = group && group[index];
+      if (track && !seen.has(track.id)) {
+        seen.add(track.id);
+        result.push(track);
+      }
+    }
+  }
+  return result;
+}
+
+export async function searchCatalog(query, options = {}) {
+  const clean = String(query || "").trim();
+  if (clean.length < 2) return [];
+  const limit = Math.max(1, options.limit || 80);
+  const cacheKey = `search:${clean.toLowerCase()}`;
+  if (options.force !== true) {
+    const cached = readCache(cacheKey, SEARCH_CACHE_MS);
+    if (cached) return cached.slice(0, limit);
+  }
+
+  if (inFlight.has(cacheKey) && options.force !== true) {
+    const tracks = await inFlight.get(cacheKey);
+    return tracks.slice(0, limit);
+  }
+
+  const work = (async () => {
+    // Query every public source together. One failing source does not stop others.
+    const [audius, itunes, deezer] = await Promise.all([
+      searchAudius(clean).catch(() => []),
+      searchItunes(clean, 50).catch(() => []),
+      searchDeezer(clean, 50).catch(() => []),
+    ]);
+    const merged = interleave([audius, itunes, deezer]).slice(0, 120);
+    if (merged.length) writeCache(cacheKey, merged);
+    return merged;
+  })();
+
+  inFlight.set(cacheKey, work);
+  try {
+    const merged = await work;
+    if (!merged.length) {
+      // Fresh error message if every source failed.
+      await catalogGet(
+        `/tracks/search?${new URLSearchParams({
+          query: clean,
+          limit: "1",
+          app_name: APP_NAME,
+        }).toString()}`
+      );
+    }
+    return merged.slice(0, limit);
+  } finally {
+    inFlight.delete(cacheKey);
+  }
 }
 
 export async function getHomeCatalog(options = {}) {
@@ -184,31 +347,47 @@ export async function getHomeCatalog(options = {}) {
     const cached = readCache("home", HOME_CACHE_MS);
     if (cached) return cached;
   }
-  const requests = HOME_QUERIES.map((query) =>
-    searchRaw(query, 8, true).catch(() => [])
-  );
-  const groups = await Promise.all(requests);
-  const merged = [];
-  groups.forEach((group) => {
-    group.forEach((track) => {
-      if (track.duration > 0 && track.duration < 40) return;
-      merged.push(track);
+  if (inFlight.has("home") && options.force !== true) {
+    return inFlight.get("home");
+  }
+  const work = (async () => {
+    const requests = HOME_QUERIES.map((query) =>
+      searchRaw(query, 8, true).catch(() => [])
+    );
+    const groups = await Promise.all(requests);
+    const merged = [];
+    groups.forEach((group) => {
+      group.forEach((track) => {
+        if (track.duration > 0 && track.duration < 40) return;
+        merged.push(track);
+      });
     });
-  });
-  const byArtist = {};
-  const balanced = [];
-  uniqueTracks(merged).forEach((track) => {
-    byArtist[track.artist] = (byArtist[track.artist] || 0) + 1;
-    if (byArtist[track.artist] <= 2) balanced.push(track);
-  });
-  const result = balanced.slice(0, 12);
-  if (result.length) writeCache("home", result);
-  return result;
+    const byArtist = {};
+    const balanced = [];
+    uniqueTracks(merged).forEach((track) => {
+      byArtist[track.artist] = (byArtist[track.artist] || 0) + 1;
+      if (byArtist[track.artist] <= 2) balanced.push(track);
+    });
+    const result = balanced.slice(0, 12);
+    if (result.length) writeCache("home", result);
+    return result;
+  })();
+  inFlight.set("home", work);
+  try {
+    return await work;
+  } finally {
+    inFlight.delete("home");
+  }
 }
 
 export async function downloadCatalogTrack(track) {
   if (!track || !track.catalogId) {
     throw new Error("This song is not available to download.");
+  }
+  if (track.preview) {
+    throw new Error(
+      "This is a 30-second preview. It cannot be downloaded."
+    );
   }
   const url =
     track.streamUrl ||

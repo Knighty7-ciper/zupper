@@ -324,20 +324,20 @@ function Body({
                             onClick={() => onToggleLike(track)}
                             aria-label={
                               liked
-                                ? `Remove ${track.title} from Liked Songs`
-                                : `Add ${track.title} to Liked Songs`
+                                ? `Remove ${track.title} from Favourite songs`
+                                : `Add ${track.title} to Favourite songs`
                             }
                             aria-pressed={liked}
                             title={
                               liked
-                                ? "Remove from Liked Songs"
-                                : "Add to Liked Songs"
+                                ? "Remove from Favourite songs"
+                                : "Add to Favourite songs"
                             }
                           >
                             {liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
                           </button>
                         )}
-                        {onDownloadCatalog && (
+                        {onDownloadCatalog && !track.preview && (
                           <button
                             type="button"
                             className={`shelfCard__action shelfCard__download${

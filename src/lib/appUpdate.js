@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-export const APP_VERSION = "1.2.1";
+export const APP_VERSION = "1.3.0";
 
 const RELEASE_API =
   "https://api.github.com/repos/Knighty7-ciper/zupper/releases/latest";
@@ -319,7 +319,10 @@ export function useAppUpdate(onNotify) {
     setProgress(0);
     try {
       await AppUpdater.downloadAndInstall({ url: nativeUpdate.url });
-      notify("Update downloaded. Confirm the install to finish.", "success");
+      notify(
+        "Update downloaded. Confirm the install. Zupper opens again when it finishes.",
+        "success"
+      );
     } catch (error) {
       const message = String(
         (error && (error.message || error.errorMessage)) || ""

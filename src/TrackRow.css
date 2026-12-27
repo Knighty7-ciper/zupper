@@ -82,6 +82,100 @@
   white-space: nowrap;
 }
 
+.trackRow__z {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  color: #ffd6e3;
+}
+
+.trackRow__z svg {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 4px 10px rgba(255, 92, 138, 0.3));
+  transform: rotate(-8deg);
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.trackRow__zRing {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 58deg,
+    rgba(255, 155, 106, 0.95) 95deg,
+    rgba(255, 92, 138, 0.95) 180deg,
+    rgba(123, 97, 255, 0.95) 268deg,
+    transparent 320deg 360deg
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2.4px),
+    #000 calc(100% - 2.2px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2.4px),
+    #000 calc(100% - 2.2px)
+  );
+  opacity: 0.65;
+  animation: zRingSpin 2.6s linear infinite;
+  animation-play-state: paused;
+}
+
+.trackRow__z.is-current .trackRow__zRing {
+  opacity: 0.9;
+}
+
+.trackRow__z.is-spinning .trackRow__zRing {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.trackRow__z.is-spinning svg {
+  animation: zMarkPulse 1.9s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(255, 122, 158, 0.6));
+}
+
+.trackRow__z.is-current:not(.is-spinning) svg {
+  transform: rotate(-8deg) scale(0.96);
+}
+
+@keyframes zRingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zMarkPulse {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(-3deg) scale(1.08);
+  }
+}
+
+.trackRow__previewTag {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.1);
+  color: #ffe3a3;
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .trackRow__meta {
   flex-shrink: 0;
   min-width: 40px;
@@ -173,6 +267,20 @@
 
   .trackRow__index,
   .trackRow__badge {
+    display: none;
+  }
+
+  .trackRow__z {
+    width: 25px;
+    height: 25px;
+  }
+
+  .trackRow__z svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .trackRow__previewTag {
     display: none;
   }
 

@@ -3,7 +3,7 @@ import { Avatar } from "@material-ui/core";
 import SearchIcon from "@material-ui/icons/Search";
 import CloseIcon from "@material-ui/icons/Close";
 import { useStateValue } from "./StateProvider";
-import { accessUrl } from "./spotify";
+import { accessUrl, openSpotifyAuth } from "./spotify";
 import "./Header.css";
 
 function Header() {
@@ -79,7 +79,14 @@ function Header() {
         )}
 
         {!token && (
-          <a className="btn btn--primary btn--small header__connect" href={accessUrl}>
+          <a
+            className="btn btn--primary btn--small header__connect"
+            href={accessUrl || "#"}
+            onClick={(event) => {
+              event.preventDefault();
+              openSpotifyAuth();
+            }}
+          >
             <span className="header__connectFull">Connect Spotify</span>
             <span className="header__connectShort">Connect</span>
           </a>

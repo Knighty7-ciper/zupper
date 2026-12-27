@@ -73,11 +73,11 @@ function SongRow({
           onClick={() => onToggleLike(track)}
           aria-label={
             isLiked
-              ? `Remove ${track.name || "song"} from Liked Songs`
-              : `Add ${track.name || "song"} to Liked Songs`
+              ? `Remove ${track.name || "song"} from Favourite songs`
+              : `Add ${track.name || "song"} to Favourite songs`
           }
           aria-pressed={isLiked}
-          title={isLiked ? "Remove from Liked Songs" : "Add to Liked Songs"}
+          title={isLiked ? "Remove from Favourite songs" : "Add to Favourite songs"}
         >
           {isLiked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
         </button>

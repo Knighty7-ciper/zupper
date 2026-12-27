@@ -61,6 +61,7 @@ function Footer({
   const canDownload =
     isStreaming &&
     localTrack &&
+    !localTrack.preview &&
     (localTrack.source === "catalog" || Boolean(localTrack.catalogId));
   const downloadBusy = Boolean(
     canDownload && busyIds && busyIds[localTrack.id]
@@ -123,7 +124,9 @@ function Footer({
             <span className="footer__sourceTag">
               {isLocal
                 ? isStreaming
-                  ? "Streaming online"
+                  ? localTrack.preview
+                    ? "30-second preview"
+                    : "Streaming online"
                   : "Playing offline"
                 : "Playing on Spotify"}
             </span>
@@ -142,9 +145,9 @@ function Footer({
             type="button"
             className={`footer__like${liked ? " is-liked" : ""}`}
             onClick={() => onToggleLike(likeTrack)}
-            aria-label={liked ? "Remove from Liked Songs" : "Add to Liked Songs"}
+            aria-label={liked ? "Remove from Favourite songs" : "Add to Favourite songs"}
             aria-pressed={liked}
-            title={liked ? "Liked" : "Add to Liked Songs"}
+            title={liked ? "In your favourites" : "Add to Favourite songs"}
           >
             {liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
           </button>

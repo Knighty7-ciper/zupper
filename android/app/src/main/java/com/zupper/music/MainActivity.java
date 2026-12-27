@@ -1,7 +1,7 @@
 package com.zupper.music;
 
+import android.content.Intent;
 import android.os.Bundle;
-import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -10,7 +10,24 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppUpdaterPlugin.class);
         registerPlugin(ZupperStoragePlugin.class);
+        registerPlugin(ZupperMediaPlugin.class);
+        registerPlugin(ZupperAuthPlugin.class);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        handleAuthIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAuthIntent(intent);
+    }
+
+    private void handleAuthIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        String url = intent.getData().toString();
+        if (url.startsWith("com.zupper.music://callback")) {
+            ZupperAuthPlugin.handleUrl(url);
+        }
     }
 }

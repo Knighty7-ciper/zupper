@@ -1,6 +1,6 @@
 import React from "react";
 import Brand from "./components/Brand";
-import { accessUrl } from "./spotify";
+import { accessUrl, openSpotifyAuth, redirectUri } from "./spotify";
 import ArrowForwardIcon from "@material-ui/icons/ArrowForward";
 import OfflineBoltIcon from "@material-ui/icons/OfflineBolt";
 import FavoriteIcon from "@material-ui/icons/Favorite";
@@ -31,7 +31,7 @@ function Login({ onOffline, authError }) {
           </h1>
           <p className="login__copy">
             Zupper is a music player built for the way you listen. Search
-            millions of songs, download the ones you love to your Downloads
+            several public music catalogs, download full songs to your Downloads
             folder, and bring your local files and Spotify along.
           </p>
           <ul className="login__features">
@@ -99,7 +99,11 @@ function Login({ onOffline, authError }) {
           </button>
           <a
             className="btn btn--ghost btn--block login__button"
-            href={accessUrl}
+            href={accessUrl || "#"}
+            onClick={(event) => {
+              event.preventDefault();
+              openSpotifyAuth();
+            }}
           >
             Continue with Spotify
           </a>
@@ -109,17 +113,20 @@ function Login({ onOffline, authError }) {
           </div>
 
           <div className="login__pills">
-            <span>Millions of songs</span>
+            <span>Multiple music catalogs</span>
             <span>Downloads folder</span>
             <span>Offline listening</span>
             <span>Local files</span>
+            <span>Background controls</span>
             <span>Automatic updates</span>
           </div>
 
           <p className="login__fineprint">
             Spotify playback needs a Spotify account, Premium for remote
-            control, and an active Spotify device. Zupper Music and local files
-            work without Spotify.
+            control, and an active Spotify device. Spotify also needs your own
+            free Spotify Developer Client ID. Use redirect URI {redirectUri} in
+            your Spotify app settings. Zupper Music and local files work without
+            Spotify.
           </p>
         </section>
       </div>

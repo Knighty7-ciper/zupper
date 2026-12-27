@@ -31,10 +31,26 @@ import {
   downloadCatalogTrack,
 } from "./lib/catalog";
 import {
+  canonicalTrackId,
   normalizeTrackForLike,
   spotifyFromLiked,
 } from "./lib/tracks";
 import { useAppUpdate } from "./lib/appUpdate";
+import {
+  isNativeMediaAvailable,
+  mediaGetState,
+  mediaNext,
+  mediaPause,
+  mediaPrevious,
+  mediaResume,
+  mediaSeek,
+  mediaSetFavourite,
+  mediaSetOptions,
+  mediaSetQueue,
+  mediaSetVolume,
+  mediaStop,
+  onMediaEvent,
+} from "./lib/nativeMedia";
 import "./Player.css";
 
 function tracksForQueue(queueIds, localTracks) {
@@ -72,6 +88,9 @@ function Player({ spotify }) {
   const mountedRef = useRef(true);
   const downloadingCatalogRef = useRef(new Set());
   const streamQueueRef = useRef([]);
+  const nativeMediaRef = useRef(isNativeMediaAvailable());
+  const nativeTracksRef = useRef([]);
+  const nativeActiveRef = useRef(false);
 
   const notify = useCallback(
     (message, tone = "info") => showToast(dispatch, message, tone),
@@ -79,6 +98,151 @@ function Player({ spotify }) {
   );
 
   const update = useAppUpdate(notify);
+
+  // Android background playback sends state here. The notification, lock screen
+  // and headset buttons drive the same queue.
+  useEffect(() => {
+    if (!nativeMediaRef.current) return undefined;
+    let cancelled = false;
+    const handles = [];
+
+    const sync = (data) => {
+      if (cancelled || !data) return;
+      const tracks = nativeTracksRef.current || [];
+      let track = null;
+      if (
+        typeof data.index === "number" &&
+        data.index >= 0 &&
+        data.index < tracks.length
+      ) {
+        track = tracks[data.index];
+      }
+      if (!track && data.id) {
+        track =
+          tracks.find((item) => item.id === data.id) ||
+          stateRef.current.localTracks.find((item) => item.id === data.id) ||
+          null;
+      }
+      const current = stateRef.current;
+      if (track) {
+        if (
+          current.localCurrentId !== track.id ||
+          current.localCurrentTrack !== track
+        ) {
+          dispatch({ type: "SET_LOCAL_CURRENT", id: track.id, track });
+        }
+        const idx = tracks.findIndex((item) => item.id === track.id);
+        if (idx >= 0) {
+          const ids = tracks.map((item) => item.id);
+          if (
+            current.queueIndex !== idx ||
+            current.queueIds.length !== ids.length
+          ) {
+            dispatch({ type: "SET_QUEUE", ids, index: idx });
+          }
+        }
+      }
+      dispatch({ type: "SET_PLAYBACK_SOURCE", source: "local" });
+      dispatch({ type: "SET_PLAYING", playing: Boolean(data.playing) });
+      if (typeof data.duration === "number" && data.duration > 0) {
+        dispatch({ type: "SET_LOCAL_DURATION", value: data.duration });
+      }
+      if (typeof data.position === "number" && data.playing) {
+        dispatch({ type: "SET_LOCAL_PROGRESS", value: data.position });
+      }
+    };
+
+    const add = (event, handler) => {
+      onMediaEvent(event, handler)
+        .then((handle) => {
+          if (cancelled) {
+            if (handle && handle.remove) {
+              try {
+                handle.remove();
+              } catch (error) {
+                // Listener is already gone.
+              }
+            }
+          } else {
+            handles.push(handle);
+          }
+        })
+        .catch(() => {});
+    };
+
+    add("state", sync);
+    add("progress", (data) => {
+      if (cancelled || !data) return;
+      if (typeof data.position === "number") {
+        dispatch({ type: "SET_LOCAL_PROGRESS", value: data.position });
+      }
+      if (typeof data.duration === "number" && data.duration > 0) {
+        dispatch({ type: "SET_LOCAL_DURATION", value: data.duration });
+      }
+    });
+    add("favourite", (data) => {
+      if (cancelled || !data || !data.id) return;
+      const track =
+        (nativeTracksRef.current || []).find((item) => item.id === data.id) ||
+        stateRef.current.localTracks.find((item) => item.id === data.id);
+      const like = track ? normalizeTrackForLike(track) : null;
+      if (!like) return;
+      const isLikedNow = stateRef.current.likedTracks.some(
+        (item) => item.id === like.id
+      );
+      if (Boolean(data.favourite) !== isLikedNow) {
+        dispatch({ type: "TOGGLE_LIKED", track: like });
+        notify(
+          data.favourite
+            ? `Added "${like.title}" to Favourite songs.`
+            : `Removed "${like.title}" from Favourite songs.`,
+          data.favourite ? "success" : "info"
+        );
+      }
+    });
+    add("error", (data) => {
+      if (cancelled) return;
+      dispatch({ type: "SET_PLAYING", playing: false });
+      notify(
+        (data && data.message) || "This song could not be played.",
+        "error"
+      );
+    });
+    add("stopped", () => {
+      if (cancelled) return;
+      nativeActiveRef.current = false;
+      dispatch({ type: "SET_PLAYING", playing: false });
+    });
+
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      mediaGetState()
+        .then((data) => {
+          if (data && data.id) sync(data);
+        })
+        .catch(() => {});
+    };
+    document.addEventListener("visibilitychange", refresh);
+    mediaGetState()
+      .then((data) => {
+        if (!cancelled && data && data.id) sync(data);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", refresh);
+      handles.forEach((handle) => {
+        if (handle && handle.remove) {
+          try {
+            handle.remove();
+          } catch (error) {
+            // Listener is already gone.
+          }
+        }
+      });
+    };
+  }, [dispatch, notify]);
 
   const setSaving = useCallback((id, active) => {
     if (!id) return;
@@ -156,6 +320,121 @@ function Player({ spotify }) {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
+  const nativeDescriptorFor = useCallback((track) => {
+    const current = stateRef.current;
+    const saved = current.localTracks.find(
+      (item) =>
+        item.id === track.id ||
+        (track.sourceKey && item.sourceKey === track.sourceKey) ||
+        (track.catalogId && item.catalogId === track.catalogId)
+    );
+    const playable = saved || track;
+    let url = "";
+    let path = "";
+    let appData = false;
+    if (playable.storage === "downloads" && playable.nativeUri) {
+      url = playable.nativeUri;
+    } else if (playable.storage === "native" && playable.nativePath) {
+      path = playable.nativePath;
+      appData = true;
+    } else if (playable.streamUrl) {
+      url = playable.streamUrl;
+    } else if (playable.catalogId) {
+      url = `https://api.audius.co/v1/tracks/${encodeURIComponent(
+        playable.catalogId
+      )}/stream?app_name=Zupper`;
+    } else if (playable.nativeUri) {
+      url = playable.nativeUri;
+    }
+    const like = normalizeTrackForLike(playable);
+    const favourite = Boolean(
+      like && current.likedTracks.some((item) => item.id === like.id)
+    );
+    return {
+      id: playable.id,
+      url,
+      path,
+      appData,
+      title: playable.title || "Untitled",
+      artist: playable.artist || "Unknown artist",
+      artwork: playable.artwork || "",
+      duration: Number(playable.duration) || 0,
+      favourite,
+    };
+  }, []);
+
+  const playNativeQueue = useCallback(
+    (queueTracks, indexInQueue) => {
+      if (!nativeMediaRef.current) return;
+      const current = stateRef.current;
+      const input = queueTracks && queueTracks.length ? queueTracks.slice() : [];
+      if (!input.length) return;
+      const resolved = input
+        .map((track) => {
+          if (!track) return null;
+          const saved = current.localTracks.find(
+            (item) =>
+              item.id === track.id ||
+              (track.sourceKey && item.sourceKey === track.sourceKey) ||
+              (track.catalogId && item.catalogId === track.catalogId)
+          );
+          return saved || track;
+        })
+        .filter(Boolean);
+      if (!resolved.length) return;
+      let index =
+        typeof indexInQueue === "number" ? indexInQueue : 0;
+      if (index < 0 || index >= resolved.length) index = 0;
+      nativeTracksRef.current = resolved;
+      streamQueueRef.current = resolved;
+      nativeActiveRef.current = true;
+      const currentTrack = resolved[index];
+      const api = current.spotify || spotify;
+      const wasSpotify = current.playbackSource === "spotify";
+
+      dispatch({
+        type: "SET_PLAYBACK_SOURCE",
+        source: "local",
+      });
+      dispatch({
+        type: "SET_LOCAL_CURRENT",
+        id: currentTrack.id,
+        track: currentTrack,
+      });
+      dispatch({
+        type: "SET_QUEUE",
+        ids: resolved.map((item) => item.id),
+        index,
+      });
+      dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
+      dispatch({
+        type: "SET_LOCAL_DURATION",
+        value: currentTrack.duration || 0,
+      });
+      dispatch({ type: "SET_PLAYING", playing: true });
+
+      if (wasSpotify && current.token && api) {
+        Promise.resolve()
+          .then(() => api.pause())
+          .catch(() => {});
+      }
+
+      const items = resolved.map((track) => nativeDescriptorFor(track));
+      mediaSetQueue(items, index, {
+        repeat: current.repeat,
+        shuffle: current.shuffle,
+        autoplay: true,
+      })
+        .then(() => mediaSetVolume(current.volume || 0.8))
+        .catch(() => {
+          nativeActiveRef.current = false;
+          dispatch({ type: "SET_PLAYING", playing: false });
+          notify("Could not start playback. Tap the song again.", "error");
+        });
+    },
+    [dispatch, nativeDescriptorFor, notify, spotify]
+  );
+
   const startLocalPlayback = useCallback(
     async (track, queueTracks, indexInQueue) => {
       const audio = audioRef.current;
@@ -175,6 +454,11 @@ function Player({ spotify }) {
       if (index < 0) {
         queue.unshift(track);
         index = 0;
+      }
+
+      if (nativeMediaRef.current) {
+        playNativeQueue(queue, index);
+        return;
       }
 
       try {
@@ -230,7 +514,7 @@ function Player({ spotify }) {
         );
       }
     },
-    [dispatch, notify, spotify]
+    [dispatch, notify, playNativeQueue, spotify]
   );
 
   const startCatalogStream = useCallback(
@@ -261,6 +545,11 @@ function Player({ spotify }) {
         index = 0;
       }
       streamQueueRef.current = queue;
+
+      if (nativeMediaRef.current) {
+        playNativeQueue(queue, index);
+        return;
+      }
 
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
@@ -307,7 +596,7 @@ function Player({ spotify }) {
         );
       }
     },
-    [dispatch, notify, spotify]
+    [dispatch, notify, playNativeQueue, spotify]
   );
 
   const playFromQueue = useCallback(
@@ -435,6 +724,13 @@ function Player({ spotify }) {
   const handleDownloadCatalog = useCallback(
     (catalogTrack) => {
       if (!catalogTrack) return null;
+      if (catalogTrack.preview) {
+        notify(
+          "This is a 30-second preview. Only full Zupper Music songs can be downloaded.",
+          "info"
+        );
+        return null;
+      }
       const existing = findSavedCatalogTrack(
         catalogTrack,
         stateRef.current.localTracks
@@ -663,6 +959,38 @@ function Player({ spotify }) {
       return;
     }
 
+    if (nativeMediaRef.current) {
+      if (nativeActiveRef.current && current.localCurrentId) {
+        if (current.playing) {
+          mediaPause().catch(() => {});
+        } else {
+          mediaResume().catch(() => {
+            const track =
+              current.localCurrentTrack ||
+              current.localTracks.find(
+                (item) => item.id === current.localCurrentId
+              );
+            if (track) playNativeQueue([track], 0);
+          });
+        }
+        return;
+      }
+      const nativeTracks = current.localTracks || [];
+      if (current.localCurrentTrack) {
+        playNativeQueue([current.localCurrentTrack], 0);
+        return;
+      }
+      if (nativeTracks.length) {
+        handlePlayLocal(nativeTracks[0], nativeTracks);
+        return;
+      }
+      notify(
+        "Find a song in Search or add music from this device first.",
+        "info"
+      );
+      return;
+    }
+
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.src && current.localCurrentId) {
@@ -695,7 +1023,7 @@ function Player({ spotify }) {
       "Find a song in Search or add music from this device first.",
       "info"
     );
-  }, [dispatch, handlePlayLocal, notify, spotify]);
+  }, [dispatch, handlePlayLocal, notify, playNativeQueue, spotify]);
 
   const handlePlaySpotifyTrack = useCallback(
     (track) => {
@@ -707,6 +1035,9 @@ function Player({ spotify }) {
       }
       playTokenRef.current += 1;
       const audio = audioRef.current;
+      if (nativeMediaRef.current && nativeActiveRef.current) {
+        mediaPause().catch(() => {});
+      }
       dispatch({ type: "SET_PLAYBACK_SOURCE", source: "spotify" });
       dispatch({ type: "SET_ITEM", item: track });
       if (audio) audio.pause();
@@ -756,11 +1087,21 @@ function Player({ spotify }) {
         (item) => item.id === normalized.id
       );
       dispatch({ type: "TOGGLE_LIKED", track: normalized });
+      if (
+        nativeMediaRef.current &&
+        nativeActiveRef.current &&
+        current.localCurrentTrack &&
+        canonicalTrackId(current.localCurrentTrack) === normalized.id
+      ) {
+        mediaSetFavourite(current.localCurrentTrack.id, !isLikedNow).catch(
+          () => {}
+        );
+      }
       if (isLikedNow) {
-        notify(`Removed "${normalized.title}" from Liked Songs.`, "info");
+        notify(`Removed "${normalized.title}" from Favourite songs.`, "info");
         return;
       }
-      notify(`Added "${normalized.title}" to Liked Songs.`, "success");
+      notify(`Added "${normalized.title}" to Favourite songs.`, "success");
     },
     [dispatch, notify]
   );
@@ -780,6 +1121,9 @@ function Player({ spotify }) {
       }
       playTokenRef.current += 1;
       const audio = audioRef.current;
+      if (nativeMediaRef.current && nativeActiveRef.current) {
+        mediaPause().catch(() => {});
+      }
       if (audio) audio.pause();
       dispatch({ type: "SET_PLAYBACK_SOURCE", source: "spotify" });
       const firstTrack =
@@ -833,6 +1177,8 @@ function Player({ spotify }) {
     const current = stateRef.current;
     if (current.playbackSource === "spotify" && current.token) {
       handleSpotifySkip(1);
+    } else if (nativeMediaRef.current && nativeActiveRef.current) {
+      mediaNext().catch(() => {});
     } else {
       advanceLocal(1, false);
     }
@@ -842,6 +1188,10 @@ function Player({ spotify }) {
     const current = stateRef.current;
     if (current.playbackSource === "spotify" && current.token) {
       handleSpotifySkip(-1);
+      return;
+    }
+    if (nativeMediaRef.current && nativeActiveRef.current) {
+      mediaPrevious().catch(() => {});
       return;
     }
     const audio = audioRef.current;
@@ -858,6 +1208,9 @@ function Player({ spotify }) {
     const next = !current.shuffle;
     const api = current.spotify || spotify;
     dispatch({ type: "TOGGLE_SHUFFLE" });
+    if (nativeMediaRef.current && nativeActiveRef.current) {
+      mediaSetOptions({ shuffle: next }).catch(() => {});
+    }
     if (current.token && api && current.playbackSource === "spotify") {
       Promise.resolve()
         .then(() => api.setShuffle(next))
@@ -871,6 +1224,9 @@ function Player({ spotify }) {
     const next = order[(order.indexOf(current.repeat) + 1) % order.length];
     const api = current.spotify || spotify;
     dispatch({ type: "SET_REPEAT", repeat: next });
+    if (nativeMediaRef.current && nativeActiveRef.current) {
+      mediaSetOptions({ repeat: next }).catch(() => {});
+    }
     if (current.token && api && current.playbackSource === "spotify") {
       const mapped = next === "all" ? "context" : next === "one" ? "track" : "off";
       Promise.resolve()
@@ -890,6 +1246,9 @@ function Player({ spotify }) {
         0,
         Math.min(Number(value) || 0, rawDuration || 0)
       );
+      if (nativeMediaRef.current && nativeActiveRef.current) {
+        mediaSeek(next).catch(() => {});
+      }
       try {
         audio.currentTime = next;
       } catch (error) {
@@ -904,6 +1263,9 @@ function Player({ spotify }) {
     (value) => {
       const next = Math.max(0, Math.min(1, Number(value) || 0));
       if (audioRef.current) audioRef.current.volume = next;
+      if (nativeMediaRef.current && nativeActiveRef.current) {
+        mediaSetVolume(next).catch(() => {});
+      }
       dispatch({ type: "SET_VOLUME", value: next });
     },
     [dispatch]
@@ -984,6 +1346,11 @@ function Player({ spotify }) {
       const current = stateRef.current;
       if (current.localCurrentId === track.id) {
         playTokenRef.current += 1;
+        if (nativeMediaRef.current && nativeActiveRef.current) {
+          nativeActiveRef.current = false;
+          nativeTracksRef.current = [];
+          mediaStop().catch(() => {});
+        }
         const audio = audioRef.current;
         if (audio) {
           audio.pause();

@@ -58,7 +58,7 @@ function LibraryView({
     { key: "all", label: "All offline songs" },
     { key: "downloads", label: "Downloads" },
     { key: "local", label: "Local files" },
-    { key: "liked", label: "Liked" },
+    { key: "liked", label: "Favourites" },
   ];
 
   const activeFilter = counts[libraryFilter] !== undefined ? libraryFilter : "all";
@@ -112,7 +112,7 @@ function LibraryView({
       : activeFilter === "liked"
       ? {
           icon: <FavoriteIcon />,
-          title: "No liked songs yet",
+          title: "No favourite songs yet",
           text: "Tap the heart on any song you love. Zupper keeps it here. Press download to keep it offline too.",
         }
       : {
@@ -173,7 +173,7 @@ function LibraryView({
           <strong>{formatBytes(totalSize)}</strong>
         </div>
         <div className="statStrip__item">
-          <span>Liked songs</span>
+          <span>Favourite songs</span>
           <strong>{likedCount}</strong>
         </div>
       </div>
