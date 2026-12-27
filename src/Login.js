@@ -31,8 +31,8 @@ function Login({ onOffline, authError }) {
           </h1>
           <p className="login__copy">
             Zupper is a music player built for the way you listen. Search
-            millions of songs, save them offline automatically, and bring your
-            local files and Spotify along.
+            millions of songs, download the ones you love to your Downloads
+            folder, and bring your local files and Spotify along.
           </p>
           <ul className="login__features">
             <li>
@@ -42,7 +42,8 @@ function Login({ onOffline, authError }) {
               <span>
                 <strong>Find any song</strong>
                 <small>
-                  Play from Zupper Music and save it to this device in one tap.
+                  Play from Zupper Music, then download in high quality when
+                  you want it offline.
                 </small>
               </span>
             </li>
@@ -51,9 +52,10 @@ function Login({ onOffline, authError }) {
                 <FavoriteIcon />
               </span>
               <span>
-                <strong>Downloads that happen for you</strong>
+                <strong>Your own Downloads folder</strong>
                 <small>
-                  Press play or tap the heart. Zupper keeps the music close.
+                  Songs save to Downloads/Zupper Music, ready for offline
+                  listening.
                 </small>
               </span>
             </li>
@@ -108,6 +110,7 @@ function Login({ onOffline, authError }) {
 
           <div className="login__pills">
             <span>Millions of songs</span>
+            <span>Downloads folder</span>
             <span>Offline listening</span>
             <span>Local files</span>
             <span>Automatic updates</span>

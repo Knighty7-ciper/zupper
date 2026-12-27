@@ -228,11 +228,25 @@ export async function downloadCatalogTrack(track) {
   return new Blob([rawBlob], { type: "audio/mpeg" });
 }
 
-export function buildCatalogLocalTrack(catalogTrack, blob) {
-  const safeTitle = String(catalogTrack.title || "Untitled")
+function safeFilePart(value) {
+  const printable = Array.from(String(value || ""))
+    .filter((character) => character.charCodeAt(0) >= 32)
+    .join("");
+  return printable
     .replace(/[\\/:*?"<>|]+/g, " ")
     .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60)
     .trim();
+}
+
+export function catalogFileName(catalogTrack) {
+  const title = safeFilePart(catalogTrack && catalogTrack.title) || "Untitled";
+  const artist = safeFilePart(catalogTrack && catalogTrack.artist);
+  return `${artist ? `${artist} - ${title}` : title}.mp3`;
+}
+
+export function buildCatalogLocalTrack(catalogTrack, blob) {
   return {
     id: catalogTrack.id,
     catalogId: catalogTrack.catalogId,
@@ -243,11 +257,12 @@ export function buildCatalogLocalTrack(catalogTrack, blob) {
     album: catalogTrack.album || catalogTrack.genre || "Zupper Music",
     artwork: catalogTrack.artwork || null,
     duration: catalogTrack.duration || null,
-    fileName: `${safeTitle || "Untitled"}.mp3`,
+    fileName: catalogFileName(catalogTrack),
     mime: (blob && blob.type && blob.type.indexOf("audio/") === 0
       ? blob.type
       : "audio/mpeg"),
     extension: "mp3",
+    quality: "320kbps",
     size: (blob && blob.size) || 0,
     addedAt: Date.now(),
   };

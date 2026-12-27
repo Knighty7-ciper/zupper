@@ -448,11 +448,25 @@
   white-space: nowrap;
 }
 
-.shelfCard__like {
+.shelfCard__actions {
   position: absolute;
   top: 17px;
   right: 17px;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.shelfCard:hover .shelfCard__actions,
+.shelfCard__actions:focus-within,
+.shelfCard__actions.is-visible {
+  opacity: 1;
+}
+
+.shelfCard__action {
   display: grid;
   place-items: center;
   width: 30px;
@@ -460,30 +474,31 @@
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 50%;
-  background: rgba(10, 10, 15, 0.58);
+  background: rgba(10, 10, 15, 0.66);
   color: #fff;
-  opacity: 0;
   cursor: pointer;
   backdrop-filter: blur(10px);
-  transition: opacity 160ms ease, background 160ms ease, transform 160ms ease;
+  transition: background 160ms ease, transform 160ms ease, color 160ms ease;
 }
 
-.shelfCard:hover .shelfCard__like,
-.shelfCard__like:focus-visible,
-.shelfCard__like.is-liked {
-  opacity: 1;
-}
-
-.shelfCard__like:hover {
-  background: rgba(10, 10, 15, 0.82);
+.shelfCard__action:hover:not(:disabled) {
+  background: rgba(10, 10, 15, 0.86);
   transform: scale(1.06);
+}
+
+.shelfCard__action:disabled {
+  cursor: default;
 }
 
 .shelfCard__like.is-liked {
   color: #ff8eae;
 }
 
-.shelfCard__like svg {
+.shelfCard__download.is-saved {
+  color: var(--z-teal);
+}
+
+.shelfCard__action svg {
   width: 16px;
   height: 16px;
 }
@@ -651,7 +666,7 @@
   }
 
   .shelfCard__play,
-  .shelfCard__like {
+  .shelfCard__actions {
     opacity: 1;
     transform: none;
   }
@@ -664,7 +679,7 @@
 
 @media (hover: none) {
   .shelfCard__play,
-  .shelfCard__like {
+  .shelfCard__actions {
     opacity: 1;
     transform: none;
   }

@@ -1,5 +1,8 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
+
+const ZupperStorage = registerPlugin("ZupperStorage");
+const DOWNLOADS_FOLDER = "Downloads/Zupper Music";
 
 const DB_NAME = "zupper-music";
 const DB_VERSION = 1;
@@ -12,6 +15,20 @@ export function isNativePlatform() {
   } catch (error) {
     return false;
   }
+}
+
+export function isAndroidNative() {
+  try {
+    return (
+      Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android"
+    );
+  } catch (error) {
+    return false;
+  }
+}
+
+export function downloadsFolderLabel() {
+  return isAndroidNative() ? DOWNLOADS_FOLDER : "Offline storage";
 }
 
 export function storageAdapterLabel() {
@@ -149,6 +166,90 @@ export function requestPersistentStorage() {
   }
 }
 
+export async function requestStoragePermission() {
+  requestPersistentStorage();
+  if (!isAndroidNative()) return { granted: true };
+  try {
+    const state = await ZupperStorage.checkPermission();
+    if (state && state.granted) return { granted: true };
+    const result = await ZupperStorage.requestPermission();
+    return { granted: Boolean(result && result.granted) };
+  } catch (error) {
+    return { granted: false };
+  }
+}
+
+export async function downloadCatalogToDownloads({
+  id,
+  url,
+  fileName,
+  mime,
+  onProgress,
+}) {
+  if (!isAndroidNative()) {
+    throw new Error(
+      "Saving to the Downloads folder is only available in the Zupper app."
+    );
+  }
+  let handle = null;
+  if (onProgress) {
+    try {
+      handle = await ZupperStorage.addListener("downloadProgress", (data) => {
+        if (data && data.id === id) {
+          onProgress(Math.max(0, Math.min(100, Number(data.percent) || 0)));
+        }
+      });
+    } catch (error) {
+      handle = null;
+    }
+  }
+  try {
+    const result = await ZupperStorage.downloadAudio({ id, url, fileName, mime });
+    return {
+      uri: (result && result.uri) || "",
+      path: (result && result.path) || `${DOWNLOADS_FOLDER}/${fileName}`,
+      size: (result && result.size) || 0,
+      fileName: (result && result.fileName) || fileName,
+    };
+  } catch (error) {
+    const message = String(
+      (error && (error.message || error.errorMessage)) || ""
+    );
+    if (
+      (error && error.code === "PERMISSION_REQUIRED") ||
+      /storage access/i.test(message)
+    ) {
+      throw new Error(
+        "Allow storage access so Zupper can save songs to Downloads/Zupper Music."
+      );
+    }
+    throw new Error(message || "Could not download this song right now.");
+  } finally {
+    if (handle && handle.remove) {
+      try {
+        handle.remove();
+      } catch (error) {
+        // Listener may already be gone.
+      }
+    }
+  }
+}
+
+export async function saveDownloadRecord(track, fileInfo) {
+  const record = Object.assign({}, track, {
+    storage: "downloads",
+    nativeUri: fileInfo.uri,
+    nativePath: fileInfo.path,
+    folder: DOWNLOADS_FOLDER,
+    size: fileInfo.size || (track && track.size) || 0,
+  });
+  delete record.blob;
+  await idbRequest("readwrite", (store) => {
+    store.put(record);
+  });
+  return record;
+}
+
 export async function listStoredTracks() {
   const records = await idbRequest("readonly", (store, setResult) => {
     const request = store.getAll();
@@ -216,6 +317,19 @@ export async function saveTrack(track, blob) {
 
 export async function loadTrackBlob(track) {
   if (!track) throw new Error("This track is missing from your library.");
+  if (track.storage === "downloads" && isAndroidNative()) {
+    const file = await ZupperStorage.readAudio({
+      uri: track.nativeUri,
+      path: track.nativePath,
+      mime: track.mime || "audio/mpeg",
+    });
+    if (file && typeof file.data === "string") {
+      return base64ToBlob(file.data, file.mime || track.mime || "audio/mpeg");
+    }
+    throw new Error(
+      "The downloaded song file could not be read from Downloads/Zupper Music."
+    );
+  }
   if (track.storage === "native" && track.nativePath && isNativePlatform()) {
     const file = await Filesystem.readFile({
       path: track.nativePath,
@@ -253,7 +367,16 @@ export async function loadTrackBlob(track) {
 
 export async function removeTrack(track) {
   if (!track || !track.id) return;
-  if (track.nativePath) {
+  if (track.storage === "downloads" && isAndroidNative()) {
+    try {
+      await ZupperStorage.deleteAudio({
+        uri: track.nativeUri,
+        path: track.nativePath,
+      });
+    } catch (error) {
+      // The file may already be gone from Downloads.
+    }
+  } else if (track.nativePath) {
     await deleteNativeFile(track.nativePath);
   }
   await idbRequest("readwrite", (store) => {

@@ -15,14 +15,19 @@ import {
 } from "./lib/media";
 import {
   describeStorageError,
+  downloadCatalogToDownloads,
+  isAndroidNative,
   listStoredTracks,
   loadTrackBlob,
   removeTrack,
   requestPersistentStorage,
+  requestStoragePermission,
+  saveDownloadRecord,
   saveTrack,
 } from "./lib/localDb";
 import {
   buildCatalogLocalTrack,
+  catalogFileName,
   downloadCatalogTrack,
 } from "./lib/catalog";
 import {
@@ -66,6 +71,7 @@ function Player({ spotify }) {
   const fileInputRef = useRef(null);
   const mountedRef = useRef(true);
   const downloadingCatalogRef = useRef(new Set());
+  const streamQueueRef = useRef([]);
 
   const notify = useCallback(
     (message, tone = "info") => showToast(dispatch, message, tone),
@@ -116,6 +122,17 @@ function Player({ spotify }) {
     mountedRef.current = true;
     let cancelled = false;
     requestPersistentStorage();
+    requestStoragePermission()
+      .then((result) => {
+        if (cancelled) return;
+        if (result && result.granted === false) {
+          notify(
+            "Storage access is off. Allow it so Zupper can save songs to Downloads/Zupper Music.",
+            "info"
+          );
+        }
+      })
+      .catch(() => {});
     listStoredTracks()
       .then((tracks) => {
         if (cancelled) return;
@@ -179,7 +196,7 @@ function Player({ spotify }) {
         const wasSpotify = before.playbackSource === "spotify";
 
         dispatch({ type: "SET_PLAYBACK_SOURCE", source: "local" });
-        dispatch({ type: "SET_LOCAL_CURRENT", id: track.id });
+        dispatch({ type: "SET_LOCAL_CURRENT", id: track.id, track });
         dispatch({
           type: "SET_QUEUE",
           ids: queue.map((item) => item.id),
@@ -216,6 +233,102 @@ function Player({ spotify }) {
     [dispatch, notify, spotify]
   );
 
+  const startCatalogStream = useCallback(
+    async (catalogTrack, queueTracks, indexInQueue) => {
+      const audio = audioRef.current;
+      if (!audio || !catalogTrack) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        notify(
+          `You are offline. Download "${catalogTrack.title}" to listen without internet.`,
+          "info"
+        );
+        return;
+      }
+      const requestId = playTokenRef.current + 1;
+      playTokenRef.current = requestId;
+
+      const queue =
+        queueTracks && queueTracks.length ? queueTracks.slice() : [catalogTrack];
+      let index =
+        typeof indexInQueue === "number"
+          ? indexInQueue
+          : queue.findIndex((item) => item.id === catalogTrack.id);
+      if (index < 0 || !queue[index] || queue[index].id !== catalogTrack.id) {
+        index = queue.findIndex((item) => item.id === catalogTrack.id);
+      }
+      if (index < 0) {
+        queue.unshift(catalogTrack);
+        index = 0;
+      }
+      streamQueueRef.current = queue;
+
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
+      audio.src = catalogTrack.streamUrl;
+      audio.volume = stateRef.current.volume;
+
+      const before = stateRef.current;
+      const api = before.spotify || spotify;
+      const wasSpotify = before.playbackSource === "spotify";
+
+      dispatch({ type: "SET_PLAYBACK_SOURCE", source: "local" });
+      dispatch({ type: "SET_LOCAL_CURRENT", id: catalogTrack.id, track: catalogTrack });
+      dispatch({
+        type: "SET_QUEUE",
+        ids: queue.map((item) => item.id),
+        index,
+      });
+      dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
+      dispatch({
+        type: "SET_LOCAL_DURATION",
+        value: catalogTrack.duration || 0,
+      });
+
+      if (wasSpotify && before.token && api) {
+        Promise.resolve()
+          .then(() => api.pause())
+          .catch(() => {});
+      }
+
+      try {
+        await audio.play();
+        if (requestId === playTokenRef.current) {
+          dispatch({ type: "SET_PLAYING", playing: true });
+        }
+      } catch (error) {
+        if (requestId !== playTokenRef.current) return;
+        if (error && error.name === "AbortError") return;
+        dispatch({ type: "SET_PLAYING", playing: false });
+        notify(
+          "Could not play this song online. Check your internet connection, or download it for offline listening.",
+          "error"
+        );
+      }
+    },
+    [dispatch, notify, spotify]
+  );
+
+  const playFromQueue = useCallback(
+    (track, queue, index) => {
+      if (!track) return;
+      const saved = stateRef.current.localTracks.find(
+        (item) => item.id === track.id
+      );
+      if (saved) {
+        startLocalPlayback(saved, queue, index);
+        return;
+      }
+      if (track.source === "catalog" || track.catalogId || track.streamUrl) {
+        startCatalogStream(track, queue, index);
+        return;
+      }
+      startLocalPlayback(track, queue, index);
+    },
+    [startCatalogStream, startLocalPlayback]
+  );
+
   const handlePlayLocal = useCallback(
     (track, queueTracks) => {
       if (!track) return;
@@ -246,6 +359,7 @@ function Player({ spotify }) {
   const ensureCatalogSaved = useCallback(
     async (catalogTrack, options = {}) => {
       if (!catalogTrack || catalogTrack.source !== "catalog") return null;
+      if (!catalogTrack.catalogId) return null;
       const current = stateRef.current;
       const existing = findSavedCatalogTrack(
         catalogTrack,
@@ -255,27 +369,49 @@ function Player({ spotify }) {
 
       if (downloadingCatalogRef.current.has(catalogTrack.catalogId)) {
         if (!options.quiet) {
-          notify(`"${catalogTrack.title}" is already being saved.`, "info");
+          notify(`"${catalogTrack.title}" is already downloading.`, "info");
         }
         return null;
       }
 
       downloadingCatalogRef.current.add(catalogTrack.catalogId);
       setSaving(catalogTrack.id, true);
+      const native = isAndroidNative();
       try {
         if (!options.quiet) {
           notify(
-            `Saving "${catalogTrack.title}" for offline listening…`,
+            native
+              ? `Downloading "${catalogTrack.title}" to Downloads/Zupper Music…`
+              : `Downloading "${catalogTrack.title}"…`,
             "info"
           );
         }
-        const blob = await downloadCatalogTrack(catalogTrack);
-        const meta = buildCatalogLocalTrack(catalogTrack, blob);
-        const saved = await saveTrack(meta, blob);
+        let saved;
+        if (native) {
+          const fileInfo = await downloadCatalogToDownloads({
+            id: catalogTrack.catalogId,
+            url: catalogTrack.streamUrl,
+            fileName: catalogFileName(catalogTrack),
+            mime: "audio/mpeg",
+            onProgress: options.onProgress,
+          });
+          const meta = buildCatalogLocalTrack(catalogTrack, {
+            size: fileInfo.size,
+            type: "audio/mpeg",
+          });
+          meta.fileName = fileInfo.fileName || meta.fileName;
+          saved = await saveDownloadRecord(meta, fileInfo);
+        } else {
+          const blob = await downloadCatalogTrack(catalogTrack);
+          const meta = buildCatalogLocalTrack(catalogTrack, blob);
+          saved = await saveTrack(meta, blob);
+        }
         dispatch({ type: "ADD_LOCAL_TRACK", track: saved });
         if (!options.quiet) {
           notify(
-            `"${catalogTrack.title}" is saved and ready offline.`,
+            native
+              ? `"${catalogTrack.title}" downloaded in high quality to Downloads/Zupper Music.`
+              : `"${catalogTrack.title}" downloaded in high quality and ready offline.`,
             "success"
           );
         }
@@ -284,7 +420,7 @@ function Player({ spotify }) {
         notify(
           error && error.message
             ? error.message
-            : `Could not save "${catalogTrack.title}".`,
+            : `Could not download "${catalogTrack.title}".`,
           "error"
         );
         return null;
@@ -296,8 +432,27 @@ function Player({ spotify }) {
     [dispatch, findSavedCatalogTrack, notify, setSaving]
   );
 
+  const handleDownloadCatalog = useCallback(
+    (catalogTrack) => {
+      if (!catalogTrack) return null;
+      const existing = findSavedCatalogTrack(
+        catalogTrack,
+        stateRef.current.localTracks
+      );
+      if (existing) {
+        notify(
+          `"${catalogTrack.title}" is already in your Downloads.`,
+          "info"
+        );
+        return existing;
+      }
+      return ensureCatalogSaved(catalogTrack, { quiet: false });
+    },
+    [ensureCatalogSaved, findSavedCatalogTrack, notify]
+  );
+
   const handlePlayCatalog = useCallback(
-    async (catalogTrack) => {
+    (catalogTrack, queueTracks) => {
       if (!catalogTrack) return;
       const current = stateRef.current;
       const existing = findSavedCatalogTrack(
@@ -305,27 +460,41 @@ function Player({ spotify }) {
         current.localTracks
       );
       if (existing) {
-        handlePlayLocal(existing, current.localTracks);
+        const queue = (queueTracks || [])
+          .map((item) => findSavedCatalogTrack(item, current.localTracks))
+          .filter(Boolean);
+        if (!queue.some((item) => item.id === existing.id)) {
+          queue.unshift(existing);
+        }
+        handlePlayLocal(existing, queue.length ? queue : current.localTracks);
         return;
       }
-      const saved = await ensureCatalogSaved(catalogTrack);
-      if (!saved) return;
-      const nextTracks = [
-        saved,
-        ...stateRef.current.localTracks.filter(
-          (track) => track.id !== saved.id
-        ),
-      ];
-      startLocalPlayback(saved, nextTracks, 0);
+      const queue =
+        queueTracks && queueTracks.length
+          ? queueTracks.slice()
+          : [catalogTrack];
+      let index = queue.findIndex((item) => item.id === catalogTrack.id);
+      if (index < 0) {
+        queue.unshift(catalogTrack);
+        index = 0;
+      }
+      startCatalogStream(catalogTrack, queue, index);
     },
-    [ensureCatalogSaved, findSavedCatalogTrack, handlePlayLocal, startLocalPlayback]
+    [findSavedCatalogTrack, handlePlayLocal, startCatalogStream]
   );
 
   const advanceLocal = useCallback(
     (direction, auto) => {
       const current = stateRef.current;
       const tracks = current.localTracks || [];
-      let queue = tracksForQueue(current.queueIds, tracks);
+      const combined = [];
+      const seen = new Set();
+      tracks.concat(streamQueueRef.current || []).forEach((item) => {
+        if (!item || seen.has(item.id)) return;
+        seen.add(item.id);
+        combined.push(item);
+      });
+      let queue = tracksForQueue(current.queueIds, combined);
       if (!queue.length) queue = tracks.slice();
       if (!queue.length) return;
 
@@ -375,9 +544,9 @@ function Player({ spotify }) {
         }
       }
 
-      startLocalPlayback(queue[nextIndex], queue, nextIndex);
+      playFromQueue(queue[nextIndex], queue, nextIndex);
     },
-    [dispatch, startLocalPlayback]
+    [dispatch, playFromQueue]
   );
 
   endedRef.current = () => advanceLocal(1, true);
@@ -416,7 +585,15 @@ function Player({ spotify }) {
         return;
       }
       dispatch({ type: "SET_PLAYING", playing: false });
-      notify("This audio file could not be played.", "error");
+      const streaming = !stateRef.current.localTracks.some(
+        (item) => item.id === stateRef.current.localCurrentId
+      );
+      notify(
+        streaming
+          ? "Could not play this song. Check your internet connection, or download it for offline listening."
+          : "This audio file could not be played.",
+        "error"
+      );
     };
 
     audio.addEventListener("loadedmetadata", onDuration);
@@ -584,24 +761,8 @@ function Player({ spotify }) {
         return;
       }
       notify(`Added "${normalized.title}" to Liked Songs.`, "success");
-      if (normalized.source === "catalog" && normalized.catalogId) {
-        const alreadySaved = current.localTracks.some(
-          (item) =>
-            item.id === normalized.id ||
-            (item.sourceKey && item.sourceKey === normalized.sourceKey)
-        );
-        if (!alreadySaved) {
-          ensureCatalogSaved(
-            Object.assign({}, normalized, {
-              source: "catalog",
-              downloadable: true,
-            }),
-            { quiet: true }
-          );
-        }
-      }
     },
-    [dispatch, ensureCatalogSaved, notify]
+    [dispatch, notify]
   );
 
   const handlePlayDiscover = useCallback(
@@ -837,7 +998,7 @@ function Player({ spotify }) {
           URL.revokeObjectURL(objectUrlRef.current);
           objectUrlRef.current = null;
         }
-        dispatch({ type: "SET_LOCAL_CURRENT", id: null });
+        dispatch({ type: "SET_LOCAL_CURRENT", id: null, track: null });
         dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
         dispatch({ type: "SET_LOCAL_DURATION", value: 0 });
         dispatch({ type: "SET_PLAYING", playing: false });
@@ -892,6 +1053,7 @@ function Player({ spotify }) {
                     onPlaySpotifyTrack={handlePlaySpotifyTrack}
                     onPlayLocal={handlePlayLocal}
                     onPlayCatalog={handlePlayCatalog}
+                    onDownloadCatalog={handleDownloadCatalog}
                     onToggleLike={handleToggleLike}
                     likedTracks={likedTracks}
                     busyIds={savingIds}
@@ -905,6 +1067,7 @@ function Player({ spotify }) {
                     onPlayLocal={handlePlayLocal}
                     onPlaySpotifyTrack={handlePlaySpotifyTrack}
                     onPlayCatalog={handlePlayCatalog}
+                    onDownloadCatalog={handleDownloadCatalog}
                     onToggleLike={handleToggleLike}
                     likedTracks={likedTracks}
                     busyIds={savingIds}
@@ -942,7 +1105,9 @@ function Player({ spotify }) {
         onToggleShuffle={handleToggleShuffle}
         onCycleRepeat={handleCycleRepeat}
         onToggleLike={handleToggleLike}
+        onDownload={handleDownloadCatalog}
         likedTracks={likedTracks}
+        busyIds={savingIds}
       />
 
       <UpdatePrompt update={update} />

@@ -85,38 +85,40 @@ function Sidebar({ onLogout, onCheckUpdates }) {
 
       <div className="sidebar__section sidebar__playlistsSection">
         <strong className="sidebar__title">YOUR PLAYLISTS</strong>
-        {token ? (
-          playlistItems.length ? (
-            <div className="sidebar__playlists">
-              {playlistItems.slice(0, 30).map((playlist, index) => (
-                <SidebarOption
-                  key={
-                    playlist.id || `${playlist.name || "playlist"}-${index}`
-                  }
-                  option={playlist.name || "Untitled playlist"}
-                  title={playlist.name}
-                  badge={
-                    playlist.tracks && playlist.tracks.total
-                      ? playlist.tracks.total
-                      : null
-                  }
-                />
-              ))}
-            </div>
+        <div className="sidebar__playlistsScroll">
+          {token ? (
+            playlistItems.length ? (
+              <div className="sidebar__playlists">
+                {playlistItems.slice(0, 30).map((playlist, index) => (
+                  <SidebarOption
+                    key={
+                      playlist.id || `${playlist.name || "playlist"}-${index}`
+                    }
+                    option={playlist.name || "Untitled playlist"}
+                    title={playlist.name}
+                    badge={
+                      playlist.tracks && playlist.tracks.total
+                        ? playlist.tracks.total
+                        : null
+                    }
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="sidebar__hint">Loading playlists…</p>
+            )
           ) : (
-            <p className="sidebar__hint">Loading playlists…</p>
-          )
-        ) : (
-          <div className="sidebar__connect">
-            <p>
-              Connect Spotify to see your playlists, Discover Weekly and remote
-              playback.
-            </p>
-            <a className="btn btn--soft btn--small btn--block" href={accessUrl}>
-              Connect Spotify
-            </a>
-          </div>
-        )}
+            <div className="sidebar__connect">
+              <p>
+                Connect Spotify to see your playlists, Discover Weekly and remote
+                playback.
+              </p>
+              <a className="btn btn--soft btn--small btn--block" href={accessUrl}>
+                Connect Spotify
+              </a>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="sidebar__footer">
@@ -144,8 +146,8 @@ function Sidebar({ onLogout, onCheckUpdates }) {
           {localTracks.length
             ? `${localTracks.length} ${
                 localTracks.length === 1 ? "song" : "songs"
-              } saved on this device`
-            : "No saved music yet"}
+              } ready offline`
+            : "No downloaded music yet"}
         </p>
         {onCheckUpdates && (
           <button

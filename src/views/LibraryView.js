@@ -55,7 +55,7 @@ function LibraryView({
   };
 
   const filters = [
-    { key: "all", label: "All songs" },
+    { key: "all", label: "All offline songs" },
     { key: "downloads", label: "Downloads" },
     { key: "local", label: "Local files" },
     { key: "liked", label: "Liked" },
@@ -101,24 +101,24 @@ function LibraryView({
       ? {
           icon: <FolderOpenIcon />,
           title: "No local files yet",
-          text: "Choose songs from this device. Zupper keeps a copy so they play offline.",
+          text: "Choose songs from this device. They join your downloads in one offline list.",
         }
       : activeFilter === "downloads"
       ? {
           icon: <LibraryMusicIcon />,
           title: "No downloads yet",
-          text: "Search Zupper Music and tap a song. It plays and saves to this device automatically.",
+          text: "Search Zupper Music and press the download icon on a song. It saves to Downloads/Zupper Music on this device.",
         }
       : activeFilter === "liked"
       ? {
           icon: <FavoriteIcon />,
           title: "No liked songs yet",
-          text: "Tap the heart on any song you love. Zupper keeps it here and saves it when possible.",
+          text: "Tap the heart on any song you love. Zupper keeps it here. Press download to keep it offline too.",
         }
       : {
           icon: <LibraryMusicIcon />,
           title: "Your library is empty",
-          text: "Find a song in Search or add music from this device. Everything here plays offline.",
+          text: "Find a song in Search and press download, or add music from this device. Everything here plays offline.",
         };
 
   const openSearch = () => onNavigate("search");
@@ -130,8 +130,8 @@ function LibraryView({
           <span className="eyebrow">Your collection</span>
           <h1>Your Library</h1>
           <p>
-            Songs saved on this device play without internet. Liked songs stay
-            in one place.
+            Downloaded songs and your local files play without internet. Your
+            downloads are kept in Downloads/Zupper Music.
           </p>
         </div>
         <div className="view__actions">
@@ -165,7 +165,7 @@ function LibraryView({
 
       <div className="statStrip">
         <div className="statStrip__item">
-          <span>Saved songs</span>
+          <span>Offline songs</span>
           <strong>{localTracks.length}</strong>
         </div>
         <div className="statStrip__item">
@@ -284,8 +284,9 @@ function LibraryView({
         <DialogContent>
           <p>
             This deletes “
-            {pendingDelete ? pendingDelete.title : "this song"}” from your
-            offline library on this device. You can add it again later.
+            {pendingDelete ? pendingDelete.title : "this song"}” from this
+            device and from Downloads/Zupper Music. You can download it again
+            later.
           </p>
         </DialogContent>
         <DialogActions>

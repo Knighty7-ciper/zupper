@@ -16,6 +16,7 @@ import VolumeOffIcon from "@material-ui/icons/VolumeOff";
 import QueueMusicIcon from "@material-ui/icons/QueueMusic";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
+import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
 import "./Footer.css";
 
 function Footer({
@@ -28,7 +29,9 @@ function Footer({
   onToggleShuffle,
   onCycleRepeat,
   onToggleLike,
+  onDownload,
   likedTracks,
+  busyIds,
 }) {
   const [
     {
@@ -38,6 +41,7 @@ function Footer({
       playing,
       localTracks,
       localCurrentId,
+      localCurrentTrack,
       localProgress,
       localDuration,
       queueIds,
@@ -48,9 +52,19 @@ function Footer({
   ] = useStateValue();
 
   const isLocal = playbackSource === "local";
-  const localTrack = isLocal
+  const savedLocalTrack = isLocal
     ? localTracks.find((track) => track.id === localCurrentId) || null
     : null;
+  const localTrack =
+    savedLocalTrack || (isLocal ? localCurrentTrack || null : null);
+  const isStreaming = Boolean(isLocal && localTrack && !savedLocalTrack);
+  const canDownload =
+    isStreaming &&
+    localTrack &&
+    (localTrack.source === "catalog" || Boolean(localTrack.catalogId));
+  const downloadBusy = Boolean(
+    canDownload && busyIds && busyIds[localTrack.id]
+  );
   const spotifyTrack = !isLocal ? item : null;
 
   const title = localTrack
@@ -107,7 +121,11 @@ function Footer({
         {title ? (
           <div className="footer__songInfo">
             <span className="footer__sourceTag">
-              {isLocal ? "Playing offline" : "Playing on Spotify"}
+              {isLocal
+                ? isStreaming
+                  ? "Streaming online"
+                  : "Playing offline"
+                : "Playing on Spotify"}
             </span>
             <h4 title={title}>{title}</h4>
             <p title={artist}>{artist || "Unknown artist"}</p>
@@ -129,6 +147,28 @@ function Footer({
             title={liked ? "Liked" : "Add to Liked Songs"}
           >
             {liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+          </button>
+        )}
+        {canDownload && onDownload && (
+          <button
+            type="button"
+            className="footer__like footer__download"
+            onClick={() => {
+              if (!downloadBusy) onDownload(localTrack);
+            }}
+            disabled={downloadBusy}
+            aria-label={`Download ${localTrack.title || "this song"} for offline listening`}
+            title={
+              downloadBusy
+                ? "Downloading…"
+                : "Download in high quality to Downloads/Zupper Music"
+            }
+          >
+            {downloadBusy ? (
+              <span className="spinner spinner--small" />
+            ) : (
+              <CloudDownloadIcon />
+            )}
           </button>
         )}
       </div>

@@ -15,6 +15,8 @@ import FolderOpenIcon from "@material-ui/icons/FolderOpen";
 import MusicNoteIcon from "@material-ui/icons/MusicNote";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
+import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
+import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import SearchIcon from "@material-ui/icons/Search";
 import "./Body.css";
 
@@ -30,6 +32,7 @@ function Body({
   onPlaySpotifyTrack,
   onPlayLocal,
   onPlayCatalog,
+  onDownloadCatalog,
   onToggleLike,
   likedTracks,
   busyIds,
@@ -169,8 +172,9 @@ function Body({
               Music for every moment. <span>Saved for every journey.</span>
             </h1>
             <p>
-              Search millions of songs, press play, and Zupper saves them to
-              this device automatically. No extra steps.
+              Search millions of songs and press play to stream them. Download
+              the ones you love to your Downloads folder and keep listening
+              without internet.
             </p>
             <div className="homeHero__actions">
               <button
@@ -248,7 +252,8 @@ function Body({
               <span className="eyebrow">Zupper Music</span>
               <h2>Trending right now</h2>
               <p className="section__note">
-                Tap a song to play it. Zupper saves it for offline listening.
+                Tap a song to play it online. Use the download icon to keep it
+                offline in Downloads/Zupper Music.
               </p>
             </div>
             <button
@@ -275,7 +280,7 @@ function Body({
             <div className="shelfRow">
               {catalogTracks.map((track, index) => {
                 const id = track.id;
-                const busy = Boolean(busyIds && busyIds[id]);
+                const downloading = Boolean(busyIds && busyIds[id]);
                 const liked = isTrackLiked(likedTracks, track);
                 const saved = savedKeys.has(track.sourceKey);
                 return (
@@ -283,9 +288,8 @@ function Body({
                     <button
                       type="button"
                       className="shelfCard__main"
-                      onClick={() => onPlayCatalog(track)}
-                      disabled={busy}
-                      title={`Play and save ${track.title}`}
+                      onClick={() => onPlayCatalog(track, catalogTracks)}
+                      title={`Play ${track.title}`}
                     >
                       <span className="shelfCard__artWrap">
                         <CoverArt
@@ -296,38 +300,79 @@ function Body({
                           lazy={index > 4}
                         />
                         <span className="shelfCard__play" aria-hidden="true">
-                          {busy ? (
-                            <span className="spinner spinner--small" />
-                          ) : (
-                            <PlayArrowIcon />
-                          )}
+                          <PlayArrowIcon />
                         </span>
                         {saved && (
-                          <span className="shelfCard__saved">Saved</span>
+                          <span className="shelfCard__saved">Downloaded</span>
                         )}
                       </span>
                       <span className="shelfCard__title">{track.title}</span>
                       <span className="shelfCard__artist">{track.artist}</span>
                     </button>
-                    {onToggleLike && (
-                      <button
-                        type="button"
-                        className={`shelfCard__like${
-                          liked ? " is-liked" : ""
+                    {(onToggleLike || onDownloadCatalog) && (
+                      <div
+                        className={`shelfCard__actions${
+                          liked || saved ? " is-visible" : ""
                         }`}
-                        onClick={() => onToggleLike(track)}
-                        aria-label={
-                          liked
-                            ? `Remove ${track.title} from Liked Songs`
-                            : `Add ${track.title} to Liked Songs`
-                        }
-                        aria-pressed={liked}
-                        title={
-                          liked ? "Remove from Liked Songs" : "Add to Liked Songs"
-                        }
                       >
-                        {liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-                      </button>
+                        {onToggleLike && (
+                          <button
+                            type="button"
+                            className={`shelfCard__action shelfCard__like${
+                              liked ? " is-liked" : ""
+                            }`}
+                            onClick={() => onToggleLike(track)}
+                            aria-label={
+                              liked
+                                ? `Remove ${track.title} from Liked Songs`
+                                : `Add ${track.title} to Liked Songs`
+                            }
+                            aria-pressed={liked}
+                            title={
+                              liked
+                                ? "Remove from Liked Songs"
+                                : "Add to Liked Songs"
+                            }
+                          >
+                            {liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+                          </button>
+                        )}
+                        {onDownloadCatalog && (
+                          <button
+                            type="button"
+                            className={`shelfCard__action shelfCard__download${
+                              saved ? " is-saved" : ""
+                            }`}
+                            onClick={() => {
+                              if (!saved && !downloading) {
+                                onDownloadCatalog(track);
+                              }
+                            }}
+                            disabled={saved || downloading}
+                            aria-label={
+                              saved
+                                ? `${track.title} is downloaded`
+                                : `Download ${track.title} for offline listening`
+                            }
+                            aria-pressed={saved}
+                            title={
+                              saved
+                                ? "Downloaded to Downloads/Zupper Music"
+                                : downloading
+                                ? "Downloading…"
+                                : "Download in high quality for offline listening"
+                            }
+                          >
+                            {downloading ? (
+                              <span className="spinner spinner--small" />
+                            ) : saved ? (
+                              <CheckCircleIcon />
+                            ) : (
+                              <CloudDownloadIcon />
+                            )}
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 );
@@ -387,8 +432,9 @@ function Body({
               </span>
               <h3>Find any song</h3>
               <p>
-                Search Zupper Music and tap a song. It starts playing and saves
-                to this device for offline listening.
+                Search Zupper Music and press play to stream. Tap the download
+                icon to save a song to Downloads/Zupper Music for offline
+                listening.
               </p>
               <button
                 type="button"
@@ -407,7 +453,7 @@ function Body({
               <h3>Bring your own music</h3>
               <p>
                 Add MP3, WAV, OGG, M4A, FLAC, AAC or OPUS files from this
-                device. Zupper keeps them ready offline.
+                device. They join your downloads in one offline list.
               </p>
               <button
                 type="button"

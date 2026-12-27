@@ -3,11 +3,10 @@
   flex-direction: column;
   flex-shrink: 0;
   width: 244px;
-  padding: 22px 14px 16px;
-  overflow-y: auto;
+  padding: 22px 14px 0;
+  overflow: hidden;
   border-right: 1px solid var(--z-border);
   background: linear-gradient(180deg, #0b0b11 0%, #07070b 100%);
-  scrollbar-width: thin;
 }
 
 .sidebar__brand {
@@ -31,7 +30,29 @@
 }
 
 .sidebar__playlistsSection {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-height: 0;
+  margin-top: 22px;
+}
+
+.sidebar__playlistsScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+.sidebar__playlistsScroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar__playlistsScroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
 }
 
 .sidebar__title {
@@ -60,7 +81,8 @@
   padding: 14px;
   border: 1px solid var(--z-border);
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.028);
+  background: #12121b;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
 }
 
 .sidebar__connect p {
@@ -71,8 +93,11 @@
 }
 
 .sidebar__footer {
-  margin-top: auto;
-  padding: 22px 10px 2px;
+  flex-shrink: 0;
+  margin-top: 0;
+  padding: 14px 10px 16px;
+  border-top: 1px solid var(--z-border);
+  background: #07070b;
 }
 
 .sidebar__status {
@@ -148,10 +173,54 @@
   height: 15px;
 }
 
+@media (max-height: 760px) and (min-width: 901px) {
+  .sidebar {
+    padding-top: 14px;
+  }
+
+  .sidebar__brand {
+    padding-bottom: 12px;
+  }
+
+  .sidebar__section {
+    margin-top: 14px;
+  }
+
+  .sidebar__playlistsSection {
+    margin-top: 14px;
+  }
+
+  .sidebarOption {
+    height: 36px;
+  }
+
+  .sidebar__connect {
+    padding: 12px;
+  }
+
+  .sidebar__connect p {
+    margin-bottom: 10px;
+    font-size: 11px;
+  }
+
+  .sidebar__footer {
+    padding: 10px 10px 12px;
+  }
+
+  .sidebar__offline {
+    margin-top: 4px;
+  }
+
+  .sidebar__updateBtn {
+    margin-top: 6px;
+  }
+}
+
 @media (max-width: 900px) {
   .sidebar {
     flex-direction: row;
     align-items: center;
+    flex-shrink: 0;
     gap: 8px;
     width: 100%;
     padding: 9px 12px;
@@ -187,7 +256,8 @@
   }
 
   .sidebar__section,
-  .sidebar__footer {
+  .sidebar__footer,
+  .sidebar__connect {
     display: none;
   }
 

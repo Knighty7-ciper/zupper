@@ -6,16 +6,20 @@ in one calm place.
 
 ## What Zupper does
 
-- **Zupper Music catalog:** Search a large catalog of downloadable songs, play
-  them instantly, and save them to the device automatically.
-- **Yours offline:** Playing or liking a catalog song saves it for offline
-  listening. Liked Songs, Downloads and Local Files live in Your Library.
+- **Zupper Music catalog:** Search a large catalog of downloadable songs.
+  Press play to stream in high quality (320 kbps), or press the download icon
+  next to the heart to save a song.
+- **Yours offline:** The Android app asks for storage permission and saves
+  downloads to `Downloads/Zupper Music` on the device. Downloaded songs and
+  local files share one offline list, and Downloads is also its own list.
+  Liked Songs, Downloads and Local Files live in Your Library.
 - **Local music:** Add MP3, WAV, OGG, M4A, AAC, FLAC, OPUS or WebM audio from
   this device. Zupper reads ID3 title, artist, album and cover art.
 - **Spotify is optional:** Connect Spotify for playlists, Discover Weekly,
   search and remote playback. Spotify Premium is needed for playback control.
 - **Real offline player:** Play, pause, seek, previous/next, shuffle, repeat,
-  volume, queue and progress work for every saved track.
+  volume, queue and progress work for every saved track, with or without
+  internet.
 - **Self-updates:** The PWA checks for a new service worker and offers a
   restart. Android checks the latest release in the background, downloads the
   APK, verifies it and opens the system installer.
@@ -70,9 +74,12 @@ registered for your Spotify app.
 | Platform | Audio files | Track details |
 | --- | --- | --- |
 | Web / PWA | IndexedDB (`zupper-music`) | IndexedDB |
-| Android / iOS | App file storage (`Directory.Data`, Capacitor Filesystem) | IndexedDB |
+| Android | Public `Downloads/Zupper Music` folder (MediaStore) | IndexedDB |
+| iOS | App file storage (`Directory.Data`, Capacitor Filesystem) | IndexedDB |
 
-- Removing a track in Your Library deletes its saved copy.
+- On first launch, Android asks for storage access so Zupper can save songs to
+  `Downloads/Zupper Music`.
+- Removing a track in Your Library deletes its file from Downloads and the app.
 - Browsers and phones can clear app data. If space runs out, remove a few
   tracks and try again.
 - Catalog search results and home shelves are cached briefly for speed.
@@ -109,7 +116,11 @@ npx cap open android
 ```
 
 - App ID: `com.zupper.music`.
-- Android permissions: `INTERNET` and `REQUEST_INSTALL_PACKAGES` (self-update).
+- Android permissions: `INTERNET`, `REQUEST_INSTALL_PACKAGES` (self-update),
+  `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE`
+  (storage access for song downloads).
+- Native code: `AppUpdaterPlugin.java` (self-update) and
+  `ZupperStoragePlugin.java` (Downloads/Zupper Music storage).
 - Native builds bundle the web app and do not use the service worker.
 - Build an APK locally with `cd android && ./gradlew assembleRelease`. The
   signed APK is at `android/app/build/outputs/apk/release/app-release.apk`.
@@ -131,7 +142,7 @@ npx cap open android
 ```text
 src/
   App.js                 Session restore, Spotify loading, login gate
-  Player.js              Audio playback, catalog saving, likes, updates
+  Player.js              Audio playback, streaming, downloads, likes, updates
   Body.js                Home hero, trending shelf, local recently added
   Login.js               Welcome screen and optional Spotify connect
   Header.js              Search bar and account status
@@ -140,9 +151,9 @@ src/
   views/SearchView.js    Zupper Music search, genres, Spotify results
   views/LibraryView.js   All songs, Downloads, Local files, Liked
   lib/catalog.js         Zupper Music search and download helpers
-  lib/localDb.js         IndexedDB + native file storage
+  lib/localDb.js         IndexedDB + Downloads/Zupper Music storage
   lib/appUpdate.js       PWA and Android update checks
   components/            Brand, LogoMark, CoverArt, Toast, UpdatePrompt
-android/                 Capacitor Android shell + AppUpdater plugin
+android/                 Capacitor Android shell + AppUpdater and ZupperStorage plugins
 ios/                     Capacitor iOS shell
 ```

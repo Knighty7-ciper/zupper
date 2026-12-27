@@ -17,6 +17,7 @@ function SearchView({
   onPlayLocal,
   onPlaySpotifyTrack,
   onPlayCatalog,
+  onDownloadCatalog,
   onToggleLike,
   likedTracks,
   busyIds,
@@ -160,8 +161,8 @@ function SearchView({
           </h1>
           <p>
             {query
-              ? "Tap a song from Zupper Music to play it and save it to this device automatically."
-              : "Search millions of tracks, play instantly, and keep the songs you love offline."}
+              ? "Press play to stream a song from Zupper Music, or press the download icon to save it for offline listening."
+              : "Search millions of tracks, play online, and download the songs you love to your Downloads folder."}
           </p>
         </div>
       </div>
@@ -243,8 +244,8 @@ function SearchView({
                 <div className="searchEmptyCard__text">
                   <strong>Your offline library is empty</strong>
                   <span>
-                    Search Zupper Music above and tap a song to save it, or add
-                    music from this device.
+                    Search Zupper Music above and press the download icon on a
+                    song, or add music from this device.
                   </span>
                 </div>
                 <button
@@ -361,13 +362,11 @@ function SearchView({
                     isPlaying={playing}
                     isLiked={isTrackLiked(likedTracks, track)}
                     onToggleLike={onToggleLike}
-                    busy={Boolean(busyIds && busyIds[track.id])}
-                    onPlay={() => onPlayCatalog(track)}
-                    meta={
-                      savedCatalogKeys.has(track.sourceKey)
-                        ? "Saved"
-                        : formatTime(track.duration)
-                    }
+                    onDownload={onDownloadCatalog}
+                    downloaded={savedCatalogKeys.has(track.sourceKey)}
+                    downloading={Boolean(busyIds && busyIds[track.id])}
+                    onPlay={() => onPlayCatalog(track, catalogResults)}
+                    meta={formatTime(track.duration)}
                   />
                 ))}
               </div>

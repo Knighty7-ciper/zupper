@@ -116,14 +116,16 @@
 }
 
 .trackRow__like,
-.trackRow__remove {
+.trackRow__remove,
+.trackRow__download {
   width: 34px;
   height: 34px;
   opacity: 0.58;
 }
 
 .trackRow__like svg,
-.trackRow__remove svg {
+.trackRow__remove svg,
+.trackRow__download svg {
   width: 18px;
   height: 18px;
 }
@@ -137,14 +139,29 @@
   color: #ff8eae;
 }
 
+.trackRow__download {
+  opacity: 0.82;
+}
+
+.trackRow__download:disabled {
+  cursor: default;
+}
+
+.trackRow__download.is-downloaded {
+  color: var(--z-teal);
+  opacity: 1;
+}
+
 .trackRow__remove {
   margin-right: 4px;
 }
 
 .trackRow:hover .trackRow__like,
 .trackRow:hover .trackRow__remove,
+.trackRow:hover .trackRow__download,
 .trackRow__like:focus-visible,
-.trackRow__remove:focus-visible {
+.trackRow__remove:focus-visible,
+.trackRow__download:focus-visible {
   opacity: 1;
 }
 
@@ -171,7 +188,8 @@
   }
 
   .trackRow__like,
-  .trackRow__remove {
+  .trackRow__remove,
+  .trackRow__download {
     width: 31px;
     height: 31px;
     margin-right: 0;

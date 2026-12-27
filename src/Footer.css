@@ -11,7 +11,7 @@
   padding: 10px 18px;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 22px;
-  background: rgba(17, 17, 25, 0.9);
+  background: rgba(17, 17, 25, 0.97);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(24px) saturate(140%);
@@ -93,6 +93,18 @@
 
 .footer__like.is-liked {
   color: var(--z-accent);
+}
+
+.footer__like:disabled {
+  cursor: default;
+}
+
+.footer__download {
+  color: var(--z-muted);
+}
+
+.footer__download:hover:not(:disabled) {
+  color: var(--z-teal);
 }
 
 .footer__like svg {
@@ -442,6 +454,10 @@
 
   .footer__like {
     display: none;
+  }
+
+  .footer__download {
+    display: grid;
   }
 
   .footer__progress {

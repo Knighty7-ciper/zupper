@@ -5,12 +5,17 @@ import GraphicEqIcon from "@material-ui/icons/GraphicEq";
 import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
+import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
+import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import "./TrackRow.css";
 
 function badgeFor(track) {
   if (track.source === "local") return { label: "Local", className: "local" };
   if (track.source === "catalog") return { label: "Zupper", className: "catalog" };
   if (track.source === "spotify") return { label: "Spotify", className: "spotify" };
+  if (track.source === "download") {
+    return { label: "Downloaded", className: "saved" };
+  }
   return { label: "Offline", className: "saved" };
 }
 
@@ -24,6 +29,9 @@ function TrackRow({
   onPlay,
   onRemove,
   onToggleLike,
+  onDownload,
+  downloaded = false,
+  downloading = false,
   meta,
 }) {
   if (!track) return null;
@@ -82,6 +90,39 @@ function TrackRow({
           )}
         </span>
       </button>
+      {onDownload && (
+        <button
+          type="button"
+          className={`iconBtn trackRow__download${
+            downloaded ? " is-downloaded" : ""
+          }`}
+          onClick={() => {
+            if (!downloaded && !downloading) onDownload(track);
+          }}
+          disabled={downloaded || downloading}
+          aria-label={
+            downloaded
+              ? `${track.title || "Song"} is downloaded`
+              : `Download ${track.title || "song"} for offline listening`
+          }
+          aria-pressed={downloaded}
+          title={
+            downloaded
+              ? "Downloaded to Downloads/Zupper Music"
+              : downloading
+              ? "Downloading…"
+              : "Download in high quality for offline listening"
+          }
+        >
+          {downloading ? (
+            <span className="spinner spinner--tiny" />
+          ) : downloaded ? (
+            <CheckCircleIcon />
+          ) : (
+            <CloudDownloadIcon />
+          )}
+        </button>
+      )}
       {onToggleLike && (
         <button
           type="button"

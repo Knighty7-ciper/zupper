@@ -41,6 +41,7 @@ export const initialState = {
   localTracks: [],
   likedTracks: readLikedTracks(),
   localCurrentId: null,
+  localCurrentTrack: null,
   playbackSource: "local",
   localProgress: 0,
   localDuration: 0,
@@ -175,6 +176,7 @@ const reducer = (state, action) => {
         queueIds,
         queueIndex,
         localCurrentId: removingCurrent ? null : state.localCurrentId,
+        localCurrentTrack: removingCurrent ? null : state.localCurrentTrack,
         localProgress: removingCurrent ? 0 : state.localProgress,
         localDuration: removingCurrent ? 0 : state.localDuration,
         playing: removingCurrent ? false : state.playing,
@@ -182,8 +184,15 @@ const reducer = (state, action) => {
       };
     }
 
-    case "SET_LOCAL_CURRENT":
-      return { ...state, localCurrentId: action.id };
+    case "SET_LOCAL_CURRENT": {
+      const nextTrack =
+        action.track !== undefined
+          ? action.track
+          : action.id === null
+          ? null
+          : state.localCurrentTrack;
+      return { ...state, localCurrentId: action.id, localCurrentTrack: nextTrack };
+    }
 
     case "SET_PLAYBACK_SOURCE":
       return { ...state, playbackSource: action.source };
