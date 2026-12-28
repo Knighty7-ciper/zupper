@@ -13,6 +13,8 @@ import AddIcon from "@material-ui/icons/Add";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FolderOpenIcon from "@material-ui/icons/FolderOpen";
 import LibraryMusicIcon from "@material-ui/icons/LibraryMusic";
+import QueueMusicIcon from "@material-ui/icons/QueueMusic";
+import { newPlaylistId } from "../lib/playlists";
 import "./Views.css";
 
 function LibraryView({
@@ -27,7 +29,14 @@ function LibraryView({
   importing,
 }) {
   const [
-    { localTracks, libraryFilter, localCurrentId, playing, playbackSource },
+    {
+      localTracks,
+      libraryFilter,
+      localCurrentId,
+      playing,
+      playbackSource,
+      userPlaylists,
+    },
     dispatch,
   ] = useStateValue();
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -123,6 +132,21 @@ function LibraryView({
 
   const openSearch = () => onNavigate("search");
 
+  const openPlaylist = (playlistId) => {
+    dispatch({ type: "SET_VIEW", view: "playlist", playlistId });
+    const scroller = document.querySelector(".player__view");
+    if (scroller) scroller.scrollTop = 0;
+  };
+
+  const createPlaylist = () => {
+    const answer = window.prompt("Name your playlist", "");
+    const name = String(answer || "").trim();
+    if (!name) return;
+    const id = newPlaylistId();
+    dispatch({ type: "CREATE_USER_PLAYLIST", id, name });
+    openPlaylist(id);
+  };
+
   return (
     <div className="view libraryView">
       <div className="view__head">
@@ -162,6 +186,67 @@ function LibraryView({
           </button>
         </div>
       </div>
+
+      <section className="libraryPlaylists" aria-label="Your playlists">
+        <div className="libraryPlaylists__head">
+          <div>
+            <span className="eyebrow">Playlists</span>
+            <h2>Your playlists</h2>
+          </div>
+          <button
+            type="button"
+            className="btn btn--ghost btn--small"
+            onClick={createPlaylist}
+          >
+            <AddIcon />
+            New playlist
+          </button>
+        </div>
+        <div className="playlistShelf">
+          {(userPlaylists || []).map((playlist) => {
+            const firstArt = (playlist.tracks || []).find(
+              (track) => track.artwork
+            );
+            return (
+              <button
+                type="button"
+                className="playlistTile"
+                key={playlist.id}
+                onClick={() => openPlaylist(playlist.id)}
+                title={`Open ${playlist.name}`}
+              >
+                <span className="playlistTile__art">
+                  {firstArt ? (
+                    <img src={firstArt.artwork} alt="" loading="lazy" />
+                  ) : (
+                    <QueueMusicIcon />
+                  )}
+                </span>
+                <span className="playlistTile__text">
+                  <strong>{playlist.name}</strong>
+                  <span>
+                    {(playlist.tracks || []).length}{" "}
+                    {(playlist.tracks || []).length === 1 ? "song" : "songs"}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="playlistTile playlistTile--new"
+            onClick={createPlaylist}
+          >
+            <span className="playlistTile__art playlistTile__art--new">
+              <AddIcon />
+            </span>
+            <span className="playlistTile__text">
+              <strong>New playlist</strong>
+              <span>Build your own mix</span>
+            </span>
+          </button>
+        </div>
+      </section>
 
       <div className="statStrip">
         <div className="statStrip__item">

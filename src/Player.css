@@ -75,3 +75,63 @@
     padding: 0 14px 24px;
   }
 }
+
+
+/* Mobile bottom navigation, shown beside the mini player on phones. */
+.mobileTabs {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mobileTabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-shrink: 0;
+    align-items: stretch;
+    gap: 2px;
+    padding: 5px 8px 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(8, 9, 15, 0.96);
+  }
+
+  .mobileTab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--z-faint);
+    font-size: 9.5px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: color 150ms ease, background 150ms ease;
+  }
+
+  .mobileTab svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .mobileTab.is-active {
+    color: #ffd4e1;
+    background: rgba(255, 92, 138, 0.1);
+  }
+
+  .mobileTab.is-active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 20px;
+    height: 2px;
+    margin-left: -10px;
+    border-radius: 99px;
+    background: var(--z-accent-grad);
+  }
+}

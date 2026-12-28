@@ -1,6 +1,16 @@
-import React from "react";
+import React, { useRef } from "react";
+
+let markInstance = 0;
 
 function LogoMark({ className = "", title }) {
+  const idRef = useRef(null);
+  if (idRef.current === null) {
+    markInstance += 1;
+    idRef.current = markInstance;
+  }
+  const gradId = `zupperMarkGrad-${idRef.current}`;
+  const shineId = `zupperMarkShine-${idRef.current}`;
+
   return (
     <svg
       className={`logoMark ${className}`.trim()}
@@ -11,7 +21,7 @@ function LogoMark({ className = "", title }) {
     >
       <defs>
         <linearGradient
-          id="zupperMarkGrad"
+          id={gradId}
           x1="7"
           y1="3"
           x2="58"
@@ -23,7 +33,7 @@ function LogoMark({ className = "", title }) {
           <stop offset="1" stopColor="#7b61ff" />
         </linearGradient>
         <radialGradient
-          id="zupperMarkShine"
+          id={shineId}
           cx="0"
           cy="0"
           r="1"
@@ -34,8 +44,8 @@ function LogoMark({ className = "", title }) {
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#zupperMarkGrad)" />
-      <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#zupperMarkShine)" />
+      <rect x="4" y="4" width="56" height="56" rx="18" fill={`url(#${gradId})`} />
+      <rect x="4" y="4" width="56" height="56" rx="18" fill={`url(#${shineId})`} />
       <rect
         x="5.25"
         y="5.25"

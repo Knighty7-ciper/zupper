@@ -7,6 +7,7 @@ import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
+import PlaylistAddIcon from "@material-ui/icons/PlaylistAdd";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import "./TrackRow.css";
 
@@ -33,11 +34,24 @@ function TrackRow({
   onDownload,
   downloaded = false,
   downloading = false,
+  onAddToPlaylist,
+  removeTitle = "Remove from this device",
   meta,
 }) {
   if (!track) return null;
   const badge = badgeFor(track);
   const showZ = badge.className === "catalog";
+  const canAddToPlaylist =
+    track.source !== "spotify" && !track.spotifyId && Boolean(track.id);
+  const addToPlaylist =
+    onAddToPlaylist ||
+    (() => {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("zupper:add-to-playlist", { detail: track })
+        );
+      }
+    });
   const subtitle = [track.artist, track.album]
     .filter((value, position, list) => value && list.indexOf(value) === position)
     .join(" · ");
@@ -141,6 +155,17 @@ function TrackRow({
           )}
         </button>
       )}
+      {canAddToPlaylist && (
+        <button
+          type="button"
+          className="iconBtn trackRow__playlist"
+          onClick={() => addToPlaylist(track)}
+          aria-label={`Add ${track.title || "song"} to a playlist`}
+          title="Add to playlist"
+        >
+          <PlaylistAddIcon />
+        </button>
+      )}
       {onToggleLike && (
         <button
           type="button"
@@ -163,7 +188,7 @@ function TrackRow({
           className="iconBtn trackRow__remove"
           onClick={onRemove}
           aria-label={`Remove ${track.title || "song"}`}
-          title="Remove from this device"
+          title={removeTitle}
         >
           <DeleteOutlineIcon />
         </button>

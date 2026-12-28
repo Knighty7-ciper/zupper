@@ -55,6 +55,77 @@
   border-radius: 99px;
 }
 
+.sidebar__playlistsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 6px;
+}
+
+.sidebar__newBtn {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 6px;
+  padding: 0;
+  border: 1px solid var(--z-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--z-muted);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.sidebar__newBtn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+}
+
+.sidebar__newBtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sidebar__newPlaylistCta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 8px);
+  margin: 2px 4px 10px;
+  padding: 8px 10px;
+  border: 1px dashed var(--z-border-strong);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--z-muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.sidebar__newPlaylistCta:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.sidebar__newPlaylistCta svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sidebar__subsectionTitle {
+  display: block;
+  padding: 14px 10px 8px;
+  color: var(--z-faint);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
 .sidebar__title {
   display: block;
   padding: 0 10px 9px;
@@ -298,6 +369,14 @@
   }
 
   .sidebarOption h4 {
+    display: none;
+  }
+}
+
+
+/* Zupper 1.5: phones use the new bottom tab bar instead of the top strip. */
+@media (max-width: 900px) {
+  .sidebar {
     display: none;
   }
 }

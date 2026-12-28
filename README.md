@@ -14,9 +14,25 @@ in one calm place.
   downloaded songs to `Downloads/Zupper Music` on the device. Downloaded songs
   and local files share one offline list. Favourite songs, Downloads and Local
   Files live in Your Library.
+- **Your playlists:** Create your own playlists from the sidebar, Your Library
+  or the add-to-playlist button on any song. Open a playlist to play, shuffle,
+  remove songs or delete the whole playlist. They are saved on your device.
+- **Recently played:** Zupper remembers the last songs you played from any
+  source and shows them on Home and in the full player, so you can pick up
+  where you left off.
+- **Sleep timer:** In the full player, open the timer menu and choose 15, 30,
+  45 or 60 minutes. Playback pauses when the time runs out, and the live
+  countdown shows in the player.
+- **New Home layout:** A large featured-song card with blurred artwork, a
+  Quick picks grid for one-tap full songs, the Recently played shelf, world
+  music shelf, 16 genre tiles and your recent offline songs.
 - **Full player:** Open the Now playing sheet from the footer artwork or the
   expand button. It has large artwork with a blurred backdrop, seek bar,
-  shuffle, repeat, favourite, download, volume and the live queue.
+  shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume
+  and the live queue.
+- **Built for phones:** At 900 px and below the sidebar becomes a bottom tab
+  bar (Home, Search, Library, Favourites) with the Zupper mark in the header
+  and a compact mini player above the tabs.
 - **Browse by sound:** 16 genre tiles including Afrobeats, Amapiano, Latin,
   K-Pop, Bollywood, Arabic, French, Gospel, Jazz, Hip-Hop and Lo-Fi.
 - **Local music:** Add MP3, WAV, OGG, M4A, AAC, FLAC, OPUS or WebM audio from
@@ -38,6 +54,11 @@ in one calm place.
 
 Only download or save music you have the right to keep. Zupper does not
 download Spotify-protected audio; Spotify playback stays inside Spotify.
+
+Play Store listing text, Data Safety answers, asset checklist and release steps
+are in [docs/PLAY_STORE.md](docs/PLAY_STORE.md). The privacy policy is in
+[docs/privacy-policy.md](docs/privacy-policy.md) and served by the web app at
+`/privacy.html` (also copied to `docs/privacy.html` for GitHub Pages).
 
 ## Run it
 
@@ -153,17 +174,20 @@ npx cap open android
 src/
   App.js                 Session restore, Spotify loading, login gate
   Player.js              Audio playback, streaming, downloads, likes, updates
-  Body.js                Home hero, trending shelf, local recently added
+  Body.js                New Home: featured song, quick picks, recently played
   Login.js               Welcome screen and optional Spotify connect
-  Header.js              Search bar and account status
-  Sidebar.js             Navigation, collection, playlists
-  Footer.js              Player bar with like, seek, queue and volume
+  Header.js              Search bar, mobile brand and account status
+  Sidebar.js             Navigation, collection, your playlists, Spotify
+  Footer.js              Mini player bar with like, seek, queue and volume
   views/SearchView.js    Zupper Music search, genres, Spotify results
-  views/LibraryView.js   All songs, Downloads, Local files, Liked
-  lib/catalog.js         Zupper Music search and download helpers
+  views/LibraryView.js   All songs, Downloads, Local files, Liked, playlists
+  views/PlaylistView.js  One user playlist: play, shuffle, remove, delete
+  lib/catalog.js         Audius + Internet Archive search and download helpers
+  lib/playlists.js       Playlist IDs, storage parsing and track snapshots
   lib/localDb.js         IndexedDB + Downloads/Zupper Music storage
   lib/appUpdate.js       PWA and Android update checks
-  components/            Brand, LogoMark, CoverArt, Toast, UpdatePrompt
+  components/            Brand, LogoMark, CoverArt, NowPlaying, PlaylistPicker,
+                         Toast, UpdatePrompt
 android/                 Capacitor Android shell + AppUpdater and ZupperStorage plugins
 ios/                     Capacitor iOS shell
 ```

@@ -7,6 +7,13 @@ import Footer from "./Footer";
 import SearchView from "./views/SearchView";
 import LibraryView from "./views/LibraryView";
 import NowPlaying from "./components/NowPlaying";
+import PlaylistPicker from "./components/PlaylistPicker";
+import PlaylistView from "./views/PlaylistView";
+import HomeIcon from "@material-ui/icons/Home";
+import SearchIcon from "@material-ui/icons/Search";
+import LibraryMusicIcon from "@material-ui/icons/LibraryMusic";
+import FavoriteIcon from "@material-ui/icons/Favorite";
+import { snapshotForPlaylist } from "./lib/playlists";
 import UpdatePrompt from "./components/UpdatePrompt";
 import { showToast } from "./components/Toast";
 import {
@@ -68,6 +75,9 @@ function Player({ spotify }) {
   const [importing, setImporting] = useState(false);
   const [savingIds, setSavingIds] = useState({});
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const [playlistPickerTrack, setPlaylistPickerTrack] = useState(null);
+  const [sleepEndsAt, setSleepEndsAt] = useState(0);
+  const [sleepRemaining, setSleepRemaining] = useState(0);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -100,6 +110,82 @@ function Player({ spotify }) {
   );
 
   const update = useAppUpdate(notify);
+
+  const recordRecent = useCallback(
+    (track) => {
+      const snapshot = snapshotForPlaylist(track);
+      if (snapshot) dispatch({ type: "ADD_RECENT", track: snapshot });
+    },
+    [dispatch]
+  );
+
+  const pauseForSleep = useCallback(async () => {
+    const current = stateRef.current;
+    if (current.playbackSource === "spotify" && current.token) {
+      const api = current.spotify || spotify;
+      if (api) {
+        try {
+          await api.pause();
+        } catch (error) {
+          // Spotify may not have an active device.
+        }
+      }
+    } else if (nativeMediaRef.current && nativeActiveRef.current) {
+      try {
+        await mediaPause();
+      } catch (error) {
+        // The service may already be paused.
+      }
+    } else if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    dispatch({ type: "SET_PLAYING", playing: false });
+    notify("Sleep timer ended. Playback paused.", "info");
+  }, [dispatch, notify, spotify]);
+
+  useEffect(() => {
+    if (!sleepEndsAt) {
+      setSleepRemaining(0);
+      return undefined;
+    }
+    const tick = () => {
+      const remaining = Math.max(
+        0,
+        Math.round((sleepEndsAt - Date.now()) / 1000)
+      );
+      setSleepRemaining(remaining);
+      if (remaining <= 0) {
+        setSleepEndsAt(0);
+        pauseForSleep();
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [sleepEndsAt, pauseForSleep]);
+
+  const handleSetSleepTimer = useCallback(
+    (minutes) => {
+      const value = Number(minutes) || 0;
+      if (value <= 0) {
+        setSleepEndsAt(0);
+        notify("Sleep timer off.", "info");
+        return;
+      }
+      setSleepEndsAt(Date.now() + value * 60000);
+      notify(`Sleep timer set for ${value} minutes.`, "success");
+    },
+    [notify]
+  );
+
+  useEffect(() => {
+    const onAddToPlaylist = (event) => {
+      if (event && event.detail) setPlaylistPickerTrack(event.detail);
+    };
+    window.addEventListener("zupper:add-to-playlist", onAddToPlaylist);
+    return () =>
+      window.removeEventListener("zupper:add-to-playlist", onAddToPlaylist);
+  }, []);
 
   // Android background playback sends state here. The notification, lock screen
   // and headset buttons drive the same queue.
@@ -409,6 +495,7 @@ function Player({ spotify }) {
         tracks: resolved,
         index,
       });
+      recordRecent(currentTrack);
       dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
       dispatch({
         type: "SET_LOCAL_DURATION",
@@ -435,7 +522,7 @@ function Player({ spotify }) {
           notify("Could not start playback. Tap the song again.", "error");
         });
     },
-    [dispatch, nativeDescriptorFor, notify, spotify]
+    [dispatch, nativeDescriptorFor, notify, recordRecent, spotify]
   );
 
   const startLocalPlayback = useCallback(
@@ -490,6 +577,7 @@ function Player({ spotify }) {
           tracks: queue,
           index,
         });
+        recordRecent(track);
         dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
         dispatch({
           type: "SET_LOCAL_DURATION",
@@ -518,7 +606,7 @@ function Player({ spotify }) {
         );
       }
     },
-    [dispatch, notify, playNativeQueue, spotify]
+    [dispatch, notify, playNativeQueue, recordRecent, spotify]
   );
 
   const startCatalogStream = useCallback(
@@ -574,6 +662,7 @@ function Player({ spotify }) {
         tracks: queue,
         index,
       });
+      recordRecent(catalogTrack);
       dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
       dispatch({
         type: "SET_LOCAL_DURATION",
@@ -601,7 +690,7 @@ function Player({ spotify }) {
         );
       }
     },
-    [dispatch, notify, playNativeQueue, spotify]
+    [dispatch, notify, playNativeQueue, recordRecent, spotify]
   );
 
   const playFromQueue = useCallback(
@@ -1425,6 +1514,7 @@ function Player({ spotify }) {
                     onPlaySpotifyTrack={handlePlaySpotifyTrack}
                     onPlayLocal={handlePlayLocal}
                     onPlayCatalog={handlePlayCatalog}
+                    onPlayTrack={handlePlayTrack}
                     onDownloadCatalog={handleDownloadCatalog}
                     onToggleLike={handleToggleLike}
                     likedTracks={likedTracks}
@@ -1459,6 +1549,16 @@ function Player({ spotify }) {
                     onRemoveTrack={handleRemoveTrack}
                     onNavigate={navigate}
                     importing={importing}
+                  />
+                )}
+                {view === "playlist" && (
+                  <PlaylistView
+                    onPlayQueued={playFromQueue}
+                    onToggleLike={handleToggleLike}
+                    onNavigate={navigate}
+                    onDownloadCatalog={handleDownloadCatalog}
+                    busyIds={savingIds}
+                    likedTracks={likedTracks}
                   />
                 )}
               </>
@@ -1497,9 +1597,68 @@ function Player({ spotify }) {
         onToggleLike={handleToggleLike}
         onDownload={handleDownloadCatalog}
         onPlayQueued={playFromQueue}
+        onAddToPlaylist={(track) => setPlaylistPickerTrack(track)}
+        sleepRemaining={sleepRemaining}
+        onSetSleepTimer={handleSetSleepTimer}
         likedTracks={likedTracks}
         busyIds={savingIds}
       />
+
+      <PlaylistPicker
+        track={playlistPickerTrack}
+        onClose={() => setPlaylistPickerTrack(null)}
+      />
+
+      <nav className="mobileTabs" aria-label="Main navigation">
+        <button
+          type="button"
+          className={`mobileTab${view === "home" ? " is-active" : ""}`}
+          onClick={() => navigate("home")}
+          aria-current={view === "home" ? "page" : undefined}
+        >
+          <HomeIcon />
+          <span>Home</span>
+        </button>
+        <button
+          type="button"
+          className={`mobileTab${view === "search" ? " is-active" : ""}`}
+          onClick={() => navigate("search")}
+          aria-current={view === "search" ? "page" : undefined}
+        >
+          <SearchIcon />
+          <span>Search</span>
+        </button>
+        <button
+          type="button"
+          className={`mobileTab${
+            view === "library" || view === "playlist" ? " is-active" : ""
+          }`}
+          onClick={() => navigate("library", "all")}
+          aria-current={
+            view === "library" || view === "playlist" ? "page" : undefined
+          }
+        >
+          <LibraryMusicIcon />
+          <span>Library</span>
+        </button>
+        <button
+          type="button"
+          className={`mobileTab${
+            view === "library" && state.libraryFilter === "liked"
+              ? " is-active"
+              : ""
+          }`}
+          onClick={() => navigate("library", "liked")}
+          aria-current={
+            view === "library" && state.libraryFilter === "liked"
+              ? "page"
+              : undefined
+          }
+        >
+          <FavoriteIcon />
+          <span>Favourites</span>
+        </button>
+      </nav>
 
       <UpdatePrompt update={update} />
 

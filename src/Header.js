@@ -3,6 +3,7 @@ import { Avatar } from "@material-ui/core";
 import SearchIcon from "@material-ui/icons/Search";
 import CloseIcon from "@material-ui/icons/Close";
 import { useStateValue } from "./StateProvider";
+import Brand from "./components/Brand";
 import { accessUrl, openSpotifyAuth } from "./spotify";
 import "./Header.css";
 
@@ -29,6 +30,15 @@ function Header() {
 
   return (
     <header className="header">
+      <button
+        type="button"
+        className="header__brandMobile"
+        onClick={() => dispatch({ type: "SET_VIEW", view: "home" })}
+        aria-label="Zupper home"
+        title="Zupper home"
+      >
+        <Brand size="sm" wordmark={false} />
+      </button>
       <div className="header__left">
         <SearchIcon className="header__searchIcon" aria-hidden="true" />
         <input

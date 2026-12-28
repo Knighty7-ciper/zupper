@@ -13,7 +13,17 @@ const OFFLINE_KEY = "zupper_offline_session";
 const DISCOVER_WEEKLY_ID = "37i9dQZEVXcJZyENOWUFo7";
 
 function App() {
-  const [{ token, offlineSession, authError, toasts }, dispatch] = useStateValue();
+  const [
+    {
+      token,
+      offlineSession,
+      authError,
+      toasts,
+      userPlaylists,
+      recentTracks,
+    },
+    dispatch,
+  ] = useStateValue();
 
   useEffect(() => {
     const applyAuth = (hash) => {
@@ -88,6 +98,28 @@ function App() {
       // Ignore localStorage errors.
     }
   }, [offlineSession]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        "zupper_user_playlists",
+        JSON.stringify(userPlaylists || [])
+      );
+    } catch (error) {
+      // Playlists still work in memory when storage is blocked.
+    }
+  }, [userPlaylists]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        "zupper_recent_tracks",
+        JSON.stringify(recentTracks || [])
+      );
+    } catch (error) {
+      // Recent history still works in memory when storage is blocked.
+    }
+  }, [recentTracks]);
 
   useEffect(() => {
     if (!token) return undefined;

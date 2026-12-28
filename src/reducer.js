@@ -1,5 +1,9 @@
+import { loadStoredList, sameTrack } from "./lib/playlists";
+
 const TOKEN_KEY = "zupper_spotify_token";
 const OFFLINE_KEY = "zupper_offline_session";
+const USER_PLAYLISTS_KEY = "zupper_user_playlists";
+const RECENT_KEY = "zupper_recent_tracks";
 
 function readStored(key) {
   try {
@@ -37,7 +41,10 @@ export const initialState = {
   view: "home",
   searchQuery: "",
   libraryFilter: "all",
+  activePlaylistId: null,
 
+  userPlaylists: loadStoredList(USER_PLAYLISTS_KEY),
+  recentTracks: loadStoredList(RECENT_KEY),
   localTracks: [],
   likedTracks: readLikedTracks(),
   localCurrentId: null,
@@ -114,7 +121,79 @@ const reducer = (state, action) => {
         ...state,
         view: action.view,
         libraryFilter: action.filter || state.libraryFilter,
+        activePlaylistId:
+          action.playlistId !== undefined
+            ? action.playlistId
+            : action.view === "playlist"
+            ? state.activePlaylistId
+            : null,
       };
+
+    case "CREATE_USER_PLAYLIST": {
+      if (!action.id || !action.name) return state;
+      const name = String(action.name).trim().slice(0, 60);
+      if (!name) return state;
+      if (state.userPlaylists.some((item) => item.id === action.id)) {
+        return state;
+      }
+      return {
+        ...state,
+        userPlaylists: [
+          { id: action.id, name, createdAt: Date.now(), tracks: [] },
+          ...state.userPlaylists,
+        ],
+      };
+    }
+
+    case "DELETE_USER_PLAYLIST": {
+      const removedActive = state.activePlaylistId === action.id;
+      return {
+        ...state,
+        userPlaylists: state.userPlaylists.filter(
+          (item) => item.id !== action.id
+        ),
+        view: removedActive ? "library" : state.view,
+        activePlaylistId: removedActive ? null : state.activePlaylistId,
+      };
+    }
+
+    case "ADD_TRACK_TO_PLAYLIST": {
+      const track = action.track;
+      if (!track || !track.id) return state;
+      let changed = false;
+      const userPlaylists = state.userPlaylists.map((playlist) => {
+        if (playlist.id !== action.playlistId) return playlist;
+        const tracks = Array.isArray(playlist.tracks) ? playlist.tracks : [];
+        if (tracks.some((item) => sameTrack(item, track))) return playlist;
+        changed = true;
+        return { ...playlist, tracks: [...tracks, track] };
+      });
+      return changed ? { ...state, userPlaylists } : state;
+    }
+
+    case "REMOVE_TRACK_FROM_PLAYLIST": {
+      return {
+        ...state,
+        userPlaylists: state.userPlaylists.map((playlist) => {
+          if (playlist.id !== action.playlistId) return playlist;
+          return {
+            ...playlist,
+            tracks: (playlist.tracks || []).filter(
+              (item) => !sameTrack(item, action.track)
+            ),
+          };
+        }),
+      };
+    }
+
+    case "ADD_RECENT": {
+      const track = action.track;
+      if (!track || !track.id) return state;
+      const rest = (state.recentTracks || []).filter(
+        (item) => !sameTrack(item, track)
+      );
+      return { ...state, recentTracks: [track, ...rest].slice(0, 24) };
+    }
 
     case "SET_SEARCH_QUERY":
       return { ...state, searchQuery: action.query };

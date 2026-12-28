@@ -8,18 +8,42 @@ import FolderOpenIcon from "@material-ui/icons/FolderOpen";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import SystemUpdateAltIcon from "@material-ui/icons/SystemUpdateAlt";
+import AddIcon from "@material-ui/icons/Add";
+import QueueMusicIcon from "@material-ui/icons/QueueMusic";
 import { useStateValue } from "./StateProvider";
 import { accessUrl, openSpotifyAuth } from "./spotify";
+import { newPlaylistId } from "./lib/playlists";
 import "./Sidebar.css";
 
 function Sidebar({ onLogout, onCheckUpdates }) {
   const [
-    { view, libraryFilter, playlists, token, localTracks, likedTracks },
+    {
+      view,
+      libraryFilter,
+      playlists,
+      token,
+      localTracks,
+      likedTracks,
+      userPlaylists,
+      activePlaylistId,
+    },
     dispatch,
   ] = useStateValue();
 
   const go = (viewName, filter) =>
     dispatch({ type: "SET_VIEW", view: viewName, filter });
+
+  const goToPlaylist = (playlistId) =>
+    dispatch({ type: "SET_VIEW", view: "playlist", playlistId });
+
+  const createPlaylist = () => {
+    const answer = window.prompt("Name your playlist", "");
+    const name = String(answer || "").trim();
+    if (!name) return;
+    const id = newPlaylistId();
+    dispatch({ type: "CREATE_USER_PLAYLIST", id, name });
+    dispatch({ type: "SET_VIEW", view: "playlist", playlistId: id });
+  };
 
   const playlistItems = (playlists && playlists.items) || [];
   const localCount = localTracks.filter(
@@ -84,8 +108,44 @@ function Sidebar({ onLogout, onCheckUpdates }) {
       </div>
 
       <div className="sidebar__section sidebar__playlistsSection">
-        <strong className="sidebar__title">YOUR PLAYLISTS</strong>
+        <div className="sidebar__playlistsHead">
+          <strong className="sidebar__title">YOUR PLAYLISTS</strong>
+          <button
+            type="button"
+            className="sidebar__newBtn"
+            onClick={createPlaylist}
+            aria-label="New playlist"
+            title="New playlist"
+          >
+            <AddIcon />
+          </button>
+        </div>
         <div className="sidebar__playlistsScroll">
+          <div className="sidebar__playlists">
+            {(userPlaylists || []).map((playlist) => (
+              <SidebarOption
+                key={playlist.id}
+                Icon={QueueMusicIcon}
+                option={playlist.name}
+                title={playlist.name}
+                active={view === "playlist" && activePlaylistId === playlist.id}
+                badge={(playlist.tracks || []).length || null}
+                onClick={() => goToPlaylist(playlist.id)}
+              />
+            ))}
+            {!(userPlaylists || []).length && (
+              <button
+                type="button"
+                className="sidebar__newPlaylistCta"
+                onClick={createPlaylist}
+              >
+                <AddIcon />
+                New playlist
+              </button>
+            )}
+          </div>
+
+          <strong className="sidebar__subsectionTitle">SPOTIFY PLAYLISTS</strong>
           {token ? (
             playlistItems.length ? (
               <div className="sidebar__playlists">

@@ -211,7 +211,8 @@
 
 .trackRow__like,
 .trackRow__remove,
-.trackRow__download {
+.trackRow__download,
+.trackRow__playlist {
   width: 34px;
   height: 34px;
   opacity: 0.58;
@@ -219,7 +220,8 @@
 
 .trackRow__like svg,
 .trackRow__remove svg,
-.trackRow__download svg {
+.trackRow__download svg,
+.trackRow__playlist svg {
   width: 18px;
   height: 18px;
 }
@@ -253,16 +255,22 @@
 .trackRow:hover .trackRow__like,
 .trackRow:hover .trackRow__remove,
 .trackRow:hover .trackRow__download,
+.trackRow:hover .trackRow__playlist,
 .trackRow__like:focus-visible,
 .trackRow__remove:focus-visible,
-.trackRow__download:focus-visible {
+.trackRow__download:focus-visible,
+.trackRow__playlist:focus-visible {
   opacity: 1;
 }
 
 @media (max-width: 640px) {
   .trackRow__main {
-    gap: 9px;
+    gap: 7px;
     padding: 7px 6px;
+  }
+
+  .trackRow__play {
+    display: none;
   }
 
   .trackRow__index,
@@ -297,10 +305,15 @@
 
   .trackRow__like,
   .trackRow__remove,
-  .trackRow__download {
+  .trackRow__download,
+  .trackRow__playlist {
     width: 31px;
     height: 31px;
     margin-right: 0;
     opacity: 0.85;
+  }
+
+  .trackRow__playlist {
+    display: none;
   }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Slider } from "@material-ui/core";
 import { useStateValue } from "../StateProvider";
 import CoverArt from "./CoverArt";
@@ -19,6 +19,9 @@ import GraphicEqIcon from "@material-ui/icons/GraphicEq";
 import QueueMusicIcon from "@material-ui/icons/QueueMusic";
 import VolumeDownIcon from "@material-ui/icons/VolumeDown";
 import VolumeOffIcon from "@material-ui/icons/VolumeOff";
+import PlaylistAddIcon from "@material-ui/icons/PlaylistAdd";
+import TimerIcon from "@material-ui/icons/Timer";
+import CheckIcon from "@material-ui/icons/Check";
 import "./NowPlaying.css";
 
 function NowPlaying({
@@ -35,6 +38,9 @@ function NowPlaying({
   onToggleLike,
   onDownload,
   onPlayQueued,
+  onAddToPlaylist,
+  sleepRemaining = 0,
+  onSetSleepTimer,
   likedTracks,
   busyIds,
 }) {
@@ -57,6 +63,11 @@ function NowPlaying({
       volume,
     },
   ] = useStateValue();
+  const [timerOpen, setTimerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) setTimerOpen(false);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -272,6 +283,49 @@ function NowPlaying({
                       )}
                     </button>
                   )}
+                  {isLocal &&
+                    localTrack &&
+                    onAddToPlaylist &&
+                    localTrack.source !== "spotify" && (
+                      <button
+                        type="button"
+                        className="nowPlaying__action"
+                        onClick={() => onAddToPlaylist(localTrack)}
+                        aria-label={`Add ${
+                          localTrack.title || "this song"
+                        } to a playlist`}
+                        title="Add to playlist"
+                      >
+                        <PlaylistAddIcon />
+                      </button>
+                    )}
+                  {onSetSleepTimer && (
+                    <button
+                      type="button"
+                      className={`nowPlaying__action nowPlaying__timerBtn${
+                        sleepRemaining > 0 ? " is-active" : ""
+                      }`}
+                      onClick={() => setTimerOpen((value) => !value)}
+                      aria-label={
+                        sleepRemaining > 0
+                          ? `Sleep timer, ${formatTime(sleepRemaining)} left`
+                          : "Sleep timer"
+                      }
+                      aria-expanded={timerOpen}
+                      title={
+                        sleepRemaining > 0
+                          ? `Sleep in ${formatTime(sleepRemaining)}`
+                          : "Sleep timer"
+                      }
+                    >
+                      <TimerIcon />
+                    </button>
+                  )}
+                  {sleepRemaining > 0 && !timerOpen && (
+                    <span className="nowPlaying__timerLabel">
+                      Sleep in {formatTime(sleepRemaining)}
+                    </span>
+                  )}
                   {isLocal && queueList.length > 0 && (
                     <span className="nowPlaying__queueTag">
                       <QueueMusicIcon />
@@ -280,6 +334,40 @@ function NowPlaying({
                     </span>
                   )}
                 </div>
+
+                {timerOpen && onSetSleepTimer && (
+                  <div className="nowPlaying__timerMenu" role="group" aria-label="Sleep timer">
+                    {[15, 30, 45, 60].map((minutes) => (
+                      <button
+                        type="button"
+                        key={minutes}
+                        className={`nowPlaying__timerOption${
+                          sleepRemaining > 0 &&
+                          Math.abs(sleepRemaining - minutes * 60) < 2
+                            ? " is-active"
+                            : ""
+                        }`}
+                        onClick={() => {
+                          onSetSleepTimer(minutes);
+                          setTimerOpen(false);
+                        }}
+                      >
+                        {minutes} min
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="nowPlaying__timerOption nowPlaying__timerOff"
+                      onClick={() => {
+                        onSetSleepTimer(0);
+                        setTimerOpen(false);
+                      }}
+                    >
+                      {sleepRemaining <= 0 ? <CheckIcon /> : null}
+                      Off
+                    </button>
+                  </div>
+                )}
 
                 {isLocal ? (
                   <div className="nowPlaying__seek">

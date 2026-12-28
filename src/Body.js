@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import CoverArt from "./components/CoverArt";
-import LogoMark from "./components/LogoMark";
 import SongRow from "./SongRow";
 import TrackRow from "./TrackRow";
 import { useStateValue } from "./StateProvider";
@@ -15,8 +14,6 @@ import FolderOpenIcon from "@material-ui/icons/FolderOpen";
 import MusicNoteIcon from "@material-ui/icons/MusicNote";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
-import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
-import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import SearchIcon from "@material-ui/icons/Search";
 import "./Body.css";
 
@@ -32,10 +29,9 @@ function Body({
   onPlaySpotifyTrack,
   onPlayLocal,
   onPlayCatalog,
-  onDownloadCatalog,
+  onPlayTrack,
   onToggleLike,
   likedTracks,
-  busyIds,
   onImportLocal,
   onNavigate,
   importing,
@@ -49,6 +45,7 @@ function Body({
       playing,
       playbackSource,
       item,
+      recentTracks,
     },
     dispatch,
   ] = useStateValue();
@@ -99,30 +96,26 @@ function Body({
     dispatch({ type: "SET_VIEW", view: "search" });
   };
 
-  const spotifyTracks = ((discover_weekly &&
-    discover_weekly.tracks &&
-    discover_weekly.tracks.items) ||
-    [])
+  const spotifyTracks = (
+    (discover_weekly &&
+      discover_weekly.tracks &&
+      discover_weekly.tracks.items) ||
+    []
+  )
     .map((entry) => entry && entry.track)
     .filter(Boolean);
   const hasDiscover = Boolean(token && discover_weekly);
-  const recent = localTracks.slice(0, 5);
+  const recentLocal = localTracks.slice(0, 4);
   const totalSize = localTracks.reduce(
     (sum, track) => sum + (track.size || 0),
     0
   );
   const greeting = greetingForNow();
 
-  const savedKeys = useMemo(() => {
-    const keys = new Set();
-    localTracks.forEach((track) => {
-      if (track.sourceKey) keys.add(track.sourceKey);
-      if (track.catalogId) keys.add(`catalog:${track.catalogId}`);
-    });
-    return keys;
-  }, [localTracks]);
-
-  const collageTracks = catalogTracks.slice(0, 3);
+  const featured = catalogTracks[0] || null;
+  const quickPicks = catalogTracks.slice(1, 9);
+  const featuredLiked = featured ? isTrackLiked(likedTracks, featured) : false;
+  const recentShelf = (recentTracks || []).slice(0, 12);
 
   return (
     <div className="body">
@@ -191,95 +184,153 @@ function Body({
           )}
         </section>
       ) : (
-        <section className="homeHero">
-          <div className="homeHero__content">
-            <span className="eyebrow">{greeting}</span>
-            <h1>
-              Every song, full length. <span>Made for your world.</span>
-            </h1>
-            <p>
-              Stream full songs from Audius and independent artists on the
-              Internet Archive. Download the ones you love to your Downloads
-              folder and keep listening without internet.
-            </p>
-            <div className="homeHero__actions">
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => onNavigate("search")}
-              >
-                <SearchIcon />
-                Find music
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={onImportLocal}
-                disabled={importing}
-              >
-                {importing ? (
-                  <>
-                    <span className="spinner spinner--small" />
-                    Adding…
-                  </>
-                ) : (
-                  <>
+        <section className="featured" aria-label="Featured song">
+          <div
+            className="featured__bg"
+            style={
+              featured && featured.artwork
+                ? { backgroundImage: `url(${featured.artwork})` }
+                : undefined
+            }
+            aria-hidden="true"
+          />
+          <div className="featured__scrim" aria-hidden="true" />
+          {catalogLoading ? (
+            <div className="featured__inner featured__inner--loading" aria-hidden="true">
+              <div className="featured__text">
+                <span className="featured__skeleton featured__skeleton--eyebrow" />
+                <span className="featured__skeleton featured__skeleton--title" />
+                <span className="featured__skeleton featured__skeleton--sub" />
+                <span className="featured__skeleton featured__skeleton--btn" />
+              </div>
+              <div className="featured__artWrap featured__artWrap--skeleton" />
+            </div>
+          ) : featured ? (
+            <div className="featured__inner">
+              <div className="featured__text">
+                <span className="eyebrow">
+                  {greeting} · Featured full song
+                </span>
+                <h1>{featured.title}</h1>
+                <p className="featured__artist">{featured.artist}</p>
+                <p className="featured__meta">
+                  {featured.providerLabel || "Audius"}
+                  {featured.genre ? ` · ${featured.genre}` : ""} ·{" "}
+                  {formatTime(featured.duration)}
+                </p>
+                <div className="featured__actions">
+                  <button
+                    type="button"
+                    className="btn btn--primary featured__play"
+                    onClick={() => onPlayCatalog(featured, catalogTracks)}
+                  >
+                    <PlayArrowIcon />
+                    Play now
+                  </button>
+                  {onToggleLike && (
+                    <button
+                      type="button"
+                      className={`featured__like${
+                        featuredLiked ? " is-liked" : ""
+                      }`}
+                      onClick={() => onToggleLike(featured)}
+                      aria-label={
+                        featuredLiked
+                          ? "Remove from Favourite songs"
+                          : "Add to Favourite songs"
+                      }
+                      aria-pressed={featuredLiked}
+                      title={
+                        featuredLiked
+                          ? "In your Favourite songs"
+                          : "Add to Favourite songs"
+                      }
+                    >
+                      {featuredLiked ? (
+                        <FavoriteIcon />
+                      ) : (
+                        <FavoriteBorderIcon />
+                      )}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => onNavigate("search")}
+                  >
+                    <SearchIcon />
+                    Search music
+                  </button>
+                </div>
+                <div className="featured__stats">
+                  <span>
+                    <strong>{localTracks.length}</strong>
+                    saved offline
+                  </span>
+                  <span>
+                    <strong>Full length</strong>
+                    no clips
+                  </span>
+                  <span>
+                    <strong>{formatBytes(totalSize)}</strong>
+                    on this device
+                  </span>
+                </div>
+              </div>
+              <div className="featured__artWrap">
+                <CoverArt
+                  className="featured__art"
+                  src={featured.artwork}
+                  alt=""
+                  seed={featured.id}
+                  lazy={false}
+                />
+                <span className="featured__badge">Full song</span>
+              </div>
+            </div>
+          ) : (
+            <div className="featured__inner featured__fallback">
+              <div className="featured__text">
+                <span className="eyebrow">{greeting}</span>
+                <h1>Music for every moment.</h1>
+                <p className="featured__artist">
+                  Full songs from Audius and the Internet Archive. Download your
+                  favourites and listen offline.
+                </p>
+                <div className="featured__actions">
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() => onNavigate("search")}
+                  >
+                    <SearchIcon />
+                    Find music
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={onImportLocal}
+                    disabled={importing}
+                  >
                     <AddIcon />
                     Add local files
-                  </>
-                )}
-              </button>
-            </div>
-            <div className="homeHero__stats">
-              <span>
-                <strong>{localTracks.length}</strong>
-                saved songs
-              </span>
-              <span>
-                <strong>{formatBytes(totalSize)}</strong>
-                on this device
-              </span>
-              <span>
-                <strong>Full length</strong>
-                songs only, no clips
-              </span>
-            </div>
-          </div>
-          <div className="homeHero__art" aria-hidden="true">
-            {collageTracks.length ? (
-              <div className="homeHero__collage">
-                {collageTracks.map((track, index) => (
-                  <div
-                    className={`homeHero__card homeHero__card--${index}`}
-                    key={track.id}
-                  >
-                    <CoverArt
-                      src={track.artwork}
-                      alt=""
-                      seed={track.id}
-                      lazy={false}
-                    />
-                  </div>
-                ))}
+                  </button>
+                </div>
               </div>
-            ) : (
-              <div className="homeHero__logo">
-                <LogoMark />
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </section>
       )}
 
-      {(catalogLoading || catalogTracks.length > 0) && (
+      {(catalogLoading || quickPicks.length > 0) && (
         <section className="section">
           <div className="section__head">
             <div>
-              <span className="eyebrow">Fresh picks</span>
-              <h2>Trending right now</h2>
+              <span className="eyebrow">Jump back in</span>
+              <h2>Quick picks</h2>
               <p className="section__note">
-                Tap a song to stream it in full. Use the download icon to keep
-                it offline in Downloads/Zupper Music.
+                One tap plays a full song. Pick from Audius and the Internet
+                Archive.
               </p>
             </div>
             <button
@@ -287,124 +338,98 @@ function Body({
               className="textBtn"
               onClick={() => onNavigate("search")}
             >
-              Search all
+              Explore all
               <ArrowForwardIcon />
             </button>
           </div>
-
           {catalogLoading ? (
-            <div className="shelfRow" aria-hidden="true">
-              {[0, 1, 2, 3, 4, 5].map((item) => (
-                <div className="shelfCard shelfCard--skeleton" key={item}>
-                  <span className="shelfCard__artSkeleton" />
-                  <span className="shelfCard__line" />
-                  <span className="shelfCard__line shelfCard__line--short" />
+            <div className="quickGrid" aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
+                <div className="quickCard quickCard--skeleton" key={item}>
+                  <span className="quickCard__art quickCard__art--skeleton" />
+                  <span className="quickCard__text">
+                    <span className="shelfCard__line" />
+                    <span className="shelfCard__line shelfCard__line--short" />
+                  </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="shelfRow">
-              {catalogTracks.map((track, index) => {
-                const id = track.id;
-                const downloading = Boolean(busyIds && busyIds[id]);
-                const liked = isTrackLiked(likedTracks, track);
-                const saved = savedKeys.has(track.sourceKey);
-                return (
-                  <div className="shelfCard" key={id}>
-                    <button
-                      type="button"
-                      className="shelfCard__main"
-                      onClick={() => onPlayCatalog(track, catalogTracks)}
-                      title={`Play ${track.title}`}
-                    >
-                      <span className="shelfCard__artWrap">
-                        <CoverArt
-                          className="shelfCard__art"
-                          src={track.artwork}
-                          alt=""
-                          seed={track.id}
-                          lazy={index > 4}
-                        />
-                        <span className="shelfCard__play" aria-hidden="true">
-                          <PlayArrowIcon />
-                        </span>
-                        {saved && (
-                          <span className="shelfCard__saved">Downloaded</span>
-                        )}
-                      </span>
-                      <span className="shelfCard__title">{track.title}</span>
-                      <span className="shelfCard__artist">{track.artist}</span>
-                    </button>
-                    {(onToggleLike || onDownloadCatalog) && (
-                      <div
-                        className={`shelfCard__actions${
-                          liked || saved ? " is-visible" : ""
-                        }`}
-                      >
-                        {onToggleLike && (
-                          <button
-                            type="button"
-                            className={`shelfCard__action shelfCard__like${
-                              liked ? " is-liked" : ""
-                            }`}
-                            onClick={() => onToggleLike(track)}
-                            aria-label={
-                              liked
-                                ? `Remove ${track.title} from Favourite songs`
-                                : `Add ${track.title} to Favourite songs`
-                            }
-                            aria-pressed={liked}
-                            title={
-                              liked
-                                ? "Remove from Favourite songs"
-                                : "Add to Favourite songs"
-                            }
-                          >
-                            {liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-                          </button>
-                        )}
-                        {onDownloadCatalog && !track.preview && (
-                          <button
-                            type="button"
-                            className={`shelfCard__action shelfCard__download${
-                              saved ? " is-saved" : ""
-                            }`}
-                            onClick={() => {
-                              if (!saved && !downloading) {
-                                onDownloadCatalog(track);
-                              }
-                            }}
-                            disabled={saved || downloading}
-                            aria-label={
-                              saved
-                                ? `${track.title} is downloaded`
-                                : `Download ${track.title} for offline listening`
-                            }
-                            aria-pressed={saved}
-                            title={
-                              saved
-                                ? "Downloaded to Downloads/Zupper Music"
-                                : downloading
-                                ? "Downloading…"
-                                : "Download in high quality for offline listening"
-                            }
-                          >
-                            {downloading ? (
-                              <span className="spinner spinner--small" />
-                            ) : saved ? (
-                              <CheckCircleIcon />
-                            ) : (
-                              <CloudDownloadIcon />
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="quickGrid">
+              {quickPicks.map((track) => (
+                <button
+                  type="button"
+                  className="quickCard"
+                  key={track.id}
+                  onClick={() => onPlayCatalog(track, catalogTracks)}
+                  title={`Play ${track.title}`}
+                >
+                  <CoverArt
+                    className="quickCard__art"
+                    src={track.artwork}
+                    alt=""
+                    seed={track.id}
+                  />
+                  <span className="quickCard__text">
+                    <strong>{track.title}</strong>
+                    <span>{track.artist}</span>
+                  </span>
+                  <span className="quickCard__play" aria-hidden="true">
+                    <PlayArrowIcon />
+                  </span>
+                </button>
+              ))}
             </div>
           )}
+        </section>
+      )}
+
+      {recentShelf.length > 0 && (
+        <section className="section">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">For you</span>
+              <h2>Recently played</h2>
+              <p className="section__note">Pick up where you left off.</p>
+            </div>
+          </div>
+          <div className="worldRow">
+            {recentShelf.map((track, index) => (
+              <button
+                type="button"
+                className="worldCard"
+                key={`${track.id}-recent-${index}`}
+                onClick={() => {
+                  if (onPlayTrack) onPlayTrack(track);
+                  else if (track.source === "catalog" || track.catalogId) {
+                    onPlayCatalog(track, recentShelf);
+                  } else {
+                    onPlayLocal(track, localTracks);
+                  }
+                }}
+                title={`Play ${track.title}`}
+              >
+                <span className="worldCard__artWrap">
+                  <CoverArt
+                    className="worldCard__art"
+                    src={track.artwork}
+                    alt=""
+                    seed={track.id}
+                    lazy={index > 4}
+                  />
+                  <span className="worldCard__play" aria-hidden="true">
+                    <PlayArrowIcon />
+                  </span>
+                  <span className="worldCard__source">
+                    {track.providerTag ||
+                      (track.source === "local" ? "Local" : "Saved")}
+                  </span>
+                </span>
+                <span className="worldCard__title">{track.title}</span>
+                <span className="worldCard__artist">{track.artist}</span>
+              </button>
+            ))}
+          </div>
         </section>
       )}
 
@@ -429,7 +454,7 @@ function Body({
             </button>
           </div>
           {worldLoading ? (
-            <div className="shelfRow" aria-hidden="true">
+            <div className="worldRow" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((item) => (
                 <div className="worldCard worldCard--skeleton" key={item}>
                   <span className="shelfCard__artSkeleton" />
@@ -500,15 +525,13 @@ function Body({
         </div>
       </section>
 
-      <section className="section">
-        <div className="section__head">
-          <div>
-            <span className="eyebrow">On this device</span>
-            <h2>
-              {recent.length ? "Recently added" : "Start your collection"}
-            </h2>
-          </div>
-          {recent.length > 0 && (
+      {recentLocal.length > 0 && (
+        <section className="section">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">On this device</span>
+              <h2>Recently added</h2>
+            </div>
             <button
               type="button"
               className="textBtn"
@@ -517,12 +540,9 @@ function Body({
               View all
               <ArrowForwardIcon />
             </button>
-          )}
-        </div>
-
-        {recent.length ? (
+          </div>
           <div className="trackList">
-            {recent.map((track, index) => (
+            {recentLocal.map((track, index) => (
               <TrackRow
                 key={track.id}
                 index={index}
@@ -542,17 +562,26 @@ function Body({
               />
             ))}
           </div>
-        ) : (
+        </section>
+      )}
+
+      {localTracks.length === 0 && (
+        <section className="section">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">Getting started</span>
+              <h2>Make Zupper yours</h2>
+            </div>
+          </div>
           <div className="starterGrid">
             <article className="starterCard starterCard--feature">
               <span className="starterCard__icon">
                 <SearchIcon />
               </span>
-              <h3>Find any song</h3>
+              <h3>Find full songs</h3>
               <p>
-                Search full songs from Audius and the Internet Archive. Tap the
-                download icon to save a song to Downloads/Zupper Music for
-                offline listening.
+                Search Audius and the Internet Archive. Tap the download icon to
+                save a song to Downloads/Zupper Music for offline listening.
               </p>
               <button
                 type="button"
@@ -616,8 +645,9 @@ function Body({
               </article>
             )}
           </div>
-        )}
-      </section>
+        </section>
+      )}
+
     </div>
   );
 }
