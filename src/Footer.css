@@ -25,6 +25,26 @@
   min-width: 0;
 }
 
+.footer__open {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer__open:hover .footer__songInfo h4 {
+  color: #fff;
+}
+
 .footer__albumLogo {
   width: 52px;
   height: 52px;
@@ -40,8 +60,13 @@
 }
 
 .footer__sourceTag {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
   color: var(--z-accent-soft);
   font-size: 8px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-weight: 750;
   line-height: 1.45;
   letter-spacing: 0.14em;
@@ -285,6 +310,32 @@
   min-width: 0;
 }
 
+.footer__expand {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--z-muted);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.footer__expand:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--z-text);
+  transform: translateY(-1px);
+}
+
+.footer__expand svg {
+  width: 22px;
+  height: 22px;
+}
+
 .footer__queue {
   position: relative;
   display: grid;
@@ -369,6 +420,11 @@
 
   .footer__left {
     gap: 9px;
+    min-width: 0;
+  }
+
+  .footer__open {
+    gap: 9px;
   }
 
   .footer__albumLogo {
@@ -417,6 +473,10 @@
     margin-top: 25px;
   }
 
+  .footer__download {
+    display: none;
+  }
+
   .footer__playBtn {
     width: 38px;
     height: 38px;
@@ -457,7 +517,7 @@
   }
 
   .footer__download {
-    display: grid;
+    display: none;
   }
 
   .footer__progress {

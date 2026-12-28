@@ -17,6 +17,7 @@ import QueueMusicIcon from "@material-ui/icons/QueueMusic";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
+import KeyboardArrowUpIcon from "@material-ui/icons/KeyboardArrowUp";
 import "./Footer.css";
 
 function Footer({
@@ -30,6 +31,7 @@ function Footer({
   onCycleRepeat,
   onToggleLike,
   onDownload,
+  onOpenNowPlaying,
   likedTracks,
   busyIds,
 }) {
@@ -112,34 +114,44 @@ function Footer({
   return (
     <footer className="footer">
       <div className="footer__left">
-        <CoverArt
-          className="footer__albumLogo"
-          src={artwork}
-          alt=""
-          seed={seed}
-          lazy={false}
-        />
-        {title ? (
-          <div className="footer__songInfo">
-            <span className="footer__sourceTag">
-              {isLocal
-                ? isStreaming
-                  ? localTrack.preview
-                    ? "30-second preview"
-                    : "Streaming online"
-                  : "Playing offline"
-                : "Playing on Spotify"}
-            </span>
-            <h4 title={title}>{title}</h4>
-            <p title={artist}>{artist || "Unknown artist"}</p>
-          </div>
-        ) : (
-          <div className="footer__songInfo">
-            <span className="footer__sourceTag">Zupper</span>
-            <h4>Nothing playing yet</h4>
-            <p>Pick a song to start listening</p>
-          </div>
-        )}
+        <button
+          type="button"
+          className="footer__open"
+          onClick={onOpenNowPlaying}
+          aria-label="Open full player"
+          title="Open full player"
+        >
+          <CoverArt
+            className="footer__albumLogo"
+            src={artwork}
+            alt=""
+            seed={seed}
+            lazy={false}
+          />
+          {title ? (
+            <div className="footer__songInfo">
+              <span className="footer__sourceTag">
+                {isLocal
+                  ? isStreaming
+                    ? localTrack.providerTag ||
+                      localTrack.providerLabel ||
+                      "Streaming online"
+                    : localTrack.source === "local"
+                    ? "On this device"
+                    : `Downloaded · ${localTrack.providerTag || "offline"}`
+                  : "Playing on Spotify"}
+              </span>
+              <h4 title={title}>{title}</h4>
+              <p title={artist}>{artist || "Unknown artist"}</p>
+            </div>
+          ) : (
+            <div className="footer__songInfo">
+              <span className="footer__sourceTag">Zupper</span>
+              <h4>Nothing playing yet</h4>
+              <p>Pick a song to start listening</p>
+            </div>
+          )}
+        </button>
         {likeTrack && onToggleLike && (
           <button
             type="button"
@@ -263,6 +275,15 @@ function Footer({
       </div>
 
       <div className="footer__right">
+        <button
+          type="button"
+          className="footer__expand"
+          onClick={onOpenNowPlaying}
+          aria-label="Open full player"
+          title="Open full player"
+        >
+          <KeyboardArrowUpIcon />
+        </button>
         <span
           className="footer__queue"
           title={

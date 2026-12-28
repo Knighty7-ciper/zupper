@@ -4,9 +4,9 @@ import LogoMark from "./components/LogoMark";
 import SongRow from "./SongRow";
 import TrackRow from "./TrackRow";
 import { useStateValue } from "./StateProvider";
-import { accessUrl } from "./spotify";
+import { accessUrl, openSpotifyAuth } from "./spotify";
 import { formatBytes, formatTime } from "./lib/media";
-import { getHomeCatalog } from "./lib/catalog";
+import { CATALOG_GENRES, getHomeCatalog, searchCatalog } from "./lib/catalog";
 import { isTrackLiked } from "./lib/tracks";
 import PlayArrowIcon from "@material-ui/icons/PlayArrow";
 import AddIcon from "@material-ui/icons/Add";
@@ -50,10 +50,13 @@ function Body({
       playbackSource,
       item,
     },
+    dispatch,
   ] = useStateValue();
 
   const [catalogTracks, setCatalogTracks] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
+  const [worldTracks, setWorldTracks] = useState([]);
+  const [worldLoading, setWorldLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,6 +75,29 @@ function Body({
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    searchCatalog("afrobeat", { limit: 12 })
+      .then((tracks) => {
+        if (cancelled) return;
+        setWorldTracks(tracks || []);
+        setWorldLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setWorldTracks([]);
+        setWorldLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const browseGenre = (genreQuery) => {
+    dispatch({ type: "SET_SEARCH_QUERY", query: genreQuery });
+    dispatch({ type: "SET_VIEW", view: "search" });
+  };
 
   const spotifyTracks = ((discover_weekly &&
     discover_weekly.tracks &&
@@ -169,12 +195,12 @@ function Body({
           <div className="homeHero__content">
             <span className="eyebrow">{greeting}</span>
             <h1>
-              Music for every moment. <span>Saved for every journey.</span>
+              Every song, full length. <span>Made for your world.</span>
             </h1>
             <p>
-              Search the Zupper Music catalog and press play to stream songs.
-              Download the ones you love to your Downloads folder and keep
-              listening without internet.
+              Stream full songs from Audius and independent artists on the
+              Internet Archive. Download the ones you love to your Downloads
+              folder and keep listening without internet.
             </p>
             <div className="homeHero__actions">
               <button
@@ -214,8 +240,8 @@ function Body({
                 on this device
               </span>
               <span>
-                <strong>Offline</strong>
-                playback included
+                <strong>Full length</strong>
+                songs only, no clips
               </span>
             </div>
           </div>
@@ -249,11 +275,11 @@ function Body({
         <section className="section">
           <div className="section__head">
             <div>
-              <span className="eyebrow">Zupper Music</span>
+              <span className="eyebrow">Fresh picks</span>
               <h2>Trending right now</h2>
               <p className="section__note">
-                Tap a song to play it online. Use the download icon to keep it
-                offline in Downloads/Zupper Music.
+                Tap a song to stream it in full. Use the download icon to keep
+                it offline in Downloads/Zupper Music.
               </p>
             </div>
             <button
@@ -382,6 +408,98 @@ function Body({
         </section>
       )}
 
+      {(worldLoading || worldTracks.length > 0) && (
+        <section className="section">
+          <div className="section__head">
+            <div>
+              <span className="eyebrow">Across the world</span>
+              <h2>Sounds beyond borders</h2>
+              <p className="section__note">
+                Full songs from independent artists and open labels on the
+                Internet Archive and Audius.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="textBtn"
+              onClick={() => onNavigate("search")}
+            >
+              Explore all
+              <ArrowForwardIcon />
+            </button>
+          </div>
+          {worldLoading ? (
+            <div className="shelfRow" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((item) => (
+                <div className="worldCard worldCard--skeleton" key={item}>
+                  <span className="shelfCard__artSkeleton" />
+                  <span className="shelfCard__line" />
+                  <span className="shelfCard__line shelfCard__line--short" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="worldRow">
+              {worldTracks.map((track, index) => (
+                <button
+                  type="button"
+                  className="worldCard"
+                  key={track.id}
+                  onClick={() => onPlayCatalog(track, worldTracks)}
+                  title={`Play ${track.title}`}
+                >
+                  <span className="worldCard__artWrap">
+                    <CoverArt
+                      className="worldCard__art"
+                      src={track.artwork}
+                      alt=""
+                      seed={track.id}
+                      lazy={index > 4}
+                    />
+                    <span className="worldCard__play" aria-hidden="true">
+                      <PlayArrowIcon />
+                    </span>
+                    <span className="worldCard__source">
+                      {track.providerTag || "Full song"}
+                    </span>
+                  </span>
+                  <span className="worldCard__title">{track.title}</span>
+                  <span className="worldCard__artist">{track.artist}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="section">
+        <div className="section__head">
+          <div>
+            <span className="eyebrow">Browse</span>
+            <h2>Explore by sound</h2>
+            <p className="section__note">
+              Afrobeats, amapiano, Latin, K-pop, Bollywood, jazz and more. Pick
+              a mood and discover full songs.
+            </p>
+          </div>
+        </div>
+        <div className="genreGrid">
+          {CATALOG_GENRES.map((genre) => (
+            <button
+              key={genre.name}
+              type="button"
+              className={`genreTile genreTile--${genre.tone}`}
+              onClick={() => browseGenre(genre.query)}
+            >
+              <span className="genreTile__name">{genre.name}</span>
+              <span className="genreTile__art" aria-hidden="true">
+                <MusicNoteIcon />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="section">
         <div className="section__head">
           <div>
@@ -432,9 +550,9 @@ function Body({
               </span>
               <h3>Find any song</h3>
               <p>
-                Search Zupper Music and press play to stream. Tap the download
-                icon to save a song to Downloads/Zupper Music for offline
-                listening.
+                Search full songs from Audius and the Internet Archive. Tap the
+                download icon to save a song to Downloads/Zupper Music for
+                offline listening.
               </p>
               <button
                 type="button"
@@ -485,7 +603,14 @@ function Body({
                   Connect Spotify for your playlists, Discover Weekly and remote
                   playback whenever you want them.
                 </p>
-                <a className="btn btn--ghost btn--small" href={accessUrl}>
+                <a
+                  className="btn btn--ghost btn--small"
+                  href={accessUrl || "#"}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    openSpotifyAuth();
+                  }}
+                >
                   Connect Spotify
                 </a>
               </article>

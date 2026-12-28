@@ -6,25 +6,35 @@ in one calm place.
 
 ## What Zupper does
 
-- **Zupper Music catalog:** Search a large catalog of downloadable songs.
-  Press play to stream in high quality (320 kbps), or press the download icon
-  next to the heart to save a song.
+- **Full songs, no previews:** Search combines **Audius** and independent,
+  Creative Commons licensed music on the **Internet Archive**. Every result is
+  a full-length song (no 30-second clips), with source filter chips and
+  provider labels.
 - **Yours offline:** The Android app asks for storage permission and saves
-  downloads to `Downloads/Zupper Music` on the device. Downloaded songs and
-  local files share one offline list, and Downloads is also its own list.
-  Liked Songs, Downloads and Local Files live in Your Library.
+  downloaded songs to `Downloads/Zupper Music` on the device. Downloaded songs
+  and local files share one offline list. Favourite songs, Downloads and Local
+  Files live in Your Library.
+- **Full player:** Open the Now playing sheet from the footer artwork or the
+  expand button. It has large artwork with a blurred backdrop, seek bar,
+  shuffle, repeat, favourite, download, volume and the live queue.
+- **Browse by sound:** 16 genre tiles including Afrobeats, Amapiano, Latin,
+  K-Pop, Bollywood, Arabic, French, Gospel, Jazz, Hip-Hop and Lo-Fi.
 - **Local music:** Add MP3, WAV, OGG, M4A, AAC, FLAC, OPUS or WebM audio from
   this device. Zupper reads ID3 title, artist, album and cover art.
 - **Spotify is optional:** Connect Spotify for playlists, Discover Weekly,
   search and remote playback. Spotify Premium is needed for playback control.
-- **Real offline player:** Play, pause, seek, previous/next, shuffle, repeat,
-  volume, queue and progress work for every saved track, with or without
-  internet.
+  Spotify needs your own free Spotify Developer Client ID; the app shows the
+  redirect URI to add (`com.zupper.music://callback` on Android).
+- **Background controls:** Android uses a foreground media service with
+  notification, lock-screen and headphone controls, audio-focus handling, and
+  pause on calls or when another app plays audio.
 - **Self-updates:** The PWA checks for a new service worker and offers a
-  restart. Android checks the latest release in the background, downloads the
-  APK, verifies it and opens the system installer.
-- **Zupper design:** Deep charcoal and aubergine surfaces, coral-to-violet
-  gradients, Sora and Manrope type, and a gradient "Z + play" mark.
+  restart. Android checks the latest release, downloads the APK, verifies it
+  and opens the system installer. After one confirmation tap, Zupper opens
+  again on the new version.
+- **Design:** Deep ink and aubergine surfaces, coral-to-violet gradients, Sora
+  and Manrope type, and a gradient "Z + play" mark. Design references and the
+  source/competitor homework are in [docs/STRATEGY.md](docs/STRATEGY.md).
 
 Only download or save music you have the right to keep. Zupper does not
 download Spotify-protected audio; Spotify playback stays inside Spotify.

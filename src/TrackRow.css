@@ -163,16 +163,16 @@
   }
 }
 
-.trackRow__previewTag {
+.trackRow__sourceTag {
   flex-shrink: 0;
   padding: 2px 7px;
-  border: 1px solid rgba(255, 209, 102, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 999px;
-  background: rgba(255, 209, 102, 0.1);
-  color: #ffe3a3;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.62);
   font-size: 8.5px;
   font-weight: 750;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
@@ -280,7 +280,7 @@
     height: 20px;
   }
 
-  .trackRow__previewTag {
+  .trackRow__sourceTag {
     display: none;
   }
 

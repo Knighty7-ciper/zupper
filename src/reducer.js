@@ -46,6 +46,7 @@ export const initialState = {
   localProgress: 0,
   localDuration: 0,
   queueIds: [],
+  queueTracks: [],
   queueIndex: -1,
   shuffle: false,
   repeat: "off",
@@ -174,6 +175,7 @@ const reducer = (state, action) => {
           (track) => track.id !== action.id
         ),
         queueIds,
+        queueTracks: (state.queueTracks || []).filter((track) => track.id !== action.id),
         queueIndex,
         localCurrentId: removingCurrent ? null : state.localCurrentId,
         localCurrentTrack: removingCurrent ? null : state.localCurrentTrack,
@@ -207,6 +209,9 @@ const reducer = (state, action) => {
       return {
         ...state,
         queueIds: action.ids,
+        queueTracks: Array.isArray(action.tracks)
+          ? action.tracks
+          : state.queueTracks || [],
         queueIndex: action.index,
       };
 

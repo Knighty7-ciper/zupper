@@ -6,6 +6,7 @@ import Body from "./Body";
 import Footer from "./Footer";
 import SearchView from "./views/SearchView";
 import LibraryView from "./views/LibraryView";
+import NowPlaying from "./components/NowPlaying";
 import UpdatePrompt from "./components/UpdatePrompt";
 import { showToast } from "./components/Toast";
 import {
@@ -66,6 +67,7 @@ function Player({ spotify }) {
   const [hydrated, setHydrated] = useState(false);
   const [importing, setImporting] = useState(false);
   const [savingIds, setSavingIds] = useState({});
+  const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -138,7 +140,7 @@ function Player({ spotify }) {
             current.queueIndex !== idx ||
             current.queueIds.length !== ids.length
           ) {
-            dispatch({ type: "SET_QUEUE", ids, index: idx });
+            dispatch({ type: "SET_QUEUE", ids, index: idx, tracks });
           }
         }
       }
@@ -404,6 +406,7 @@ function Player({ spotify }) {
       dispatch({
         type: "SET_QUEUE",
         ids: resolved.map((item) => item.id),
+        tracks: resolved,
         index,
       });
       dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
@@ -484,6 +487,7 @@ function Player({ spotify }) {
         dispatch({
           type: "SET_QUEUE",
           ids: queue.map((item) => item.id),
+          tracks: queue,
           index,
         });
         dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
@@ -567,6 +571,7 @@ function Player({ spotify }) {
       dispatch({
         type: "SET_QUEUE",
         ids: queue.map((item) => item.id),
+        tracks: queue,
         index,
       });
       dispatch({ type: "SET_LOCAL_PROGRESS", value: 0 });
@@ -726,7 +731,7 @@ function Player({ spotify }) {
       if (!catalogTrack) return null;
       if (catalogTrack.preview) {
         notify(
-          "This is a 30-second preview. Only full Zupper Music songs can be downloaded.",
+          "Only full songs can be downloaded.",
           "info"
         );
         return null;
@@ -1473,6 +1478,25 @@ function Player({ spotify }) {
         onCycleRepeat={handleCycleRepeat}
         onToggleLike={handleToggleLike}
         onDownload={handleDownloadCatalog}
+        likedTracks={likedTracks}
+        busyIds={savingIds}
+        onOpenNowPlaying={() => setNowPlayingOpen(true)}
+      />
+
+      <NowPlaying
+        open={nowPlayingOpen}
+        onClose={() => setNowPlayingOpen(false)}
+        onTogglePlay={handleTogglePlay}
+        onNext={handleNext}
+        onPrevious={handlePrevious}
+        onSeek={handleSeek}
+        onVolumeChange={handleVolumeChange}
+        onVolumeCommit={handleVolumeCommit}
+        onToggleShuffle={handleToggleShuffle}
+        onCycleRepeat={handleCycleRepeat}
+        onToggleLike={handleToggleLike}
+        onDownload={handleDownloadCatalog}
+        onPlayQueued={playFromQueue}
         likedTracks={likedTracks}
         busyIds={savingIds}
       />

@@ -45,9 +45,14 @@ function SearchView({
   const [catalogResults, setCatalogResults] = useState([]);
   const [catalogSearching, setCatalogSearching] = useState(false);
   const [catalogError, setCatalogError] = useState(null);
+  const [sourceFilter, setSourceFilter] = useState("all");
 
   const query = searchQuery.trim();
   const normalizedQuery = query.toLowerCase();
+
+  useEffect(() => {
+    setSourceFilter("all");
+  }, [query]);
 
   useEffect(() => {
     if (query.length < 2) {
@@ -138,6 +143,31 @@ function SearchView({
     );
   }, [localTracks, normalizedQuery, query]);
 
+  const providerOptions = useMemo(() => {
+    const counts = {};
+    const order = [];
+    catalogResults.forEach((track) => {
+      const key = track.provider || "other";
+      if (!counts[key]) {
+        counts[key] = {
+          key,
+          label: track.providerLabel || "Other",
+          count: 0,
+        };
+        order.push(key);
+      }
+      counts[key].count += 1;
+    });
+    return order.map((key) => counts[key]);
+  }, [catalogResults]);
+
+  const visibleCatalogResults = useMemo(() => {
+    if (sourceFilter === "all") return catalogResults;
+    return catalogResults.filter(
+      (track) => (track.provider || "other") === sourceFilter
+    );
+  }, [catalogResults, sourceFilter]);
+
   const savedCatalogKeys = useMemo(() => {
     const keys = new Set();
     localTracks.forEach((track) => {
@@ -161,8 +191,8 @@ function SearchView({
           </h1>
           <p>
             {query
-              ? "Press play to stream. Songs marked Preview play a 30-second clip from Apple Music or Deezer. Press the download icon to save full songs."
-              : "Search Zupper Music, Apple Music previews and Deezer previews together. Play online, and download full songs to your Downloads folder."}
+              ? "Full songs only. Press play to stream, or press the download icon to keep a song offline in Downloads/Zupper Music."
+              : "Search full songs from Audius and independent artists on the Internet Archive. Play online, or download songs to your Downloads folder for offline listening."}
           </p>
         </div>
       </div>
@@ -244,7 +274,7 @@ function SearchView({
                 <div className="searchEmptyCard__text">
                   <strong>Your offline library is empty</strong>
                   <span>
-                    Search Zupper Music above and press the download icon on a
+                    Search full songs above and press the download icon on a
                     song, or add music from this device.
                   </span>
                 </div>
@@ -313,12 +343,12 @@ function SearchView({
           <section className="searchSection">
             <div className="section__head">
               <div>
-                <span className="eyebrow">Zupper Music</span>
+                <span className="eyebrow">All sources · full songs</span>
                 <h2>
                   {catalogSearching
-                    ? "Searching the catalog…"
-                    : `${catalogResults.length} ${
-                        catalogResults.length === 1 ? "song" : "songs"
+                    ? "Searching Audius and the Internet Archive…"
+                    : `${visibleCatalogResults.length} ${
+                        visibleCatalogResults.length === 1 ? "song" : "songs"
                       } found`}
                 </h2>
               </div>
@@ -329,6 +359,36 @@ function SearchView({
                 </span>
               )}
             </div>
+
+            {!catalogSearching && providerOptions.length > 0 && (
+              <div className="sourceChips" role="group" aria-label="Filter by source">
+                <button
+                  type="button"
+                  className={`sourceChip${
+                    sourceFilter === "all" ? " is-active" : ""
+                  }`}
+                  onClick={() => setSourceFilter("all")}
+                  aria-pressed={sourceFilter === "all"}
+                >
+                  All sources
+                  <span>{catalogResults.length}</span>
+                </button>
+                {providerOptions.map((option) => (
+                  <button
+                    type="button"
+                    key={option.key}
+                    className={`sourceChip${
+                      sourceFilter === option.key ? " is-active" : ""
+                    }`}
+                    onClick={() => setSourceFilter(option.key)}
+                    aria-pressed={sourceFilter === option.key}
+                  >
+                    {option.label}
+                    <span>{option.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {catalogError ? (
               <p className="searchEmptyLine">{catalogError}</p>
@@ -344,14 +404,15 @@ function SearchView({
                   </div>
                 ))}
               </div>
-            ) : catalogResults.length === 0 ? (
+            ) : visibleCatalogResults.length === 0 ? (
               <p className="searchEmptyLine">
-                No songs found for “{query}”. Try fewer words, another
-                spelling, or a different artist.
+                {catalogResults.length
+                  ? "This source has no songs for this search. Choose All sources to see every result."
+                  : `No full songs found for “${query}”. Try fewer words, another spelling, a different artist, or a broader genre.`}
               </p>
             ) : (
               <div className="trackList">
-                {catalogResults.map((track, index) => (
+                {visibleCatalogResults.map((track, index) => (
                   <TrackRow
                     key={track.id}
                     index={index}
@@ -362,10 +423,10 @@ function SearchView({
                     isPlaying={playing}
                     isLiked={isTrackLiked(likedTracks, track)}
                     onToggleLike={onToggleLike}
-                    onDownload={track.preview ? undefined : onDownloadCatalog}
-                    downloaded={!track.preview && savedCatalogKeys.has(track.sourceKey)}
+                    onDownload={onDownloadCatalog}
+                    downloaded={savedCatalogKeys.has(track.sourceKey)}
                     downloading={Boolean(busyIds && busyIds[track.id])}
-                    onPlay={() => onPlayCatalog(track, catalogResults)}
+                    onPlay={() => onPlayCatalog(track, visibleCatalogResults)}
                     meta={formatTime(track.duration)}
                   />
                 ))}

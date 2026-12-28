@@ -1,13 +1,13 @@
 :root {
-  --z-bg: #07070b;
-  --z-bg-2: #0c0c12;
-  --z-panel: #111118;
-  --z-panel-2: #17171f;
+  --z-bg: #05060b;
+  --z-bg-2: #0a0c14;
+  --z-panel: #0f111a;
+  --z-panel-2: #151824;
   --z-surface: #1e1e29;
   --z-surface-2: #2a2a38;
-  --z-border: rgba(255, 255, 255, 0.075);
+  --z-border: rgba(255, 255, 255, 0.085);
   --z-border-strong: rgba(255, 255, 255, 0.15);
-  --z-text: #f7f5fb;
+  --z-text: #f9f7ff;
   --z-muted: #a6a2b8;
   --z-faint: #757187;
   --z-accent: #ff5c8a;

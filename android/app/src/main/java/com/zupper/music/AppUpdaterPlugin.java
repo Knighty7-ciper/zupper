@@ -36,10 +36,10 @@ public class AppUpdaterPlugin extends Plugin {
         try {
             PackageManager manager = getContext().getPackageManager();
             PackageInfo info = manager.getPackageInfo(getContext().getPackageName(), 0);
-            result.put("versionName", info.versionName == null ? "1.3.0" : info.versionName);
+            result.put("versionName", info.versionName == null ? "1.4.0" : info.versionName);
             result.put("versionCode", PackageInfoCompat.getLongVersionCode(info));
         } catch (Exception error) {
-            result.put("versionName", "1.3.0");
+            result.put("versionName", "1.4.0");
             result.put("versionCode", 0);
         }
         call.resolve(result);

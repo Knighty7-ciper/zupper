@@ -1,33 +1,47 @@
 const API_BASE = "https://api.audius.co/v1";
 const APP_NAME = "Zupper";
-const CACHE_PREFIX = "zupper_music_v3_";
+const CACHE_PREFIX = "zupper_music_v4_";
 const SEARCH_CACHE_MS = 15 * 60 * 1000;
 const HOME_CACHE_MS = 45 * 60 * 1000;
-const ITUNES_BASE = "https://itunes.apple.com";
-const DEEZER_PROXY = "https://proxy.cors.dev/https://api.deezer.com";
+const ARCHIVE_SEARCH = "https://archive.org/advancedsearch.php";
+const ARCHIVE_METADATA = "https://archive.org/metadata";
+const ARCHIVE_DOWNLOAD = "https://archive.org/download";
+const MIN_FULL_SECONDS = 40;
+const MAX_SONG_SECONDS = 1800;
 
 // Small in-memory cache keeps repeat searches instant without touching localStorage.
 const memoryCache = new Map();
 const inFlight = new Map();
+const archiveItemCache = new Map();
 
 export const CATALOG_GENRES = [
-  { name: "Electronic", query: "electronic", tone: "violet" },
-  { name: "Hip-Hop", query: "hip hop", tone: "amber" },
-  { name: "Chill", query: "chill", tone: "teal" },
-  { name: "House", query: "house", tone: "pink" },
-  { name: "Dance", query: "dance", tone: "coral" },
   { name: "Afrobeats", query: "afrobeats", tone: "lime" },
-  { name: "Lo-Fi", query: "lofi", tone: "blue" },
+  { name: "Amapiano", query: "amapiano", tone: "amber" },
+  { name: "Latin", query: "latin", tone: "coral" },
+  { name: "Reggaeton", query: "reggaeton", tone: "rose" },
+  { name: "K-Pop", query: "k-pop", tone: "pink" },
+  { name: "Bollywood", query: "bollywood", tone: "amber" },
+  { name: "Arabic", query: "arabic", tone: "teal" },
+  { name: "French", query: "french pop", tone: "violet" },
+  { name: "Gospel", query: "gospel", tone: "blue" },
+  { name: "Jazz", query: "jazz", tone: "amber" },
+  { name: "Hip-Hop", query: "hip hop", tone: "coral" },
   { name: "R&B", query: "rnb", tone: "rose" },
+  { name: "Electronic", query: "electronic", tone: "violet" },
+  { name: "House", query: "house", tone: "pink" },
+  { name: "Dance", query: "dance", tone: "teal" },
+  { name: "Lo-Fi", query: "lofi", tone: "blue" },
 ];
 
 const HOME_QUERIES = [
+  "afrobeats",
   "electronic",
   "chill",
   "hip hop",
   "house",
   "dance",
-  "afrobeats",
+  "jazz",
+  "latin",
 ];
 
 function readCache(key, maxAge) {
@@ -72,6 +86,31 @@ function uniqueTracks(list) {
   return result;
 }
 
+function isFullSong(duration) {
+  const value = Number(duration) || 0;
+  if (value > 0 && value < MIN_FULL_SECONDS) return false;
+  if (value > MAX_SONG_SECONDS) return false;
+  return true;
+}
+
+function textValue(value, fallback = "") {
+  if (Array.isArray(value)) {
+    const first = value.find((item) => item !== undefined && item !== null);
+    return first === undefined ? fallback : textValue(first, fallback);
+  }
+  if (value === undefined || value === null) return fallback;
+  return String(value).replace(/\s+/g, " ").trim() || fallback;
+}
+
+function shortLicense(licenseUrl) {
+  const value = String(licenseUrl || "").toLowerCase();
+  if (value.includes("publicdomain") || value.includes("mark/1.0"))
+    return "Public domain";
+  const match = value.match(/licenses\/([a-z-]+)\/([0-9.]+)/);
+  if (match) return `CC ${match[1].toUpperCase()} ${match[2]}`;
+  return value.includes("creativecommons.org") ? "Creative Commons" : "";
+}
+
 /* ------------------------------ Audius (full songs) ---------------------- */
 
 function normalizeAudius(raw) {
@@ -79,7 +118,7 @@ function normalizeAudius(raw) {
   if (raw.is_available === false || raw.is_streamable === false) return null;
   if (raw.is_stream_gated === true) return null;
   const duration = Number(raw.duration) || 0;
-  if (duration > 0 && duration > 1800) return null;
+  if (duration && !isFullSong(duration)) return null;
   const user = raw.user || {};
   const artwork = raw.artwork || {};
   return {
@@ -88,11 +127,12 @@ function normalizeAudius(raw) {
     source: "catalog",
     sourceKey: `catalog:${raw.id}`,
     provider: "audius",
-    providerLabel: "Zupper Music",
+    providerLabel: "Audius",
+    providerTag: "Audius",
     preview: false,
     title: raw.title || "Untitled",
     artist: user.name || user.handle || "Unknown artist",
-    album: raw.genre || "Zupper Music",
+    album: raw.genre || "Audius",
     genre: raw.genre || "Music",
     artwork:
       artwork["480x480"] ||
@@ -109,64 +149,179 @@ function normalizeAudius(raw) {
   };
 }
 
-/* ------------------------------ iTunes previews -------------------------- */
+/* ------------------------------ Internet Archive (full songs) ------------ */
 
-function normalizeItunes(raw) {
-  if (!raw || !raw.previewUrl || !raw.trackId) return null;
-  const trackId = String(raw.trackId);
-  return {
-    id: `itunes-${trackId}`,
-    catalogId: `itunes-${trackId}`,
-    source: "catalog",
-    sourceKey: `itunes:${trackId}`,
-    provider: "itunes",
-    providerLabel: "Apple Music preview",
-    preview: true,
-    title: raw.trackName || "Untitled",
-    artist: raw.artistName || "Unknown artist",
-    album: raw.collectionName || "Apple Music",
-    genre: raw.primaryGenreName || "Music",
-    artwork: raw.artworkUrl100
-      ? String(raw.artworkUrl100).replace("100x100", "300x300")
-      : raw.artworkUrl60 || null,
-    duration: 30,
-    streamUrl: String(raw.previewUrl).replace(/^http:/, "https:"),
-    permalink: raw.trackViewUrl || null,
-    downloadable: false,
-    playCount: 0,
-  };
+function archiveLength(raw) {
+  if (typeof raw === "number") return raw;
+  const text = String(raw || "").trim();
+  if (!text) return 0;
+  if (/^\d+(\.\d+)?$/.test(text)) return Number(text);
+  const parts = text.split(":").map((part) => Number(part) || 0);
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
 }
 
-/* ------------------------------ Deezer previews -------------------------- */
+function archiveFileUrl(identifier, fileName) {
+  const path = String(fileName || "")
+    .split("/")
+    .map((part) => encodeURIComponent(part))
+    .join("/");
+  return `${ARCHIVE_DOWNLOAD}/${encodeURIComponent(identifier)}/${path}`;
+}
 
-function normalizeDeezer(raw) {
-  if (!raw || !raw.preview || !raw.id) return null;
-  const artist = raw.artist || {};
-  const album = raw.album || {};
-  return {
-    id: `deezer-${raw.id}`,
-    catalogId: `deezer-${raw.id}`,
-    source: "catalog",
-    sourceKey: `deezer:${raw.id}`,
-    provider: "deezer",
-    providerLabel: "Deezer preview",
-    preview: true,
-    title: raw.title_short || raw.title || "Untitled",
-    artist: artist.name || "Unknown artist",
-    album: album.title || "Deezer",
-    genre: "Music",
-    artwork:
-      album.cover_medium ||
-      album.cover_big ||
-      album.cover_small ||
-      artist.picture_medium ||
-      null,
-    duration: 30,
-    streamUrl: raw.preview,
-    permalink: raw.link || null,
-    downloadable: false,
-    playCount: 0,
-  };
+function slugId(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function audioFilesFromItem(item, doc) {
+  const metadata = item.metadata || {};
+  if (textValue(metadata["access-restricted-item"]) === "true") return [];
+  const collections = textValue(metadata.collection);
+  if (collections.includes("stream_only")) return [];
+  const licenseUrl = textValue(metadata.licenseurl || doc.licenseurl);
+  if (
+    !licenseUrl ||
+    !/creativecommons\.org|publicdomain/i.test(licenseUrl)
+  ) {
+    return [];
+  }
+
+  const identifier =
+    textValue(item.metadata && item.metadata.identifier) ||
+    textValue(doc.identifier);
+  if (!identifier) return [];
+
+  const files = Array.isArray(item.files) ? item.files : [];
+  const artist = textValue(
+    metadata.creator || doc.creator,
+    "Internet Archive artist"
+  );
+  const itemTitle = textValue(metadata.title || doc.title, "Untitled");
+  const album = textValue(metadata.album || metadata.title || doc.title, "Internet Archive");
+  const genre = textValue(
+    metadata.genre || (Array.isArray(metadata.subject) ? metadata.subject[0] : metadata.subject),
+    "Open music"
+  );
+  const license = shortLicense(licenseUrl);
+  const artwork = `https://archive.org/services/img/${encodeURIComponent(
+    identifier
+  )}`;
+
+  const candidates = files
+    .filter((file) => {
+      const name = String((file && file.name) || "");
+      const format = String((file && file.format) || "");
+      if (!/\.mp3$/i.test(name)) return false;
+      if (!/MP3/i.test(format) && format !== "") return false;
+      if (String(file.private || "") === "true") return false;
+      const seconds = archiveLength(file.length);
+      if (seconds < MIN_FULL_SECONDS || seconds > MAX_SONG_SECONDS) return false;
+      const size = Number(file.size) || 0;
+      if (size > 60 * 1024 * 1024) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const score = (file) =>
+        /VBR MP3/i.test(file.format) ? 0 : /MP3/i.test(file.format) ? 1 : 2;
+      return score(a) - score(b) || (Number(b.size) || 0) - (Number(a.size) || 0);
+    })
+    .slice(0, 2);
+
+  return candidates.map((file) => {
+    const fileName = String(file.name);
+    const seconds = archiveLength(file.length);
+    const fileSlug = slugId(fileName.replace(/\.mp3$/i, ""));
+    const catalogId = `${identifier}::${fileName}`;
+    const title = textValue(file.title, itemTitle);
+    return {
+      id: `archive-${slugId(identifier)}-${fileSlug || "track"}`.slice(0, 180),
+      catalogId,
+      source: "catalog",
+      sourceKey: `archive:${catalogId}`,
+      provider: "archive",
+      providerLabel: "Internet Archive",
+      providerTag: "Archive",
+      preview: false,
+      title,
+      artist: textValue(file.artist, artist),
+      album,
+      genre,
+      artwork,
+      duration: Math.round(seconds),
+      streamUrl: archiveFileUrl(identifier, fileName),
+      permalink: `https://archive.org/details/${encodeURIComponent(identifier)}`,
+      license,
+      licenseUrl,
+      downloadable: true,
+      playCount: Number(doc.downloads) || 0,
+    };
+  });
+}
+
+async function fetchArchiveItem(identifier) {
+  const key = String(identifier);
+  const cached = archiveItemCache.get(key);
+  if (cached && Date.now() - cached.savedAt < HOME_CACHE_MS) {
+    return cached.data;
+  }
+  try {
+    const body = await fetchJson(
+      `${ARCHIVE_METADATA}/${encodeURIComponent(key)}`,
+      9000
+    );
+    archiveItemCache.set(key, { savedAt: Date.now(), data: body });
+    return body;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function searchArchive(query, maxItems = 9) {
+  const params = new URLSearchParams();
+  params.set(
+    "q",
+    `(${query}) AND mediatype:(audio) AND format:(MP3) AND licenseurl:(*creativecommons.org* OR *publicdomain*) AND (collection:(jamendo-albums) OR collection:(netlabels))`
+  );
+  ["identifier", "title", "creator", "year", "licenseurl", "downloads"].forEach(
+    (field) => params.append("fl[]", field)
+  );
+  params.append("sort[]", "downloads desc");
+  params.set("rows", String(maxItems));
+  params.set("page", "1");
+  params.set("output", "json");
+
+  let body;
+  try {
+    body = await fetchJson(`${ARCHIVE_SEARCH}?${params.toString()}`, 10000);
+  } catch (error) {
+    return [];
+  }
+  const docs =
+    (body && body.response && Array.isArray(body.response.docs)
+      ? body.response.docs
+      : []
+    ).filter(
+      (doc) =>
+        doc &&
+        doc.identifier &&
+        /creativecommons\.org|publicdomain/i.test(String(doc.licenseurl || ""))
+    );
+  if (!docs.length) return [];
+
+  const items = await Promise.all(
+    docs.map((doc) => fetchArchiveItem(doc.identifier))
+  );
+  const tracks = [];
+  items.forEach((item, index) => {
+    if (!item) return;
+    tracks.push(...audioFilesFromItem(item, docs[index]));
+  });
+  return uniqueTracks(tracks).slice(0, 30);
 }
 
 /* ------------------------------ HTTP helpers ----------------------------- */
@@ -220,30 +375,6 @@ async function searchRaw(query, limit, sortByPopular, offset = 0) {
   return uniqueTracks(list.map(normalizeAudius));
 }
 
-async function searchItunes(query, limit = 50) {
-  const params = new URLSearchParams({
-    term: query,
-    media: "music",
-    entity: "song",
-    limit: String(limit),
-  });
-  const body = await fetchJson(`${ITUNES_BASE}/search?${params.toString()}`);
-  const list = Array.isArray(body && body.results) ? body.results : [];
-  return uniqueTracks(list.map(normalizeItunes));
-}
-
-async function searchDeezer(query, limit = 50) {
-  const params = new URLSearchParams({
-    q: query,
-    limit: String(limit),
-  });
-  const body = await fetchJson(
-    `${DEEZER_PROXY}/search/track?${params.toString()}`
-  );
-  const list = Array.isArray(body && body.data) ? body.data : [];
-  return uniqueTracks(list.map(normalizeDeezer));
-}
-
 async function searchAudius(query) {
   const errors = [];
   const fetchSafe = (value, count, popular) =>
@@ -257,7 +388,9 @@ async function searchAudius(query) {
     fetchSafe(query, 100, true),
     fetchSafe(query, 100, false),
   ]);
-  let merged = uniqueTracks(popular.concat(newest));
+  let merged = uniqueTracks(popular.concat(newest)).filter((track) =>
+    isFullSong(track.duration)
+  );
 
   // A long query can be too narrow. Search single words as a fallback.
   const words = query
@@ -269,7 +402,9 @@ async function searchAudius(query) {
       words.map((word) => fetchSafe(word, 40, true))
     );
     extraGroups.forEach((group) => {
-      merged = uniqueTracks(merged.concat(group));
+      merged = uniqueTracks(merged.concat(group)).filter((track) =>
+        isFullSong(track.duration)
+      );
     });
   }
   if (!merged.length && errors.length) throw errors[0];
@@ -312,13 +447,14 @@ export async function searchCatalog(query, options = {}) {
   }
 
   const work = (async () => {
-    // Query every public source together. One failing source does not stop others.
-    const [audius, itunes, deezer] = await Promise.all([
+    // Query every source together. One failing source does not stop the others.
+    const [audius, archive] = await Promise.all([
       searchAudius(clean).catch(() => []),
-      searchItunes(clean, 50).catch(() => []),
-      searchDeezer(clean, 50).catch(() => []),
+      searchArchive(clean).catch(() => []),
     ]);
-    const merged = interleave([audius, itunes, deezer]).slice(0, 120);
+    const merged = interleave([audius, archive])
+      .filter((track) => isFullSong(track.duration))
+      .slice(0, 120);
     if (merged.length) writeCache(cacheKey, merged);
     return merged;
   })();
@@ -327,7 +463,7 @@ export async function searchCatalog(query, options = {}) {
   try {
     const merged = await work;
     if (!merged.length) {
-      // Fresh error message if every source failed.
+      // Fresh error message if Audius also failed.
       await catalogGet(
         `/tracks/search?${new URLSearchParams({
           query: clean,
@@ -358,7 +494,7 @@ export async function getHomeCatalog(options = {}) {
     const merged = [];
     groups.forEach((group) => {
       group.forEach((track) => {
-        if (track.duration > 0 && track.duration < 40) return;
+        if (!isFullSong(track.duration)) return;
         merged.push(track);
       });
     });
@@ -368,7 +504,7 @@ export async function getHomeCatalog(options = {}) {
       byArtist[track.artist] = (byArtist[track.artist] || 0) + 1;
       if (byArtist[track.artist] <= 2) balanced.push(track);
     });
-    const result = balanced.slice(0, 12);
+    const result = balanced.slice(0, 14);
     if (result.length) writeCache("home", result);
     return result;
   })();
@@ -385,9 +521,7 @@ export async function downloadCatalogTrack(track) {
     throw new Error("This song is not available to download.");
   }
   if (track.preview) {
-    throw new Error(
-      "This is a 30-second preview. It cannot be downloaded."
-    );
+    throw new Error("Only full songs can be downloaded.");
   }
   const url =
     track.streamUrl ||
@@ -449,6 +583,12 @@ export function buildCatalogLocalTrack(catalogTrack, blob) {
     id: catalogTrack.id,
     catalogId: catalogTrack.catalogId,
     sourceKey: catalogTrack.sourceKey,
+    provider: catalogTrack.provider || "audius",
+    providerLabel: catalogTrack.providerLabel || "Audius",
+    providerTag: catalogTrack.providerTag || "Audius",
+    license: catalogTrack.license || "",
+    licenseUrl: catalogTrack.licenseUrl || "",
+    permalink: catalogTrack.permalink || null,
     source: "download",
     title: catalogTrack.title || "Untitled",
     artist: catalogTrack.artist || "Unknown artist",
@@ -456,9 +596,10 @@ export function buildCatalogLocalTrack(catalogTrack, blob) {
     artwork: catalogTrack.artwork || null,
     duration: catalogTrack.duration || null,
     fileName: catalogFileName(catalogTrack),
-    mime: (blob && blob.type && blob.type.indexOf("audio/") === 0
-      ? blob.type
-      : "audio/mpeg"),
+    mime:
+      blob && blob.type && blob.type.indexOf("audio/") === 0
+        ? blob.type
+        : "audio/mpeg",
     extension: "mp3",
     quality: "320kbps",
     size: (blob && blob.size) || 0,

@@ -83,7 +83,7 @@ function TrackRow({
             className={`trackRow__z${isCurrent ? " is-current" : ""}${
               isCurrent && isPlaying ? " is-spinning" : ""
             }`}
-            title={track.preview ? "Preview song" : "Zupper Music"}
+            title={track.providerLabel || "Zupper Music"}
             aria-hidden="true"
           >
             <span className="trackRow__zRing" />
@@ -94,7 +94,9 @@ function TrackRow({
             {badge.label}
           </span>
         )}
-        {track.preview && <span className="trackRow__previewTag">Preview</span>}
+        {showZ && track.providerTag && (
+          <span className="trackRow__sourceTag">{track.providerTag}</span>
+        )}
         {meta && <span className="trackRow__meta">{meta}</span>}
         <span className="trackRow__play" aria-hidden="true">
           {busy ? (

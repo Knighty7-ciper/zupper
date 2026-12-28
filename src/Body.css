@@ -684,3 +684,171 @@
     transform: none;
   }
 }
+
+
+/* World picks */
+.worldRow {
+  display: flex;
+  gap: 14px;
+  margin: 0 -4px;
+  padding: 2px 4px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+.worldRow::-webkit-scrollbar {
+  height: 7px;
+}
+
+.worldRow::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.worldRow::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+}
+
+.worldCard {
+  display: flex;
+  flex: 0 0 188px;
+  flex-direction: column;
+  width: 188px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--z-text);
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.worldCard:disabled {
+  cursor: progress;
+}
+
+.worldCard__artWrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 11px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--z-surface);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.36),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.worldCard__art {
+  width: 100%;
+  height: 100%;
+  border-radius: 0 !important;
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.worldCard:hover .worldCard__art,
+.worldCard:focus-visible .worldCard__art {
+  transform: scale(1.055);
+}
+
+.worldCard__play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--z-accent-grad);
+  color: #190d20;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.worldCard__play svg {
+  width: 22px;
+  height: 22px;
+}
+
+.worldCard:hover .worldCard__play,
+.worldCard:focus-visible .worldCard__play {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.worldCard__source {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(8, 8, 14, 0.62);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.worldCard__title {
+  overflow: hidden;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worldCard__artist {
+  overflow: hidden;
+  color: var(--z-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worldCard--skeleton {
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .worldRow {
+    gap: 11px;
+    margin-right: -14px;
+    padding-right: 14px;
+  }
+
+  .worldCard {
+    flex-basis: 152px;
+    width: 152px;
+  }
+
+  .worldCard__artWrap {
+    border-radius: 16px;
+  }
+
+  .worldCard__play {
+    opacity: 1;
+    transform: none;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (hover: none) {
+  .worldCard__play {
+    opacity: 1;
+    transform: none;
+  }
+}
