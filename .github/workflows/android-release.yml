@@ -66,23 +66,41 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
 
-      - name: Build signed release APK
+      - name: Build GitHub APK and Play AAB
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleGithubRelease bundlePlayRelease --no-daemon
 
-      - name: Prepare APK asset
+      - name: Check Play build permissions
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "zupper-${VERSION}.apk"
-          sha256sum "zupper-${VERSION}.apk"
-          ls -lh "zupper-${VERSION}.apk"
+          PLAY_MANIFEST=$(find android/app/build/intermediates -path '*playRelease*' -name AndroidManifest.xml | head -n 1)
+          GITHUB_MANIFEST=$(find android/app/build/intermediates -path '*githubRelease*' -name AndroidManifest.xml | head -n 1)
+          echo "Play manifest: $PLAY_MANIFEST"
+          echo "GitHub manifest: $GITHUB_MANIFEST"
+          test -n "$PLAY_MANIFEST"
+          test -n "$GITHUB_MANIFEST"
+          if grep -q "REQUEST_INSTALL_PACKAGES" "$PLAY_MANIFEST"; then
+            echo "ERROR: Play build still requests REQUEST_INSTALL_PACKAGES"
+            exit 1
+          fi
+          grep -q "REQUEST_INSTALL_PACKAGES" "$GITHUB_MANIFEST"
+          echo "Play build has no install-packages permission. GitHub APK keeps self-update."
 
-      - name: Publish release with APK
+      - name: Prepare release assets
+        run: |
+          cp android/app/build/outputs/apk/github/release/app-github-release.apk "zupper-${VERSION}.apk"
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab "zupper-${VERSION}-play.aab"
+          sha256sum "zupper-${VERSION}.apk" "zupper-${VERSION}-play.aab"
+          ls -lh "zupper-${VERSION}.apk" "zupper-${VERSION}-play.aab"
+
+      - name: Publish release with APK and Play AAB
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "v${{ env.VERSION }}"
           name: "Zupper ${{ env.VERSION }}"
-          files: "zupper-${{ env.VERSION }}.apk"
+          files: |
+            zupper-${{ env.VERSION }}.apk
+            zupper-${{ env.VERSION }}-play.aab
           generate_release_notes: true
           fail_on_unmatched_files: true
