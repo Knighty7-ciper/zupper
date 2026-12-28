@@ -25,6 +25,9 @@ android {
     // Two install channels share one applicationId and version.
     // github: direct APK with the in-app APK updater and install permission.
     // play:   AAB for Google Play. No APK updater, no install-packages permission.
+    buildFeatures {
+        resValues true
+    }
     flavorDimensions "distribution"
     productFlavors {
         github {
