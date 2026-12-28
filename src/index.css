@@ -1,20 +1,23 @@
 :root {
-  --z-bg: #05060b;
-  --z-bg-2: #0a0c14;
-  --z-panel: #0f111a;
-  --z-panel-2: #151824;
-  --z-surface: #1e1e29;
-  --z-surface-2: #2a2a38;
-  --z-border: rgba(255, 255, 255, 0.085);
-  --z-border-strong: rgba(255, 255, 255, 0.15);
-  --z-text: #f9f7ff;
-  --z-muted: #a6a2b8;
-  --z-faint: #757187;
-  --z-accent: #ff5c8a;
-  --z-accent-strong: #ff7a9e;
+  --z-bg: #0b090e;
+  --z-bg-2: #121016;
+  --z-panel: #141118;
+  --z-panel-2: #1b1721;
+  --z-surface: #26202c;
+  --z-surface-2: #342c3b;
+  --z-border: rgba(248, 242, 232, 0.095);
+  --z-border-strong: rgba(248, 242, 232, 0.19);
+  --z-text: #f8f2e8;
+  --z-muted: #b3a99f;
+  --z-faint: #877d74;
+  --z-paper: #f3eadb;
+  --z-lime: #d8ff4f;
+  --z-ink: #15110f;
+  --z-accent: #ff6b4a;
+  --z-accent-strong: #ff8a6c;
   --z-accent-soft: #ffd166;
-  --z-accent-glow: rgba(255, 92, 138, 0.28);
-  --z-accent-grad: linear-gradient(135deg, #ff9b6a 0%, #ff5c8a 48%, #7b61ff 100%);
+  --z-accent-glow: rgba(255, 107, 74, 0.25);
+  --z-accent-grad: linear-gradient(135deg, #d8ff4f 0%, #f3eadb 100%);
   --z-teal: #5be7c4;
   --z-danger: #ff5c7a;
   --z-radius: 18px;
@@ -96,12 +99,12 @@ img {
 }
 
 ::selection {
-  background: rgba(255, 92, 138, 0.35);
-  color: #fff;
+  background: var(--z-lime);
+  color: var(--z-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--z-accent-soft);
+  outline: 2px solid var(--z-lime);
   outline-offset: 2px;
 }
 

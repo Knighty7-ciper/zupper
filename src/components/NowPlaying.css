@@ -8,7 +8,7 @@
   overflow-y: auto;
   padding: var(--z-safe-top) var(--z-safe-right) var(--z-safe-bottom)
     var(--z-safe-left);
-  background: rgba(5, 6, 11, 0.9);
+  background: rgba(11, 9, 14, 0.92);
   backdrop-filter: blur(24px) saturate(1.15);
   -webkit-backdrop-filter: blur(24px) saturate(1.15);
   animation: nowPlayingFade 220ms ease both;
@@ -27,8 +27,8 @@
   position: fixed;
   inset: -60px;
   background:
-    radial-gradient(900px 600px at 18% 12%, rgba(255, 92, 138, 0.4), transparent 62%),
-    radial-gradient(760px 560px at 84% 70%, rgba(123, 97, 255, 0.36), transparent 60%),
+    radial-gradient(900px 600px at 18% 12%, rgba(255, 107, 74, 0.36), transparent 62%),
+    radial-gradient(760px 560px at 84% 70%, rgba(216, 255, 79, 0.2), transparent 60%),
     var(--z-bg);
   background-size: cover;
   background-position: center;
@@ -304,7 +304,7 @@
   height: 5px;
   border: none;
   border-radius: 99px;
-  background: linear-gradient(90deg, #ffb36a, #ff5c8a 55%, #9a7bff);
+  background: linear-gradient(90deg, #ff6b4a, #d8ff4f);
 }
 
 .nowPlaying__slider .MuiSlider-thumb {
@@ -317,7 +317,7 @@
 
 .nowPlaying__slider .MuiSlider-thumb:hover,
 .nowPlaying__slider .MuiSlider-thumb.Mui-focusVisible {
-  box-shadow: 0 0 0 8px rgba(255, 92, 138, 0.17);
+  box-shadow: 0 0 0 8px rgba(216, 255, 79, 0.18);
 }
 
 .nowPlaying__times {

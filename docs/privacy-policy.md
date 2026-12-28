@@ -30,8 +30,8 @@ stream or check for updates, the app connects directly to these services:
 
 | Service | Purpose | Data your device sends |
 | --- | --- | --- |
-| Audius (`api.audius.co`, `audius.co`) | Search, full-song streaming, artwork | Search terms, track requests, IP address, basic device and app details |
-| Internet Archive (`archive.org`) | Search, full-song streaming, artwork | Search terms, item requests, IP address, basic device and app details |
+| Audius (`api.audius.co`, `audius.co`) | Search, audio streaming, artwork | Search terms, track requests, IP address, basic device and app details |
+| Internet Archive (`archive.org`) | Search, audio streaming, artwork | Search terms, item requests, IP address, basic device and app details |
 | GitHub (`api.github.com`, `github.com`) | Update check and APK download on Android | IP address, app version, basic device details |
 | Spotify (`accounts.spotify.com`, Spotify API), only if you connect | Your Spotify playlists, Discover Weekly, search and remote playback | OAuth token and requests you make to Spotify, as described in the [Spotify Privacy Policy](https://www.spotify.com/legal/privacy-policy/) |
 

@@ -71,6 +71,7 @@ function LibraryView({
   ];
 
   const activeFilter = counts[libraryFilter] !== undefined ? libraryFilter : "all";
+  const hasLibraryItems = localTracks.length > 0 || likedCount > 0;
 
   const filtered = useMemo(() => {
     if (activeFilter === "all") return localTracks;
@@ -110,13 +111,13 @@ function LibraryView({
       ? {
           icon: <FolderOpenIcon />,
           title: "No local files yet",
-          text: "Choose songs from this device. They join your downloads in one offline list.",
+          text: "Pick audio from this device. Your files join downloads in one shelf and never leave the phone.",
         }
       : activeFilter === "downloads"
       ? {
           icon: <LibraryMusicIcon />,
           title: "No downloads yet",
-          text: "Search Zupper Music and press the download icon on a song. It saves to Downloads/Zupper Music on this device.",
+          text: "Tap the download icon on any song in Search. It lands in Downloads/Zupper Music and plays without internet.",
         }
       : activeFilter === "liked"
       ? {
@@ -126,8 +127,8 @@ function LibraryView({
         }
       : {
           icon: <LibraryMusicIcon />,
-          title: "Your library is empty",
-          text: "Find a song in Search and press download, or add music from this device. Everything here plays offline.",
+          title: "Nothing on your shelf yet",
+          text: "Find a song in Search and tap download, or add music from this device. Everything here plays without internet.",
         };
 
   const openSearch = () => onNavigate("search");
@@ -248,40 +249,44 @@ function LibraryView({
         </div>
       </section>
 
-      <div className="statStrip">
-        <div className="statStrip__item">
-          <span>Offline songs</span>
-          <strong>{localTracks.length}</strong>
-        </div>
-        <div className="statStrip__item">
-          <span>Space used</span>
-          <strong>{formatBytes(totalSize)}</strong>
-        </div>
-        <div className="statStrip__item">
-          <span>Favourite songs</span>
-          <strong>{likedCount}</strong>
-        </div>
-      </div>
+      {hasLibraryItems && (
+        <>
+          <div className="statStrip">
+            <div className="statStrip__item">
+              <span>Offline songs</span>
+              <strong>{localTracks.length}</strong>
+            </div>
+            <div className="statStrip__item">
+              <span>Space used</span>
+              <strong>{formatBytes(totalSize)}</strong>
+            </div>
+            <div className="statStrip__item">
+              <span>Favourite songs</span>
+              <strong>{likedCount}</strong>
+            </div>
+          </div>
 
-      <div className="filterTabs" role="tablist" aria-label="Library filter">
-        {filters.map((filter) => (
-          <button
-            key={filter.key}
-            type="button"
-            role="tab"
-            aria-selected={activeFilter === filter.key}
-            className={`filterTab${
-              activeFilter === filter.key ? " is-active" : ""
-            }`}
-            onClick={() =>
-              dispatch({ type: "SET_LIBRARY_FILTER", filter: filter.key })
-            }
-          >
-            {filter.label}
-            <span className="filterTab__count">{counts[filter.key]}</span>
-          </button>
-        ))}
-      </div>
+          <div className="filterTabs" role="tablist" aria-label="Library filter">
+            {filters.map((filter) => (
+              <button
+                key={filter.key}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === filter.key}
+                className={`filterTab${
+                  activeFilter === filter.key ? " is-active" : ""
+                }`}
+                onClick={() =>
+                  dispatch({ type: "SET_LIBRARY_FILTER", filter: filter.key })
+                }
+              >
+                {filter.label}
+                <span className="filterTab__count">{counts[filter.key]}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       {filtered.length ? (
         <div className="trackList">

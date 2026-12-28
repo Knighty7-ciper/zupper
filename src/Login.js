@@ -31,7 +31,7 @@ function Login({ onOffline, authError }) {
           </h1>
           <p className="login__copy">
             Zupper is a music player built for the way you listen. Search
-            several public music catalogs, download full songs to your Downloads
+            several public music catalogs, download songs to your Downloads
             folder, and bring your local files and Spotify along.
           </p>
           <ul className="login__features">

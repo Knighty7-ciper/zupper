@@ -13,6 +13,7 @@ import QueueMusicIcon from "@material-ui/icons/QueueMusic";
 import { useStateValue } from "./StateProvider";
 import { accessUrl, openSpotifyAuth } from "./spotify";
 import { newPlaylistId } from "./lib/playlists";
+import { formatBytes } from "./lib/media";
 import "./Sidebar.css";
 
 function Sidebar({ onLogout, onCheckUpdates }) {
@@ -51,6 +52,10 @@ function Sidebar({ onLogout, onCheckUpdates }) {
   ).length;
   const downloadCount = localTracks.length - localCount;
   const likedCount = (likedTracks || []).length;
+  const offlineSize = localTracks.reduce(
+    (sum, track) => sum + (track.size || 0),
+    0
+  );
 
   return (
     <aside className="sidebar">
@@ -165,7 +170,10 @@ function Sidebar({ onLogout, onCheckUpdates }) {
                 ))}
               </div>
             ) : (
-              <p className="sidebar__hint">Loading playlists…</p>
+              <p className="sidebar__hint">
+                No Spotify playlists yet. Make one in Spotify and it will appear
+                here.
+              </p>
             )
           ) : (
             <div className="sidebar__connect">
@@ -189,8 +197,8 @@ function Sidebar({ onLogout, onCheckUpdates }) {
       </div>
 
       <div className="sidebar__footer">
-        {token ? (
-          <>
+        {token && (
+          <div className="sidebar__accountRow">
             <div className="sidebar__status">
               <span className="statusDot statusDot--on" aria-hidden="true" />
               Spotify connected
@@ -200,22 +208,34 @@ function Sidebar({ onLogout, onCheckUpdates }) {
               className="sidebar__linkBtn"
               onClick={onLogout}
             >
-              Disconnect Spotify
+              Disconnect
             </button>
-          </>
-        ) : (
-          <div className="sidebar__status">
-            <span className="statusDot statusDot--idle" aria-hidden="true" />
-            Ready offline
           </div>
         )}
-        <p className="sidebar__offline">
-          {localTracks.length
-            ? `${localTracks.length} ${
-                localTracks.length === 1 ? "song" : "songs"
-              } ready offline`
-            : "No downloaded music yet"}
-        </p>
+        <button
+          type="button"
+          className="sidebar__device"
+          onClick={() => go("library", "all")}
+          title="Open Your Library"
+        >
+          <span className="sidebar__deviceEyebrow">On this device</span>
+          {localTracks.length ? (
+            <>
+              <strong>
+                {localTracks.length}{" "}
+                {localTracks.length === 1 ? "song" : "songs"} ready
+              </strong>
+              <span>
+                {formatBytes(offlineSize)} · Downloads/Zupper Music
+              </span>
+            </>
+          ) : (
+            <>
+              <strong>Your offline shelf is empty</strong>
+              <span>Tap the download icon on any song to save it here.</span>
+            </>
+          )}
+        </button>
         {onCheckUpdates && (
           <button
             type="button"

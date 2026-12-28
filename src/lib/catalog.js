@@ -15,22 +15,22 @@ const inFlight = new Map();
 const archiveItemCache = new Map();
 
 export const CATALOG_GENRES = [
-  { name: "Afrobeats", query: "afrobeats", tone: "lime" },
-  { name: "Amapiano", query: "amapiano", tone: "amber" },
-  { name: "Latin", query: "latin", tone: "coral" },
-  { name: "Reggaeton", query: "reggaeton", tone: "rose" },
-  { name: "K-Pop", query: "k-pop", tone: "pink" },
-  { name: "Bollywood", query: "bollywood", tone: "amber" },
-  { name: "Arabic", query: "arabic", tone: "teal" },
-  { name: "French", query: "french pop", tone: "violet" },
-  { name: "Gospel", query: "gospel", tone: "blue" },
-  { name: "Jazz", query: "jazz", tone: "amber" },
-  { name: "Hip-Hop", query: "hip hop", tone: "coral" },
-  { name: "R&B", query: "rnb", tone: "rose" },
-  { name: "Electronic", query: "electronic", tone: "violet" },
-  { name: "House", query: "house", tone: "pink" },
-  { name: "Dance", query: "dance", tone: "teal" },
-  { name: "Lo-Fi", query: "lofi", tone: "blue" },
+  { name: "Afrobeats", query: "afrobeats", tone: "lime", meta: "Lagos → London" },
+  { name: "Amapiano", query: "amapiano", tone: "amber", meta: "Piano nights" },
+  { name: "Latin", query: "latin", tone: "coral", meta: "Ritmo abierto" },
+  { name: "Reggaeton", query: "reggaeton", tone: "rose", meta: "Perreo heat" },
+  { name: "K-Pop", query: "k-pop", tone: "pink", meta: "Seoul spotlight" },
+  { name: "Bollywood", query: "bollywood", tone: "amber", meta: "Filmi colour" },
+  { name: "Arabic", query: "arabic", tone: "teal", meta: "Cairo nights" },
+  { name: "French", query: "french pop", tone: "violet", meta: "Pop en français" },
+  { name: "Gospel", query: "gospel", tone: "blue", meta: "Sunday soul" },
+  { name: "Jazz", query: "jazz", tone: "amber", meta: "Late brass" },
+  { name: "Hip-Hop", query: "hip hop", tone: "coral", meta: "Block party" },
+  { name: "R&B", query: "rnb", tone: "rose", meta: "Slow jams" },
+  { name: "Electronic", query: "electronic", tone: "violet", meta: "Circuit glow" },
+  { name: "House", query: "house", tone: "pink", meta: "Four to the floor" },
+  { name: "Dance", query: "dance", tone: "teal", meta: "Hands up" },
+  { name: "Lo-Fi", query: "lofi", tone: "blue", meta: "Study haze" },
 ];
 
 const HOME_QUERIES = [
@@ -111,7 +111,7 @@ function shortLicense(licenseUrl) {
   return value.includes("creativecommons.org") ? "Creative Commons" : "";
 }
 
-/* ------------------------------ Audius (full songs) ---------------------- */
+/* ------------------------------ Audius (tracks) ---------------------- */
 
 function normalizeAudius(raw) {
   if (!raw || !raw.id || raw.is_delete) return null;
@@ -149,7 +149,7 @@ function normalizeAudius(raw) {
   };
 }
 
-/* ------------------------------ Internet Archive (full songs) ------------ */
+/* ------------------------------ Internet Archive (tracks) ------------ */
 
 function archiveLength(raw) {
   if (typeof raw === "number") return raw;
@@ -521,7 +521,7 @@ export async function downloadCatalogTrack(track) {
     throw new Error("This song is not available to download.");
   }
   if (track.preview) {
-    throw new Error("Only full songs can be downloaded.");
+    throw new Error("This track cannot be downloaded.");
   }
   const url =
     track.streamUrl ||

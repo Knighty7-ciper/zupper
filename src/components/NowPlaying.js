@@ -123,7 +123,7 @@ function NowPlaying({
     ? !localTrack
       ? "Zupper"
       : localTrack.source === "catalog"
-      ? localTrack.providerLabel || "Full song · online"
+      ? localTrack.providerLabel || "Streaming online"
       : localTrack.source === "local"
       ? "On this device"
       : "Downloaded · offline"
@@ -273,7 +273,7 @@ function NowPlaying({
                       title={
                         downloadBusy
                           ? "Downloading…"
-                          : "Download full song for offline listening"
+                          : "Download for offline listening"
                       }
                     >
                       {downloadBusy ? (
@@ -544,14 +544,14 @@ function NowPlaying({
         ) : (
           <div className="nowPlaying__empty">
             <QueueMusicIcon />
-            <h2>Nothing playing yet</h2>
-            <p>Pick a song and it will show up here.</p>
+            <h2>The stage is empty</h2>
+            <p>Pick a track from Home or Search. It will play here.</p>
             <button
               type="button"
               className="btn btn--primary btn--small"
               onClick={onClose}
             >
-              Find music
+              Back to music
             </button>
           </div>
         )}

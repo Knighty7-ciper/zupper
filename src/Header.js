@@ -8,7 +8,8 @@ import { accessUrl, openSpotifyAuth } from "./spotify";
 import "./Header.css";
 
 function Header() {
-  const [{ searchQuery, view, token, user }, dispatch] = useStateValue();
+  const [{ searchQuery, view, token, user, localTracks }, dispatch] =
+    useStateValue();
   const inputRef = useRef(null);
 
   const handleChange = (event) => {
@@ -69,14 +70,20 @@ function Header() {
           title={
             token
               ? "Spotify account linked"
-              : "Local and downloaded music plays without internet"
+              : "Plays from Audius and the Internet Archive. No account needed."
           }
         >
           <span
             className={`statusDot ${token ? "statusDot--on" : "statusDot--idle"}`}
             aria-hidden="true"
           />
-          {token ? "Spotify connected" : "Ready offline"}
+          {token
+            ? "Spotify connected"
+            : localTracks.length
+            ? `${localTracks.length} ${
+                localTracks.length === 1 ? "song" : "songs"
+              } offline`
+            : "No account needed"}
         </div>
 
         {token && (

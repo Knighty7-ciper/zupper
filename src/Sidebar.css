@@ -168,14 +168,22 @@
   margin-top: 0;
   padding: 14px 10px 16px;
   border-top: 1px solid var(--z-border);
-  background: #07070b;
+  background: #0b090e;
+}
+
+.sidebar__accountRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .sidebar__status {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #e4e2ee;
+  color: #e4e0d8;
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -193,15 +201,50 @@
 }
 
 .statusDot--idle {
-  background: var(--z-accent-soft);
-  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.12);
+  background: var(--z-lime);
+  box-shadow: 0 0 0 3px rgba(216, 255, 79, 0.14);
 }
 
-.sidebar__offline {
-  margin: 7px 0 0;
+.sidebar__device {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--z-border);
+  border-radius: 14px;
+  background: rgba(248, 242, 232, 0.035);
+  color: var(--z-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.sidebar__device:hover {
+  border-color: rgba(216, 255, 79, 0.4);
+  background: rgba(216, 255, 79, 0.055);
+}
+
+.sidebar__deviceEyebrow {
+  margin-bottom: 2px;
+  color: var(--z-lime);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sidebar__device strong {
+  font-family: var(--z-font-display);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.sidebar__device > span:last-child {
   color: var(--z-faint);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 10.5px;
+  line-height: 1.4;
 }
 
 .sidebar__linkBtn,
@@ -209,12 +252,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 7px;
   padding: 2px 0;
   border: none;
   background: transparent;
   color: var(--z-muted);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -223,7 +265,7 @@
 
 .sidebar__linkBtn {
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.2);
+  text-decoration-color: rgba(248, 242, 232, 0.22);
   text-underline-offset: 3px;
 }
 
@@ -234,9 +276,8 @@
 
 .sidebar__updateBtn {
   display: flex;
-  margin-top: 12px;
+  margin-top: 10px;
   color: var(--z-faint);
-  font-size: 11px;
 }
 
 .sidebar__updateBtn svg {

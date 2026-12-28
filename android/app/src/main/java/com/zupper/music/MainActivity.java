@@ -8,7 +8,10 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        registerPlugin(AppUpdaterPlugin.class);
+        // The Play build removes the self-updater and its install permission.
+        if (getResources().getBoolean(R.bool.zupper_self_update)) {
+            registerPlugin(AppUpdaterPlugin.class);
+        }
         registerPlugin(ZupperStoragePlugin.class);
         registerPlugin(ZupperMediaPlugin.class);
         registerPlugin(ZupperAuthPlugin.class);

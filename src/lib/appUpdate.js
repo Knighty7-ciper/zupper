@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = "1.6.0";
 
 const RELEASE_API =
   "https://api.github.com/repos/Knighty7-ciper/zupper/releases/latest";
@@ -15,6 +15,16 @@ function isAndroidNative() {
     return (
       Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android"
     );
+  } catch (error) {
+    return false;
+  }
+}
+
+function hasNativeUpdater() {
+  // The Play build does not register AppUpdater and has no install permission.
+  if (!isAndroidNative()) return false;
+  try {
+    return Capacitor.isPluginAvailable("AppUpdater");
   } catch (error) {
     return false;
   }
@@ -192,6 +202,7 @@ export function useAppUpdate(onNotify) {
 
   const checkNativeUpdate = useCallback(async (force = false) => {
     if (!isAndroidNative()) return "unsupported";
+    if (!hasNativeUpdater()) return "store";
     try {
       const current = await getInstalledVersion();
       const latest = await fetchLatestRelease(force);
@@ -206,9 +217,9 @@ export function useAppUpdate(onNotify) {
     }
   }, []);
 
-  // Listen for download progress and check for app updates on Android.
+  // Listen for download progress and check for app updates on Android APK builds.
   useEffect(() => {
-    if (!isAndroidNative()) return undefined;
+    if (!hasNativeUpdater()) return undefined;
     let cancelled = false;
     let listenerHandle = null;
 
@@ -260,6 +271,10 @@ export function useAppUpdate(onNotify) {
 
   const checkNow = useCallback(async () => {
     if (isAndroidNative()) {
+      if (!hasNativeUpdater()) {
+        notify("Updates for this build come from Google Play.", "info");
+        return "store";
+      }
       const result = await checkNativeUpdate(true);
       if (result === "available") {
         notify("A new update is ready to install.", "info");
@@ -344,6 +359,7 @@ export function useAppUpdate(onNotify) {
     installing,
     progress,
     isAndroidNative: isAndroidNative(),
+    canCheckUpdates: !isAndroidNative() || hasNativeUpdater(),
     checkNow,
     applyWebUpdate,
     applyNativeUpdate,

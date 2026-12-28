@@ -820,7 +820,7 @@ function Player({ spotify }) {
       if (!catalogTrack) return null;
       if (catalogTrack.preview) {
         notify(
-          "Only full songs can be downloaded.",
+          "This track cannot be downloaded.",
           "info"
         );
         return null;
@@ -1496,7 +1496,7 @@ function Player({ spotify }) {
       <div className="player__body">
         <Sidebar
           onLogout={handleLogoutSpotify}
-          onCheckUpdates={update.checkNow}
+          onCheckUpdates={update.canCheckUpdates ? update.checkNow : null}
         />
         <div className="player__main">
           <Header />
@@ -1581,6 +1581,11 @@ function Player({ spotify }) {
         likedTracks={likedTracks}
         busyIds={savingIds}
         onOpenNowPlaying={() => setNowPlayingOpen(true)}
+        onFindMusic={() => {
+          dispatch({ type: "SET_VIEW", view: "search" });
+          const scroller = document.querySelector(".player__view");
+          if (scroller) scroller.scrollTop = 0;
+        }}
       />
 
       <NowPlaying

@@ -187,12 +187,12 @@ function SearchView({
         <div>
           <span className="eyebrow">Search</span>
           <h1>
-            {query ? `Results for “${query}”` : "Find your next favorite song"}
+            {query ? `Results for “${query}”` : "Find your next favourite song"}
           </h1>
           <p>
             {query
-              ? "Full songs only. Press play to stream, or press the download icon to keep a song offline in Downloads/Zupper Music."
-              : "Search full songs from Audius and independent artists on the Internet Archive. Play online, or download songs to your Downloads folder for offline listening."}
+              ? "Press play to stream, or press the download icon to keep a song offline in Downloads/Zupper Music."
+              : "Search Audius and independent artists on the Internet Archive. Play online, or download songs to your Downloads folder for offline listening."}
           </p>
         </div>
       </div>
@@ -202,21 +202,30 @@ function SearchView({
           <section className="searchSection">
             <div className="section__head">
               <div>
-                <span className="eyebrow">Browse</span>
-                <h2>Explore by mood</h2>
+                <span className="eyebrow">Pull a sleeve</span>
+                <h2>Scenes, not just genres</h2>
+                <p className="section__note">
+                  Sixteen sounds, from Afrobeats to Amapiano and Lo-Fi. Pick a
+                  sleeve to start listening.
+                </p>
               </div>
             </div>
             <div className="genreGrid">
-              {CATALOG_GENRES.map((genre) => (
+              {CATALOG_GENRES.map((genre, index) => (
                 <button
                   key={genre.name}
                   type="button"
                   className={`genreTile genreTile--${genre.tone}`}
                   onClick={() => browseGenre(genre.query)}
+                  title={`Browse ${genre.name}`}
                 >
-                  <span className="genreTile__name">{genre.name}</span>
-                  <span className="genreTile__art" aria-hidden="true">
-                    <MusicNoteIcon />
+                  <span className="genreTile__index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="genreTile__disc" aria-hidden="true" />
+                  <span className="genreTile__label">
+                    <span className="genreTile__name">{genre.name}</span>
+                    <span className="genreTile__meta">{genre.meta}</span>
                   </span>
                 </button>
               ))}
@@ -274,7 +283,7 @@ function SearchView({
                 <div className="searchEmptyCard__text">
                   <strong>Your offline library is empty</strong>
                   <span>
-                    Search full songs above and press the download icon on a
+                    Search above and press the download icon on a
                     song, or add music from this device.
                   </span>
                 </div>
@@ -343,7 +352,7 @@ function SearchView({
           <section className="searchSection">
             <div className="section__head">
               <div>
-                <span className="eyebrow">All sources · full songs</span>
+                <span className="eyebrow">All sources</span>
                 <h2>
                   {catalogSearching
                     ? "Searching Audius and the Internet Archive…"
@@ -408,7 +417,7 @@ function SearchView({
               <p className="searchEmptyLine">
                 {catalogResults.length
                   ? "This source has no songs for this search. Choose All sources to see every result."
-                  : `No full songs found for “${query}”. Try fewer words, another spelling, a different artist, or a broader genre.`}
+                  : `No songs found for “${query}”. Try fewer words, another spelling, a different artist, or a broader genre.`}
               </p>
             ) : (
               <div className="trackList">

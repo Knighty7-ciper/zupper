@@ -2,14 +2,16 @@
 
 Research date: December 2026. This note records the source checks, design
 references, competitor gaps, and the build plan for Zupper 1.4 and later.
+For the visual case study, open [case-study.html](case-study.html) (or
+[index.html](index.html)).
 
-## 1. Full-song sources: what we can legally play
+## 1. Song sources: what we can legally play
 
-Users want full songs, not 30-second clips. Zupper 1.4 removes the Apple
+Users want complete songs, not previews. Zupper 1.4 removes the Apple
 Music (iTunes) and Deezer preview providers. Every catalog result is now
 filtered to full length (at least 40 seconds) and preview flags are gone.
 
-| Source | Full songs? | Search / key | Offline download | Verdict for Zupper |
+| Source | Complete tracks? | Search / key | Offline download | Verdict for Zupper |
 |---|---|---|---|---|
 | **Audius** | Yes, creator-uploaded full tracks | Keyless public API | Only where the artist allows it | Main catalog. Already integrated. |
 | **Internet Archive (Jamendo CC + netlabels)** | Yes, full MP3 files | Keyless Advanced Search + Metadata API | CC files can be saved; keep attribution | Added in 1.4. We only show items with a Creative Commons or public-domain licence, and skip `stream_only` / restricted items. |
@@ -27,7 +29,7 @@ filtered to full length (at least 40 seconds) and preview flags are gone.
 mainstream songs from the big labels. A Spotify-sized catalog needs
 licensing. The practical path is:
 
-1. Ship the legal full-song catalogs now (Audius + Internet Archive).
+1. Ship the legal open catalogs now (Audius + Internet Archive).
 2. Grow discovery, design, and library features so the app is strong on its own.
 3. Approach aggregators / licensed background-music providers (for example
    Feed.fm or a commercial Jamendo licence) for wider catalog and commercial use.
@@ -62,7 +64,7 @@ We reviewed free and paid music-player templates and took patterns, not files:
 
 | App | What they win on | What Zupper can do better / differently |
 |---|---|---|
-| **Spotify** | Biggest catalog, personalisation, social playlists | Zupper is lighter, has zero forced login, full-song streaming plus offline downloads and local files in one place, with clear source labels. |
+| **Spotify** | Biggest catalog, personalisation, social playlists | Zupper is lighter, has zero forced login, open-catalog streaming plus offline downloads and local files in one place, with clear source labels. |
 | **YouTube Music** | Video, live sets, huge catalog | Zupper is an audio-first, private player with background controls and no video data cost. |
 | **Apple Music** | Curated editorial, lossless, ecosystem | Zupper is cross-platform web + Android, no subscription wall for catalog playback. |
 | **Deezer** | Flow mixes, regional presence | Zupper has instant offline downloads and local file support; we are honest about sources. |
@@ -109,5 +111,53 @@ We reviewed free and paid music-player templates and took patterns, not files:
   in the app; link back to the original item for Internet Archive tracks.
 - Target API 35+ (already compiled on API 37). Test background media service
   on a real phone, including Android 13+ notification permission.
-- Do not claim a "full Spotify catalog" in the listing. Say "full songs from
+- Do not claim a "full Spotify catalog" in the listing. Say "music from
   open catalogs and independent artists".
+
+## 6. Zupper 1.6: design direction (shipped)
+
+The 1.4/1.5 look borrowed standard streaming-app patterns: blurred-art hero,
+dark cards, gradient buttons. User feedback was direct: it still looked
+generic, and offline status read like placeholder copy. 1.6 replaces that with
+a sleeve-first identity. Figma references stay as pattern research only; the
+new system is original.
+
+**Visual system**
+
+- **Palette:** Ink `#0B090E`, Paper `#F3EADB`, Acid lime `#D8FF4F`, Signal
+  coral `#FF6B4A`, Sleeve lilac `#C9B8FF`, Night shelf `#141117`.
+- **Type:** Sora (display, tight tracking), Manrope (UI), monospace for
+  indexes, numbers and strap lines.
+- **Home:** paper liner-note cover card over a vinyl-and-artwork sleeve, lime
+  strap line, indexed Quick picks list (01-08), Recently played, world shelf.
+- **Genres:** 16 numbered record sleeves in four colours, each with a scene
+  line ("Lagos → London", "Piano nights") and a peeking disc. The same tiles
+  are used on Home and on the empty Search page.
+- **Controls:** Primary actions are paper/lime with ink text; coral-to-lime
+  sliders; the old pink-to-violet gradient stays only on the Zupper mark.
+- **Copy:** no slogan stacking. The catalog sources and the no-account, no-ads
+  stance are shown once, in normal language.
+
+**Honest states (no placeholder copy)**
+
+- Removed "Ready offline" from the header and sidebar. The header shows "No
+  account needed" or the real number of offline songs.
+- The sidebar has an "On this device" card with real count, size and folder,
+  or a clear hint when empty. It opens Your Library.
+- Library hides zero-value stats and filter tabs until something is saved.
+- The empty footer is a real banner ("Find your next favourite") with a
+  "Find music" action; the empty Now playing sheet says "The stage is empty".
+- No "Nothing playing yet", "No downloaded music yet" or "Loading playlists…"
+  placeholder text remains.
+
+**Shipping**
+
+- Android now has `github` and `play` product flavours. GitHub APK:
+  `assembleGithubRelease`, self-update on, `REQUEST_INSTALL_PACKAGES` kept.
+  Play AAB: `bundlePlayRelease`, no `AppUpdaterPlugin`, no update check, and
+  `REQUEST_INSTALL_PACKAGES` removed by `android/app/src/play/AndroidManifest.xml`.
+- The release workflow builds both, verifies the Play manifest has no
+  install-packages permission (and the GitHub one does), and attaches the APK
+  and AAB to the GitHub release.
+- The research, screens and reasoning are presented in
+  [case-study.html](case-study.html) with screenshots in `docs/shots/`.

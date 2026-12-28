@@ -1,4 +1,4 @@
-# Zupper Play Store pack (v1.5.0)
+# Zupper Play Store pack (v1.6.0)
 
 Use this file to fill the Google Play Console listing. Replace the support email
 placeholder in the privacy policy before you publish.
@@ -13,24 +13,25 @@ placeholder in the privacy policy before you publish.
   releases)
 - **Privacy policy URL (after enabling GitHub Pages for `/docs`):**
   `https://knighty7-ciper.github.io/zupper/privacy.html`
-  (the same page is also served by the web app at `/privacy.html`)
+  (the same page is also served by the web app at `/privacy.html`; the case
+  study at `https://knighty7-ciper.github.io/zupper/` is a good listing website)
 - **Support:** `https://github.com/Knighty7-ciper/zupper/issues`
 
 ## Store listing text
 
 **Short description (80 characters max):**
 
-> Full songs, no previews. Offline playlists, sleep timer, no ads.
+> Playlists, sleep timer, offline listening. No ads, no account.
 
 **Full description:**
 
-> Zupper is a music player built for full songs and calm listening.
+> Zupper is a quiet music player for open catalogs, playlists and offline
+> listening.
 >
-> Find complete tracks from independent artists on Audius and open-label
-> releases on the Internet Archive. No 30-second previews, no ad breaks.
+> Find music from independent artists on Audius and open-label releases on the
+> Internet Archive. No ad breaks, no account.
 >
-> • Full-length songs only — search and play complete tracks from Audius and
->   the Internet Archive.
+> • Open catalogs — search and play music from Audius and the Internet Archive.
 > • Browse by sound — 16 genres, from Afrobeats and Amapiano to Latin, K-Pop,
 >   Bollywood, jazz, gospel and lo-fi.
 > • Offline listening — download songs to Downloads/Zupper Music or add your
@@ -50,11 +51,14 @@ placeholder in the privacy policy before you publish.
 > Only download or save music you have the right to keep. Zupper does not
 > download Spotify audio.
 
-**What's new in 1.5.0:**
+**What's new in 1.6.0:**
 
-> A fresh Home screen with a featured song and quick picks. Create your own
-> playlists and add songs from anywhere. Recently played now appears on Home.
-> New sleep timer in the full player. Mobile now has a bottom tab bar.
+> A sleeve-first Home with a paper liner-note card, vinyl artwork and a live
+> strap line. Quick picks is now an indexed list. 16 genres became numbered
+> record-sleeve scenes. Empty shelves, device status and the player now show
+> real state and clear next steps. The release now ships both a GitHub APK and
+> a Google Play AAB; the Play build has no APK updater or install-packages
+> permission.
 
 ## Graphics checklist
 
@@ -62,14 +66,16 @@ placeholder in the privacy policy before you publish.
   `public/logo512.png` (gradient "Z + play" mark on a solid ink background).
 - **Feature graphic:** 1024 × 500 px JPG/PNG, no transparency. Use the Home
   featured card style: ink/aubergine background, coral-to-violet accent, Zupper
-  mark and the line "Full songs. No previews."
+  mark and the line "Open catalogs. No ads."
 - **Phone screenshots:** at least 2, up to 8. 16:9 or 9:16, 1080 px short side
-  recommended. Suggested set (capture on the next release build):
-  1. Home — featured song + quick picks.
-  2. Full player (Now Playing) — artwork, timer, queue.
-  3. Your Library — playlists.
-  4. Search results with source filter chips.
-  5. Playlist view.
+  recommended. Ready-made captures are in `docs/shots/`:
+  1. Home — sleeve hero, strap line, Quick picks (`home-mobile.png`).
+  2. Scenes — record-sleeve tiles (`genres-mobile.png`).
+  3. Library — playlists and clear empty shelf (`library-mobile.png`).
+  4. Full player (Now Playing) — artwork, timer, queue
+     (`nowplaying-desktop.png`; recapture on a phone for the listing).
+  5. Playlist view (`playlist-desktop.png`).
+  6. Search results with source filter chips.
 - **7-inch and 10-inch tablet screenshots:** not needed if the app is phone
   only; Zupper is responsive and works on tablets.
 - **Promo video:** optional.
@@ -116,13 +122,13 @@ placeholder in the privacy policy before you publish.
 - **Financial features:** No.
 - **Health:** No.
 - **News:** No.
-- **Permissions declaration:** `REQUEST_INSTALL_PACKAGES` is used only for
-  Zupper's self-update from its official GitHub release. If Play asks for a
-  declaration, explain this; if the review team rejects the permission, make
-  the in-app updater open the GitHub release page in a browser instead (the
-  app still works, it just installs updates through the browser). The Google
-  Play version normally ships without self-update; Play delivers updates
-  automatically.
+- **Permissions:** the Play build (`play` flavour) does **not** register
+  `AppUpdaterPlugin` and does **not** request `REQUEST_INSTALL_PACKAGES`. The
+  permission is removed by `android/app/src/play/AndroidManifest.xml`, and the
+  release workflow fails if it appears in the Play merged manifest. No
+  install-packages declaration is needed for the Play build. Play delivers
+  updates automatically. The GitHub APK flavour keeps the in-app updater and
+  the permission for direct installs only.
 - **Foreground service:** media playback (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`),
   with a visible playback notification.
 - **Notifications:** Android 13+ runtime permission, requested only when
@@ -130,25 +136,31 @@ placeholder in the privacy policy before you publish.
 - **Storage/media:** `READ_MEDIA_AUDIO` on Android 13+ and legacy storage
   permissions for saving downloads to `Downloads/Zupper Music`.
 
-## Release checklist for 1.5.0
+## Release checklist for 1.6.0
 
 1. Replace the support email placeholder in `docs/privacy-policy.md` and
    `docs/privacy.html` (`public/privacy.html`).
 2. Commit the docs, then enable GitHub Pages: repository Settings → Pages →
    source `Deploy from a branch`, folder `/docs`. Check the privacy URL opens
    in a private browser window.
-3. Build the signed release bundle:
-   `cd android && ./gradlew bundleRelease` for the Play Store **AAB**
-   (`android/app/build/outputs/bundle/release/app-release.aab`). Use
-   `assembleRelease` only for the GitHub APK.
-4. Upload the AAB to Play Console → Internal testing first. Install from the
-   Play link and test: Home featured song, search, full-song playback,
-   download/offline, playlists, recently played, sleep timer, headphones,
-   lock-screen controls, Android 13 notification permission, update check.
+3. Run the **Publish Android release** workflow with version `1.6.0` (or the
+   current version). It runs `./gradlew assembleGithubRelease bundlePlayRelease`
+   and attaches both `zupper-<version>.apk` and `zupper-<version>-play.aab` to
+   the GitHub release. To build locally instead:
+   `cd android && ./gradlew assembleGithubRelease bundlePlayRelease`.
+   The AAB is at
+   `android/app/build/outputs/bundle/playRelease/app-play-release.aab`.
+4. Download `zupper-1.6.0-play.aab` from the release and upload it to Play
+   Console → Internal testing first. Install from the Play link and test: Home
+   sleeve hero, scenes, search, playback, download/offline, playlists, recently
+   played, sleep timer, headphones, lock-screen controls and Android 13
+   notification permission. Confirm there is no "Check for updates" button and
+   no install-apps prompt on the Play build.
 5. Complete Store listing, App content (privacy policy, ads, content rating,
    data safety, target audience), then roll out to production.
-6. Upload the GitHub release APK (`zupper-1.5.0.apk`) to the existing GitHub
-   release for direct installs and the in-app updater.
+6. Keep the GitHub release APK (`zupper-1.6.0.apk`) for direct installs and
+   the in-app updater. It is signed with the same key as the AAB upload, so
+   keep `android/app/zupper-update.keystore` stable.
 
 ## Attribution and licensing notes
 

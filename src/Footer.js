@@ -18,6 +18,7 @@ import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
 import KeyboardArrowUpIcon from "@material-ui/icons/KeyboardArrowUp";
+import ArrowForwardIcon from "@material-ui/icons/ArrowForward";
 import "./Footer.css";
 
 function Footer({
@@ -32,6 +33,7 @@ function Footer({
   onToggleLike,
   onDownload,
   onOpenNowPlaying,
+  onFindMusic,
   likedTracks,
   busyIds,
 }) {
@@ -112,7 +114,7 @@ function Footer({
   };
 
   return (
-    <footer className="footer">
+    <footer className={`footer${title ? "" : " footer--empty"}`}>
       <div className="footer__left">
         <button
           type="button"
@@ -146,12 +148,22 @@ function Footer({
             </div>
           ) : (
             <div className="footer__songInfo">
-              <span className="footer__sourceTag">Zupper</span>
-              <h4>Nothing playing yet</h4>
-              <p>Pick a song to start listening</p>
+              <span className="footer__sourceTag">Nothing queued</span>
+              <h4>Find your next favourite.</h4>
+              <p>Open catalogs, saved songs and local files.</p>
             </div>
           )}
         </button>
+        {!title && onFindMusic && (
+          <button
+            type="button"
+            className="footer__findBtn"
+            onClick={onFindMusic}
+          >
+            Find music
+            <ArrowForwardIcon />
+          </button>
+        )}
         {likeTrack && onToggleLike && (
           <button
             type="button"
@@ -269,7 +281,9 @@ function Footer({
               ? spotifyTrack
                 ? "Playing on Spotify"
                 : "Spotify is connected"
-              : "Ready to play"}
+              : title
+              ? "Playing now"
+              : "Choose a track to begin"}
           </div>
         )}
       </div>

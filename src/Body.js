@@ -106,10 +106,6 @@ function Body({
     .filter(Boolean);
   const hasDiscover = Boolean(token && discover_weekly);
   const recentLocal = localTracks.slice(0, 4);
-  const totalSize = localTracks.reduce(
-    (sum, track) => sum + (track.size || 0),
-    0
-  );
   const greeting = greetingForNow();
 
   const featured = catalogTracks[0] || null;
@@ -185,39 +181,31 @@ function Body({
         </section>
       ) : (
         <section className="featured" aria-label="Featured song">
-          <div
-            className="featured__bg"
-            style={
-              featured && featured.artwork
-                ? { backgroundImage: `url(${featured.artwork})` }
-                : undefined
-            }
-            aria-hidden="true"
-          />
-          <div className="featured__scrim" aria-hidden="true" />
           {catalogLoading ? (
-            <div className="featured__inner featured__inner--loading" aria-hidden="true">
-              <div className="featured__text">
+            <div className="featured__loading" aria-hidden="true">
+              <div className="featured__copy">
                 <span className="featured__skeleton featured__skeleton--eyebrow" />
                 <span className="featured__skeleton featured__skeleton--title" />
                 <span className="featured__skeleton featured__skeleton--sub" />
                 <span className="featured__skeleton featured__skeleton--btn" />
               </div>
-              <div className="featured__artWrap featured__artWrap--skeleton" />
+              <div className="featured__sleeve">
+                <div className="featured__artWrap featured__artWrap--skeleton" />
+              </div>
             </div>
           ) : featured ? (
-            <div className="featured__inner">
-              <div className="featured__text">
-                <span className="eyebrow">
-                  {greeting} · Featured full song
+            <>
+              <div className="featured__copy">
+                <span className="eyebrow featured__eyebrow">
+                  {greeting} · Featured track
                 </span>
                 <h1>{featured.title}</h1>
                 <p className="featured__artist">{featured.artist}</p>
-                <p className="featured__meta">
-                  {featured.providerLabel || "Audius"}
-                  {featured.genre ? ` · ${featured.genre}` : ""} ·{" "}
-                  {formatTime(featured.duration)}
-                </p>
+                <div className="featured__tags">
+                  <span>{formatTime(featured.duration)}</span>
+                  {featured.genre && <span>{featured.genre}</span>}
+                  <span>{featured.providerLabel || "Audius"}</span>
+                </div>
                 <div className="featured__actions">
                   <button
                     type="button"
@@ -259,78 +247,92 @@ function Body({
                     onClick={() => onNavigate("search")}
                   >
                     <SearchIcon />
-                    Search music
+                    Browse catalog
                   </button>
                 </div>
-                <div className="featured__stats">
-                  <span>
-                    <strong>{localTracks.length}</strong>
-                    saved offline
-                  </span>
-                  <span>
-                    <strong>Full length</strong>
-                    no clips
-                  </span>
-                  <span>
-                    <strong>{formatBytes(totalSize)}</strong>
-                    on this device
-                  </span>
-                </div>
-              </div>
-              <div className="featured__artWrap">
-                <CoverArt
-                  className="featured__art"
-                  src={featured.artwork}
-                  alt=""
-                  seed={featured.id}
-                  lazy={false}
-                />
-                <span className="featured__badge">Full song</span>
-              </div>
-            </div>
-          ) : (
-            <div className="featured__inner featured__fallback">
-              <div className="featured__text">
-                <span className="eyebrow">{greeting}</span>
-                <h1>Music for every moment.</h1>
-                <p className="featured__artist">
-                  Full songs from Audius and the Internet Archive. Download your
-                  favourites and listen offline.
+                <p className="featured__footnote">
+                  No account needed. Tap the download icon on any track to
+                  keep it on this device.
                 </p>
-                <div className="featured__actions">
-                  <button
-                    type="button"
-                    className="btn btn--primary"
-                    onClick={() => onNavigate("search")}
-                  >
-                    <SearchIcon />
-                    Find music
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn--ghost"
-                    onClick={onImportLocal}
-                    disabled={importing}
-                  >
-                    <AddIcon />
-                    Add local files
-                  </button>
+              </div>
+              <div className="featured__sleeve">
+                <span className="featured__vinyl" aria-hidden="true" />
+                <div className="featured__artWrap">
+                  <CoverArt
+                    className="featured__art"
+                    src={featured.artwork}
+                    alt=""
+                    seed={featured.id}
+                    lazy={false}
+                  />
                 </div>
+                <span className="featured__badge">Featured</span>
+              </div>
+            </>
+          ) : (
+            <div className="featured__copy featured__fallback">
+              <span className="eyebrow featured__eyebrow">
+                {greeting} · Zupper
+              </span>
+              <h1>Music, minus the noise.</h1>
+              <p className="featured__artist">
+                Audius and the Internet Archive, in one quiet player. No ads.
+                No account.
+              </p>
+              <div className="featured__actions">
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() => onNavigate("search")}
+                >
+                  <SearchIcon />
+                  Find music
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={onImportLocal}
+                  disabled={importing}
+                >
+                  <AddIcon />
+                  Add local files
+                </button>
               </div>
             </div>
           )}
         </section>
       )}
 
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker__track">
+          {[0, 1].map((group) => (
+            <span className="ticker__group" key={group}>
+              <span>Audius + Internet Archive</span>
+              <i>✦</i>
+              <span>Independent artists</span>
+              <i>✦</i>
+              <span>No ads · no account</span>
+              <i>✦</i>
+              <span>Save songs for offline</span>
+              <i>✦</i>
+              <span>Playlists · sleep timer</span>
+              <i>✦</i>
+              <span>Local files welcome</span>
+              <i>✦</i>
+            </span>
+          ))}
+        </div>
+      </div>
+
       {(catalogLoading || quickPicks.length > 0) && (
         <section className="section">
           <div className="section__head">
             <div>
-              <span className="eyebrow">Jump back in</span>
+              <span className="eyebrow">The index</span>
               <h2>Quick picks</h2>
               <p className="section__note">
-                One tap plays a full song. Pick from Audius and the Internet
-                Archive.
+                Eight picks from Audius and the Internet Archive. One tap starts
+                the track.
               </p>
             </div>
             <button
@@ -356,7 +358,7 @@ function Body({
             </div>
           ) : (
             <div className="quickGrid">
-              {quickPicks.map((track) => (
+              {quickPicks.map((track, index) => (
                 <button
                   type="button"
                   className="quickCard"
@@ -364,6 +366,9 @@ function Body({
                   onClick={() => onPlayCatalog(track, catalogTracks)}
                   title={`Play ${track.title}`}
                 >
+                  <span className="quickCard__index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                   <CoverArt
                     className="quickCard__art"
                     src={track.artwork}
@@ -373,6 +378,9 @@ function Body({
                   <span className="quickCard__text">
                     <strong>{track.title}</strong>
                     <span>{track.artist}</span>
+                  </span>
+                  <span className="quickCard__meta">
+                    {formatTime(track.duration)}
                   </span>
                   <span className="quickCard__play" aria-hidden="true">
                     <PlayArrowIcon />
@@ -440,8 +448,8 @@ function Body({
               <span className="eyebrow">Across the world</span>
               <h2>Sounds beyond borders</h2>
               <p className="section__note">
-                Full songs from independent artists and open labels on the
-                Internet Archive and Audius.
+                Independent artists and open-label releases from Audius and the
+                Internet Archive.
               </p>
             </div>
             <button
@@ -485,7 +493,7 @@ function Body({
                       <PlayArrowIcon />
                     </span>
                     <span className="worldCard__source">
-                      {track.providerTag || "Full song"}
+                      {track.providerTag || "Open catalog"}
                     </span>
                   </span>
                   <span className="worldCard__title">{track.title}</span>
@@ -500,25 +508,30 @@ function Body({
       <section className="section">
         <div className="section__head">
           <div>
-            <span className="eyebrow">Browse</span>
-            <h2>Explore by sound</h2>
+            <span className="eyebrow">Pull a sleeve</span>
+            <h2>Scenes, not just genres</h2>
             <p className="section__note">
-              Afrobeats, amapiano, Latin, K-pop, Bollywood, jazz and more. Pick
-              a mood and discover full songs.
+              Sixteen sounds, from Lagos and Johannesburg to Seoul, Cairo and
+              Kingston. Pick a scene and press play.
             </p>
           </div>
         </div>
         <div className="genreGrid">
-          {CATALOG_GENRES.map((genre) => (
+          {CATALOG_GENRES.map((genre, index) => (
             <button
               key={genre.name}
               type="button"
               className={`genreTile genreTile--${genre.tone}`}
               onClick={() => browseGenre(genre.query)}
+              title={`Browse ${genre.name}`}
             >
-              <span className="genreTile__name">{genre.name}</span>
-              <span className="genreTile__art" aria-hidden="true">
-                <MusicNoteIcon />
+              <span className="genreTile__index">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="genreTile__disc" aria-hidden="true" />
+              <span className="genreTile__label">
+                <span className="genreTile__name">{genre.name}</span>
+                <span className="genreTile__meta">{genre.meta}</span>
               </span>
             </button>
           ))}
@@ -578,7 +591,7 @@ function Body({
               <span className="starterCard__icon">
                 <SearchIcon />
               </span>
-              <h3>Find full songs</h3>
+              <h3>Find something new</h3>
               <p>
                 Search Audius and the Internet Archive. Tap the download icon to
                 save a song to Downloads/Zupper Music for offline listening.

@@ -1,15 +1,22 @@
 # Zupper
 
-Zupper is a polished music player for Android, iOS and the web. Search songs,
-press play, and keep them offline. Spotify, local files and Zupper Music live
-in one calm place.
+Zupper is a sleeve-first music player for Android, iOS and the web. Search
+Audius and open-label releases, press play, and keep songs offline. Spotify,
+local files and the catalog live in one calm place.
+
+[![Zupper Home in 1.6](docs/shots/home-desktop.png)](docs/case-study.html)
+
+**[Product & design notes](docs/case-study.html)** ·
+**[Privacy policy](docs/privacy-policy.md)** ·
+**[Play Store pack](docs/PLAY_STORE.md)** ·
+**[Download 1.6.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.6.0/zupper-1.6.0.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.6.0/zupper-1.6.0-play.aab)**
 
 ## What Zupper does
 
-- **Full songs, no previews:** Search combines **Audius** and independent,
-  Creative Commons licensed music on the **Internet Archive**. Every result is
-  a full-length song (no 30-second clips), with source filter chips and
-  provider labels.
+- **Open catalogs:** Search combines **Audius** and independent, Creative
+  Commons licensed music on the **Internet Archive**, with source filter chips
+  and provider labels.
 - **Yours offline:** The Android app asks for storage permission and saves
   downloaded songs to `Downloads/Zupper Music` on the device. Downloaded songs
   and local files share one offline list. Favourite songs, Downloads and Local
@@ -23,9 +30,9 @@ in one calm place.
 - **Sleep timer:** In the full player, open the timer menu and choose 15, 30,
   45 or 60 minutes. Playback pauses when the time runs out, and the live
   countdown shows in the player.
-- **New Home layout:** A large featured-song card with blurred artwork, a
-  Quick picks grid for one-tap full songs, the Recently played shelf, world
-  music shelf, 16 genre tiles and your recent offline songs.
+- **Sleeve-first Home:** A paper liner-note card over a vinyl-and-artwork
+  sleeve, a lime strap line, an indexed Quick picks list, Recently played, the
+  world shelf, 16 numbered scene sleeves and your recent offline songs.
 - **Full player:** Open the Now playing sheet from the footer artwork or the
   expand button. It has large artwork with a blurred backdrop, seek bar,
   shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume
@@ -33,8 +40,9 @@ in one calm place.
 - **Built for phones:** At 900 px and below the sidebar becomes a bottom tab
   bar (Home, Search, Library, Favourites) with the Zupper mark in the header
   and a compact mini player above the tabs.
-- **Browse by sound:** 16 genre tiles including Afrobeats, Amapiano, Latin,
-  K-Pop, Bollywood, Arabic, French, Gospel, Jazz, Hip-Hop and Lo-Fi.
+- **Scene sleeves:** 16 numbered record-sleeve tiles, including Afrobeats,
+  Amapiano, Latin, K-Pop, Bollywood, Arabic, French, Gospel, Jazz, Hip-Hop and
+  Lo-Fi. Each has a short scene line and a peeking disc.
 - **Local music:** Add MP3, WAV, OGG, M4A, AAC, FLAC, OPUS or WebM audio from
   this device. Zupper reads ID3 title, artist, album and cover art.
 - **Spotify is optional:** Connect Spotify for playlists, Discover Weekly,
@@ -44,13 +52,30 @@ in one calm place.
 - **Background controls:** Android uses a foreground media service with
   notification, lock-screen and headphone controls, audio-focus handling, and
   pause on calls or when another app plays audio.
-- **Self-updates:** The PWA checks for a new service worker and offers a
-  restart. Android checks the latest release, downloads the APK, verifies it
-  and opens the system installer. After one confirmation tap, Zupper opens
-  again on the new version.
-- **Design:** Deep ink and aubergine surfaces, coral-to-violet gradients, Sora
-  and Manrope type, and a gradient "Z + play" mark. Design references and the
-  source/competitor homework are in [docs/STRATEGY.md](docs/STRATEGY.md).
+- **Self-updates (GitHub APK only):** The PWA checks for a new service worker
+  and offers a restart. The GitHub APK checks the latest release, downloads the
+  APK, verifies it and opens the system installer. The Google Play AAB has no
+  in-app updater and no install-packages permission; Play handles updates.
+- **Design:** Ink, paper, acid lime and signal coral, with Sora and Manrope
+  type. The story behind it is in
+  [docs/case-study.html](docs/case-study.html) and
+  [docs/STRATEGY.md](docs/STRATEGY.md).
+
+## Two builds, one source
+
+| Build | Gradle task | Output | In-app APK updater | Install-packages permission |
+| --- | --- | --- | --- | --- |
+| GitHub APK (direct installs) | `assembleGithubRelease` | `zupper-<version>.apk` | Yes | Yes |
+| Google Play AAB | `bundlePlayRelease` | `zupper-<version>-play.aab` | No | No |
+
+Both flavours share the `com.zupper.music` applicationId, versionCode and
+signing key. The Play flavour sets `zupper_self_update` to false, so
+`MainActivity` does not register `AppUpdaterPlugin`, and
+`android/app/src/play/AndroidManifest.xml` removes `REQUEST_INSTALL_PACKAGES`.
+The web updater helper also checks whether the `AppUpdater` plugin exists, so
+the Play build skips update checks and shows no update button. The release
+workflow checks both merged manifests and fails if the Play build asks for
+install-packages.
 
 Only download or save music you have the right to keep. Zupper does not
 download Spotify-protected audio; Spotify playback stays inside Spotify.
@@ -58,7 +83,9 @@ download Spotify-protected audio; Spotify playback stays inside Spotify.
 Play Store listing text, Data Safety answers, asset checklist and release steps
 are in [docs/PLAY_STORE.md](docs/PLAY_STORE.md). The privacy policy is in
 [docs/privacy-policy.md](docs/privacy-policy.md) and served by the web app at
-`/privacy.html` (also copied to `docs/privacy.html` for GitHub Pages).
+`/privacy.html` (also copied to `docs/privacy.html` for GitHub Pages). When
+GitHub Pages is enabled for `/docs`, the design case study is the site index
+and the policy is at `/privacy.html`.
 
 ## Run it
 
@@ -128,10 +155,16 @@ registered for your Spotify app.
 ### Publishing an update
 
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
-   matching version in `package.json` / `src/lib/appUpdate.js`).
-2. Commit, then push a tag such as `v1.2.0`.
-3. The **Publish Android release** workflow builds the web app, syncs Capacitor,
-   signs the release APK and attaches `zupper-1.2.0.apk` to the release.
+   matching version in `package.json`, `package-lock.json`,
+   `src/lib/appUpdate.js` and the fallback in `AppUpdaterPlugin.java`).
+2. Commit and push to `main`, or push a tag such as `v1.6.0`.
+3. Run the **Publish Android release** workflow with the version number. It
+   builds the web app, syncs Capacitor, runs
+   `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play
+   manifest has no `REQUEST_INSTALL_PACKAGES`, and attaches both
+   `zupper-<version>.apk` and `zupper-<version>-play.aab` to the GitHub release.
+4. Upload the `-play.aab` file to Google Play Console. Direct installs use the
+   APK from the same release.
 
 Android only installs an update signed with the same key as the installed app.
 `android/app/zupper-update.keystore` keeps that key stable for every release.
@@ -188,6 +221,15 @@ src/
   lib/appUpdate.js       PWA and Android update checks
   components/            Brand, LogoMark, CoverArt, NowPlaying, PlaylistPicker,
                          Toast, UpdatePrompt
-android/                 Capacitor Android shell + AppUpdater and ZupperStorage plugins
+android/                 Capacitor Android shell, github/play flavours,
+                         AppUpdater and ZupperStorage plugins
 ios/                     Capacitor iOS shell
+docs/
+  index.html             Design case study (GitHub Pages index)
+  case-study.html        Same case study
+  shots/                 Screenshots used by the case study and README
+  privacy.html           Privacy policy page (also public/privacy.html)
+  privacy-policy.md      Markdown privacy policy
+  PLAY_STORE.md          Store listing, Data Safety, content rating, release pack
+  STRATEGY.md            Source matrix, competitor benchmark, roadmap
 ```

@@ -227,7 +227,7 @@ function PlaylistView({
           </span>
           <h3>This playlist is empty</h3>
           <p>
-            Find a full song and press the add-to-playlist icon next to the
+            Find a song and press the add-to-playlist icon next to the
             heart. Or add songs below.
           </p>
           <div className="emptyState__actions">

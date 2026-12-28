@@ -13,13 +13,27 @@ android {
     defaultConfig {
         applicationId "com.zupper.music"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 7
-        versionName "1.5.0"
+        versionCode 8
+        versionName "1.6.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Two install channels share one applicationId and version.
+    // github: direct APK with the in-app APK updater and install permission.
+    // play:   AAB for Google Play. No APK updater, no install-packages permission.
+    flavorDimensions "distribution"
+    productFlavors {
+        github {
+            dimension "distribution"
+            resValue "bool", "zupper_self_update", "true"
+        }
+        play {
+            dimension "distribution"
+            resValue "bool", "zupper_self_update", "false"
         }
     }
     signingConfigs {
