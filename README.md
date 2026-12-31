@@ -38,7 +38,7 @@ Zupper 1.10.2 release data: APK **5,245,824 bytes** · SHA-256
 
 - **Artist songs rank higher.** A song by the artist you typed now ranks above
   remixes, mashups and uploads that only mention the artist in the title.
-  Search `chris brown` and Chris Brown's own songs come first.
+  When a catalog has songs by the artist you typed, those own songs come first.
 - **Full songs only.** Search results and artist pages use complete songs. The
   30-second preview catalog is gone, and clips under 40 seconds never show.
   Open catalogs do not carry songs that need a licence from the major labels,
@@ -78,13 +78,13 @@ Zupper 1.10.2 release data: APK **5,245,824 bytes** · SHA-256
 
 | Home (desktop) | Search (desktop) |
 | --- | --- |
-| ![Zupper 1.10 Home](docs/shots/home-1.10-desktop.png) | ![Search for slander - all you need to know](docs/shots/search-1.10-desktop.png) |
+| ![Zupper 1.10 Home](docs/shots/home-1.10-desktop.png) | ![Search for Mikhail Milchakov showing 19 full songs by that artist](docs/shots/search-1.10.2-desktop.png) |
 | **Now playing** | **Settings (desktop)** |
-| ![Zupper 1.10 now playing with visualizer and lyrics](docs/shots/nowplaying-1.10-desktop.png) | ![Zupper Settings](docs/shots/settings-1.9-desktop.png) |
+| ![Zupper 1.10.2 now playing The Choice by Mikhail Milchakov with live visualizer](docs/shots/nowplaying-1.10.2-desktop.png) | ![Zupper Settings](docs/shots/settings-1.9-desktop.png) |
 
 | Home (phone) | Search (phone) | Settings (phone) |
 | --- | --- | --- |
-| ![Zupper 1.9 Home on a phone](docs/shots/home-1.9-phone.png) | ![Zupper 1.9 search on a phone](docs/shots/search-1.9-phone.png) | ![Zupper 1.9 Settings on a phone](docs/shots/settings-1.9-phone.png) |
+| ![Zupper 1.9 Home on a phone](docs/shots/home-1.9-phone.png) | ![Zupper 1.10.2 search on a phone for Mikhail Milchakov](docs/shots/search-1.10.2-phone.png) | ![Zupper 1.9 Settings on a phone](docs/shots/settings-1.9-phone.png) |
 
 More screenshots are in [docs/shots](docs/shots) and on the
 [website](https://zupper-anc4zc.freebuff.site/#shots).
