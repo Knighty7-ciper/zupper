@@ -13,21 +13,24 @@ and your saved songs live in one calm place.
 **[Privacy policy](docs/privacy-policy.md)** ·
 **[Play Store pack](docs/PLAY_STORE.md)**
 
-**[Download Zupper 1.10.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.0/zupper-1.10.0.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.0/zupper-1.10.0-play.aab)** ·
-**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.10.0)**
+**[Download Zupper 1.10.1 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.1/zupper-1.10.1.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.1/zupper-1.10.1-play.aab)** ·
+**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.10.1)**
 
-Zupper 1.10.0 release data: APK **5,245,560 bytes** · SHA-256
-`d25eb9c362abfdcb9716b4bccac5b383d9ec0e0800d2fbf2ac132e1247fa9cb6`. Play bundle **5,125,061 bytes** · SHA-256
-`191fcebb69aa37f21b732e8ceaa2c02b815b3d0d98e4d4b5cae6c9152f2259b5`.
+Zupper 1.10.1 release data: APK **5,245,624 bytes** · SHA-256
+`cc1cb53c37ac2e5e2b931860b3f7dbf8b86b02d6d975c3a90f39a22d1a96fa6b`. Play bundle **5,125,121 bytes** · SHA-256
+`53ad47c365c196afdb9e759d632d85b3a5724bcf3b00d2cc791f4022a226f80b`.
 
-## New in 1.10.0
+## New in 1.10.1
 
+- **Artist songs rank higher.** A song by the artist you typed now ranks above
+  remixes, mashups and uploads that only mention the artist in the title.
+  Search `chris brown` and Chris Brown's own songs come first.
 - **Full songs only.** Search results and artist pages use complete songs. The
   30-second preview catalog is gone, and clips under 40 seconds never show.
   Open catalogs do not carry songs that need a licence from the major labels,
   so a mainstream artist appears only when an open catalog hosts their songs.
-- **Search engine tests.** 28 automated Jest tests cover query splitting,
+- **Search engine tests.** 29 automated Jest tests cover query splitting,
   typos, `slander - all you need to know`, artist ranking, hidden empty artist
   profiles, pagination, cache clear and download rules. Run
   `CI=true npm test -- --watchAll=false`.
@@ -305,7 +308,7 @@ device; Settings can clear the lyric cache or turn lyrics off.
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
    matching version in `package.json`, `package-lock.json` and
    `src/lib/appUpdate.js`).
-2. Commit and push to `main`, or push a tag such as `v1.10.0`.
+2. Commit and push to `main`, or push a tag such as `v1.10.1`.
 3. Run the **Publish Android release** workflow with the version number. It
    builds the web app, syncs Capacitor, runs
    `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play
