@@ -91,8 +91,8 @@ More screenshots are in [docs/shots](docs/shots) and on the
 - **Synced lyrics:** Open the full player and switch to the Lyrics tab. Lines
   move with the song and scroll to the current line. Lyrics come from the free
   LRCLIB catalog and are saved for offline use. Turn them off in Settings.
-- **More catalogs:** A Jamendo adapter adds worldwide Creative Commons songs
-  with legal download links when `REACT_APP_JAMENDO_CLIENT_ID` is set.
+- **More catalogs:** An optional extra catalog adds worldwide Creative
+  Commons songs with legal download links when configured (see setup below).
 - **Full player:** Open the Now playing sheet from the footer artwork or the
   expand button. It has large artwork with a blurred backdrop, seek bar,
   shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume,
@@ -180,8 +180,8 @@ artist view and numbered pages.
   matches; exact and prefix artist matches; split-part bonus; Fuse.js score;
   and a small popularity tie-break.
 - **Candidate gathering:** catalog track search (popular + newest), archive
-  search (Creative Commons and public-domain items only) and Jamendo when
-  configured. Long or misspelled queries are relaxed word by word only when
+  search (Creative Commons and public-domain items only) and an optional
+  extra catalog when configured. Long or misspelled queries are relaxed word by word only when
   the first pass leaves fewer than 30 candidates.
 - **Pagination:** 160 ranked tracks kept per query, 20 per page. Artists come
   from the catalog artist search, ranked by name and handle, and only shown when
