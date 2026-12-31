@@ -1,113 +1,292 @@
-.updatePrompt {
+.updateHolo {
   position: fixed;
-  right: 22px;
-  bottom: calc(112px + var(--z-safe-bottom));
-  z-index: 3800;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(410px, calc(100vw - 32px));
-  padding: 12px 12px 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 18px;
-  background: rgba(20, 20, 29, 0.94);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  animation: updatePromptIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.updatePrompt__icon {
+  inset: 0;
+  z-index: 5200;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--z-accent-grad);
-  color: #160c18;
-  box-shadow: 0 8px 22px var(--z-accent-glow);
+  padding: calc(18px + var(--z-safe-top)) calc(18px + var(--z-safe-right))
+    calc(18px + var(--z-safe-bottom)) calc(18px + var(--z-safe-left));
 }
 
-.updatePrompt__icon svg {
-  width: 21px;
-  height: 21px;
+.updateHolo__backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse at 50% 32%,
+      rgba(216, 255, 79, 0.16),
+      transparent 56%
+    ),
+    radial-gradient(
+      ellipse at 78% 80%,
+      rgba(255, 107, 74, 0.12),
+      transparent 52%
+    ),
+    rgba(6, 5, 10, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  animation: holoFade 320ms ease both;
 }
 
-.updatePrompt__content {
+.updateHolo__panel {
+  position: relative;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  width: min(430px, 100%);
+  padding: 30px 28px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 22, 35, 0.97),
+    rgba(14, 12, 20, 0.98)
+  );
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6),
+    0 0 80px rgba(216, 255, 79, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+  animation: holoRise 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.updatePrompt__title {
-  overflow: hidden;
-  font-family: var(--z-font-display);
-  font-size: 12.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* Music hologram: glowing rings, spinning aura and moving bars around the mark. */
+.updateHolo__holo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  margin-bottom: 2px;
 }
 
-.updatePrompt__sub {
-  color: var(--z-muted);
-  font-size: 11.5px;
-  line-height: 1.35;
+.updateHolo__aura {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(216, 255, 79, 0.55),
+    rgba(255, 107, 74, 0.4),
+    rgba(91, 231, 196, 0.4),
+    rgba(216, 255, 79, 0.55)
+  );
+  filter: blur(30px);
+  opacity: 0.45;
+  animation: holoSpin 7s linear infinite;
 }
 
-.updatePrompt__track {
+.updateHolo__ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.updateHolo__ring--a {
+  inset: 0;
+  border: 1px solid rgba(216, 255, 79, 0.36);
+  animation: holoPulse 2.8s ease-in-out infinite;
+}
+
+.updateHolo__ring--b {
+  inset: 13%;
+  border: 1px solid rgba(255, 138, 108, 0.32);
+  animation: holoPulse 2.8s ease-in-out 0.45s infinite;
+}
+
+.updateHolo__ring--c {
+  inset: 26%;
+  border: 1px dashed rgba(243, 234, 219, 0.28);
+  animation: holoSpin 16s linear infinite reverse;
+}
+
+.updateHolo__core {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: radial-gradient(
+    circle at 35% 28%,
+    rgba(255, 255, 255, 0.16),
+    rgba(15, 12, 22, 0.96) 62%
+  );
+  box-shadow: 0 0 42px rgba(216, 255, 79, 0.28),
+    inset 0 0 22px rgba(216, 255, 79, 0.12);
+  animation: holoFloat 3.4s ease-in-out infinite;
+}
+
+.updateHolo__core .brand__mark {
+  width: 52px;
+  height: 52px;
+}
+
+.updateHolo__eq {
+  position: absolute;
+  bottom: 4px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 26px;
+}
+
+.updateHolo__eq i {
   display: block;
-  height: 4px;
+  width: 4px;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #d8ff4f, #ff8a6c);
+  transform-origin: bottom;
+  animation: holoEq 760ms ease-in-out infinite alternate;
+}
+
+.updateHolo__eq i:nth-child(2) {
+  animation-duration: 620ms;
+  animation-delay: -240ms;
+}
+
+.updateHolo__eq i:nth-child(3) {
+  animation-duration: 840ms;
+  animation-delay: -120ms;
+}
+
+.updateHolo__eq i:nth-child(4) {
+  animation-duration: 700ms;
+  animation-delay: -330ms;
+}
+
+.updateHolo__eq i:nth-child(5) {
+  animation-duration: 580ms;
+  animation-delay: -170ms;
+}
+
+.updateHolo__notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.updateHolo__notes span {
+  position: absolute;
+  color: rgba(216, 255, 79, 0.7);
+  font-size: 15px;
+  line-height: 1;
+  animation: holoNote 4.8s ease-in-out infinite;
+}
+
+.updateHolo__notes span:nth-child(1) {
+  top: 12%;
+  left: 8%;
+  animation-delay: -0.4s;
+}
+
+.updateHolo__notes span:nth-child(2) {
+  top: 4%;
+  right: 14%;
+  color: rgba(255, 138, 108, 0.75);
+  animation-delay: -1.6s;
+}
+
+.updateHolo__notes span:nth-child(3) {
+  bottom: 18%;
+  right: 4%;
+  animation-delay: -2.4s;
+}
+
+.updateHolo__notes span:nth-child(4) {
+  bottom: 6%;
+  left: 16%;
+  color: rgba(243, 234, 219, 0.6);
+  animation-delay: -3.2s;
+}
+
+.updateHolo__notes span:nth-child(5) {
+  top: 40%;
+  left: -2%;
+  font-size: 13px;
+  animation-delay: -3.8s;
+}
+
+.updateHolo__panel.is-busy .updateHolo__aura {
+  animation-duration: 2.6s;
+  opacity: 0.6;
+}
+
+.updateHolo__panel.is-busy .updateHolo__eq i {
+  animation-duration: 420ms;
+}
+
+.updateHolo__title {
+  margin: 0;
+  font-family: var(--z-font-display);
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.updateHolo__sub {
+  max-width: 32ch;
+  margin: 0;
+  color: var(--z-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.updateHolo__progress {
+  width: 100%;
+  height: 8px;
   margin-top: 6px;
   overflow: hidden;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
 }
 
-.updatePrompt__bar {
+.updateHolo__bar {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--z-accent-grad);
+  background: linear-gradient(90deg, #d8ff4f, #f3eadb 55%, #ff8a6c);
+  box-shadow: 0 0 18px rgba(216, 255, 79, 0.35);
   transition: width 180ms ease;
 }
 
-.updatePrompt__action {
-  flex-shrink: 0;
+.updateHolo__percent {
+  color: var(--z-lime);
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.updatePrompt__close {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
+.updateHolo__hint {
+  max-width: 34ch;
   color: var(--z-faint);
-  cursor: pointer;
+  font-size: 11.5px;
+  line-height: 1.45;
 }
 
-.updatePrompt__close:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--z-text);
+.updateHolo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 6px;
 }
 
-.updatePrompt__close svg {
-  width: 16px;
-  height: 16px;
-}
-
-@keyframes updatePromptIn {
+@keyframes holoFade {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes holoRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -115,11 +294,99 @@
   }
 }
 
-@media (max-width: 760px) {
-  .updatePrompt {
-    right: 12px;
-    bottom: calc(98px + var(--z-safe-bottom));
-    left: 12px;
-    width: auto;
+@keyframes holoSpin {
+  to {
+    transform: rotate(360deg);
   }
+}
+
+@keyframes holoPulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes holoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes holoEq {
+  from {
+    transform: scaleY(0.28);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes holoNote {
+  0% {
+    transform: translateY(8px) rotate(-6deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-16px) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .updateHolo__panel {
+    padding: 24px 20px 20px;
+  }
+
+  .updateHolo__holo {
+    width: 160px;
+    height: 160px;
+  }
+
+  .updateHolo__core {
+    width: 74px;
+    height: 74px;
+  }
+
+  .updateHolo__core .brand__mark {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .updateHolo__backdrop,
+  .updateHolo__panel,
+  .updateHolo__aura,
+  .updateHolo__ring,
+  .updateHolo__core,
+  .updateHolo__eq i,
+  .updateHolo__notes span {
+    animation: none !important;
+  }
+}
+
+html[data-motion="reduced"] .updateHolo__backdrop,
+html[data-motion="reduced"] .updateHolo__panel,
+html[data-motion="reduced"] .updateHolo__aura,
+html[data-motion="reduced"] .updateHolo__ring,
+html[data-motion="reduced"] .updateHolo__core,
+html[data-motion="reduced"] .updateHolo__eq i,
+html[data-motion="reduced"] .updateHolo__notes span {
+  animation: none !important;
 }

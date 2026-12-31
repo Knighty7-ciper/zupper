@@ -8,7 +8,7 @@ import {
 
 const API_BASE = "https://api.audius.co/v1";
 const APP_NAME = "Zupper";
-const CACHE_PREFIX = "zupper_music_v5_";
+const CACHE_PREFIX = "zupper_music_v6_";
 const SEARCH_CACHE_MS = 15 * 60 * 1000;
 const HOME_CACHE_MS = 45 * 60 * 1000;
 const ARCHIVE_SEARCH = "https://archive.org/advancedsearch.php";
@@ -107,6 +107,8 @@ export function clearCatalogCache() {
 /** True when Zupper has a legal download route for this track. */
 export function isDownloadAllowed(track) {
   if (!track) return false;
+  // Mainstream previews play for 30 seconds and cannot be saved.
+  if (track.preview || track.provider === "itunes") return false;
   if (track.provider === "jamendo") return Boolean(track.downloadUrl);
   return true;
 }
@@ -210,6 +212,7 @@ function normalizeArtist(raw) {
       : textValue(raw.profile_picture) || null;
   return {
     id: String(raw.id),
+    provider: "audius",
     name,
     handle: textValue(raw.handle) || "",
     avatar: picture,
@@ -594,6 +597,7 @@ async function gatherSearchPool(clean) {
     searchArchive(archiveQuery || clean, 18).catch(() => []),
     searchJamendo(clean, 50).catch(() => []),
   ]);
+  // Full songs only. Clips and short previews never enter the results.
   const pool = uniqueTracks(audius.concat(archive, jamendo)).filter((track) =>
     isFullSong(track.duration)
   );
@@ -848,6 +852,7 @@ export function buildCatalogLocalTrack(catalogTrack, blob) {
   return {
     id: catalogTrack.id,
     catalogId: catalogTrack.catalogId,
+    preview: false,
     sourceKey: catalogTrack.sourceKey,
     provider: catalogTrack.provider || "audius",
     providerLabel: null,

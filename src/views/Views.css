@@ -1061,3 +1061,16 @@
     height: 36px;
   }
 }
+
+/* Zupper 1.10: a failed search can be retried in one tap. */
+.searchError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 0;
+}
+
+.searchError .searchEmptyLine {
+  margin: 0;
+}

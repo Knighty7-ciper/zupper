@@ -1,8 +1,8 @@
 {
   "name": "zupper",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "private": true,
-  "description": "Zupper is a music player for everyone — search songs, download them to your Downloads folder, and bring your local files and Spotify along.",
+  "description": "Zupper is a music player for everyone \u2014 search songs, download them to your Downloads folder, and bring your local files and Spotify along.",
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^9.2.1",

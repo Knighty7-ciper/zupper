@@ -118,6 +118,7 @@ function SearchView({
   const [artistPage, setArtistPage] = useState(1);
   const [artistTotal, setArtistTotal] = useState(0);
   const [artistTotalPages, setArtistTotalPages] = useState(0);
+  const [retryKey, setRetryKey] = useState(0);
 
   const query = searchQuery.trim();
   const previousQueryRef = useRef(query);
@@ -206,7 +207,7 @@ function SearchView({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, catalogPage, artistView, artistPage]);
+  }, [query, catalogPage, artistView, artistPage, retryKey]);
 
   useEffect(() => {
     if (!token || !spotify || query.length < 2) {
@@ -503,7 +504,16 @@ function SearchView({
               </div>
 
               {catalogError ? (
-                <p className="searchEmptyLine">{catalogError}</p>
+                <div className="searchError">
+                  <p className="searchEmptyLine">{catalogError}</p>
+                  <button
+                    type="button"
+                    className="btn btn--soft btn--small"
+                    onClick={() => setRetryKey((value) => value + 1)}
+                  >
+                    Try again
+                  </button>
+                </div>
               ) : catalogSearching && catalogResults.length === 0 ? (
                 <div className="catalogSkeleton" aria-hidden="true">
                   {[0, 1, 2, 3].map((row) => (
@@ -604,7 +614,16 @@ function SearchView({
                 </div>
 
                 {catalogError ? (
-                  <p className="searchEmptyLine">{catalogError}</p>
+                  <div className="searchError">
+                    <p className="searchEmptyLine">{catalogError}</p>
+                    <button
+                      type="button"
+                      className="btn btn--soft btn--small"
+                      onClick={() => setRetryKey((value) => value + 1)}
+                    >
+                      Try again
+                    </button>
+                  </div>
                 ) : catalogSearching && catalogResults.length === 0 ? (
                   <div className="catalogSkeleton" aria-hidden="true">
                     {[0, 1, 2, 3].map((row) => (

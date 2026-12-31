@@ -3,6 +3,7 @@ import { Slider } from "@material-ui/core";
 import { useStateValue } from "../StateProvider";
 import CoverArt from "./CoverArt";
 import NowPlayingLower from "./NowPlayingLower";
+import Visualizer from "./Visualizer";
 import { formatTime } from "../lib/media";
 import { isTrackLiked, normalizeTrackForLike } from "../lib/tracks";
 import { isDownloadAllowed } from "../lib/catalog";
@@ -373,6 +374,10 @@ function NowPlaying({
                       : "Connect Spotify to control playback."}
                   </p>
                 )}
+
+                <Visualizer
+                  active={Boolean(playing && !(settings && settings.reduceMotion))}
+                />
 
                 <div className="nowPlaying__controls">
                   <button

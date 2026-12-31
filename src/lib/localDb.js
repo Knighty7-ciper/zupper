@@ -250,13 +250,41 @@ export async function saveDownloadRecord(track, fileInfo) {
   return record;
 }
 
+function normalizeStoredRecord(record) {
+  if (!record || !record.id) return null;
+  const next = Object.assign({}, record);
+  delete next.blob;
+  // Older releases could save a download without the catalog keys. Rebuild
+  // them so search, the library and the player agree it is already saved.
+  if (!next.source) next.source = next.storage ? "download" : "local";
+  if (!next.catalogId && /^catalog-/.test(String(next.id))) {
+    next.catalogId = String(next.id).replace(/^catalog-/, "");
+  }
+  if (!next.sourceKey && next.catalogId) {
+    next.sourceKey = `catalog:${next.catalogId}`;
+  }
+  if (!next.fileName && next.title) {
+    next.fileName = `${next.artist ? `${next.artist} - ` : ""}${next.title}.mp3`;
+  }
+  if (
+    next.storage === "downloads" &&
+    !next.nativeUri &&
+    !next.nativePath &&
+    next.fileName
+  ) {
+    next.nativePath = `${DOWNLOADS_FOLDER}/${next.fileName}`;
+  }
+  return next;
+}
+
 export async function listStoredTracks() {
   const records = await idbRequest("readonly", (store, setResult) => {
     const request = store.getAll();
     request.onsuccess = () => setResult(request.result || []);
   });
   return (records || [])
-    .map(stripRecord)
+    .map(normalizeStoredRecord)
+    .filter(Boolean)
     .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
 }
 

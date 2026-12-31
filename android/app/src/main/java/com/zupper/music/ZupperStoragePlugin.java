@@ -2,7 +2,9 @@ package com.zupper.music;
 
 import android.Manifest;
 import android.content.ContentResolver;
+import android.content.ContentUris;
 import android.content.ContentValues;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -25,6 +27,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -318,17 +322,87 @@ public class ZupperStoragePlugin extends Plugin {
     }
 
     private InputStream openInput(String uriString, String path) throws IOException {
+        IOException firstError = null;
         if (uriString != null && uriString.startsWith("content://")) {
-            return getContext().getContentResolver().openInputStream(Uri.parse(uriString));
+            try {
+                InputStream input = getContext().getContentResolver().openInputStream(Uri.parse(uriString));
+                if (input != null) return input;
+            } catch (Exception error) {
+                firstError = new IOException(error.getMessage());
+            }
         }
         if (uriString != null && uriString.startsWith("file://")) {
-            return new FileInputStream(new File(Uri.parse(uriString).getPath()));
+            try {
+                InputStream input = new FileInputStream(new File(Uri.parse(uriString).getPath()));
+                return input;
+            } catch (Exception error) {
+                firstError = new IOException(error.getMessage());
+            }
         }
-        if (path != null) {
-            return new FileInputStream(new File(path));
+        // The old link can go stale after an app update. Try the Downloads file
+        // by its path and then by its name in MediaStore.
+        List<File> candidates = new ArrayList<>();
+        if (path != null && !path.isEmpty()) {
+            if (path.startsWith("/")) {
+                candidates.add(new File(path));
+            } else {
+                File downloads = Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS
+                );
+                String relative = path.startsWith("Downloads/")
+                    ? path.substring("Downloads/".length())
+                    : path;
+                candidates.add(new File(downloads, relative));
+                candidates.add(new File(path));
+            }
+            if (uriString != null) {
+                String name = new File(path).getName();
+                InputStream byName = openMediaStoreByName(name);
+                if (byName != null) return byName;
+            }
+        }
+        for (File candidate : candidates) {
+            try {
+                if (candidate.exists()) return new FileInputStream(candidate);
+            } catch (Exception ignored) {
+                // Try the next place.
+            }
         }
         if (uriString != null) {
-            return new FileInputStream(new File(uriString));
+            try {
+                InputStream input = new FileInputStream(new File(uriString));
+                return input;
+            } catch (Exception error) {
+                if (firstError == null) firstError = new IOException(error.getMessage());
+            }
+        }
+        if (firstError != null) throw firstError;
+        return null;
+    }
+
+    private InputStream openMediaStoreByName(String name) {
+        if (name == null || name.isEmpty()) return null;
+        Uri collection = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+            ? MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            : MediaStore.Files.getContentUri("external");
+        try (
+            Cursor cursor = getContext()
+                .getContentResolver()
+                .query(
+                    collection,
+                    new String[] { MediaStore.MediaColumns._ID },
+                    MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                    new String[] { name },
+                    null
+                )
+        ) {
+            if (cursor != null && cursor.moveToFirst()) {
+                long id = cursor.getLong(0);
+                Uri uri = ContentUris.withAppendedId(collection, id);
+                return getContext().getContentResolver().openInputStream(uri);
+            }
+        } catch (Exception ignored) {
+            // MediaStore lookup is best-effort.
         }
         return null;
     }

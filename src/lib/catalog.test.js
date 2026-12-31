@@ -1,0 +1,322 @@
+function jsonResponse(body) {
+  return Promise.resolve({
+    ok: true,
+    status: 200,
+    json: () => Promise.resolve(body),
+    headers: { get: () => "application/json" },
+  });
+}
+
+function audiusTrack(index, overrides = {}) {
+  return Object.assign(
+    {
+      id: `audius-track-${index}`,
+      title: `Love Song ${index}`,
+      duration: 200,
+      play_count: 5000 - index,
+      genre: "Pop",
+      artwork: {},
+      user: { name: `Artist ${index % 5}`, handle: `artist${index % 5}` },
+      permalink: `/artist/track-${index}`,
+    },
+    overrides
+  );
+}
+
+function audiusUser(name, handle, trackCount) {
+  return {
+    id: `user-${handle}`,
+    name,
+    handle,
+    track_count: trackCount,
+    follower_count: 10,
+    profile_picture: {},
+  };
+}
+
+let mockState;
+
+function defaultState() {
+  return {
+    audiusTracks: () => [],
+    audiusUsers: () => [],
+    artistTracks: [],
+  };
+}
+
+function installFetch() {
+  global.fetch = jest.fn((input) => {
+    const url = String(input);
+    const parsed = new URL(url);
+    if (url.includes("api.audius.co/v1/tracks/search")) {
+      const query = parsed.searchParams.get("query") || "";
+      return jsonResponse({ data: mockState.audiusTracks(query) });
+    }
+    if (url.includes("api.audius.co/v1/users/search")) {
+      const query = parsed.searchParams.get("query") || "";
+      return jsonResponse({ data: mockState.audiusUsers(query) });
+    }
+    if (/\/v1\/users\/[^/]+\/tracks/.test(url)) {
+      return jsonResponse({ data: mockState.artistTracks });
+    }
+    if (url.includes("archive.org/advancedsearch.php")) {
+      return jsonResponse({ response: { docs: [] } });
+    }
+    return jsonResponse({});
+  });
+}
+
+function loadCatalog() {
+  return require("./catalog");
+}
+
+beforeEach(() => {
+  jest.resetModules();
+  window.localStorage.clear();
+  mockState = defaultState();
+  installFetch();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe("searchCatalogPage pagination", () => {
+  test("keeps up to 160 ranked songs, 20 per page, with numbered pages and a cache", async () => {
+    mockState.audiusTracks = () =>
+      Array.from({ length: 190 }, (_, index) => audiusTrack(index));
+    const catalog = loadCatalog();
+
+    const page1 = await catalog.searchCatalogPage("love");
+    expect(page1.total).toBe(160);
+    expect(page1.totalPages).toBe(8);
+    expect(page1.page).toBe(1);
+    expect(page1.pageSize).toBe(20);
+    expect(page1.items).toHaveLength(20);
+    expect(page1.artists).toEqual([]);
+
+    const callsAfterFirst = global.fetch.mock.calls.length;
+    expect(callsAfterFirst).toBeGreaterThan(0);
+
+    const page2 = await catalog.searchCatalogPage("love", { page: 2 });
+    expect(page2.page).toBe(2);
+    expect(page2.items).toHaveLength(20);
+    expect(page2.items.map((track) => track.id)).not.toEqual(
+      page1.items.map((track) => track.id)
+    );
+    expect(page2.total).toBe(160);
+
+    const page4 = await catalog.searchCatalogPage("love", { page: 4 });
+    expect(page4.items).toHaveLength(20);
+    expect(
+      new Set(
+        page1.items
+          .concat(page2.items, page4.items)
+          .map((track) => track.id)
+      ).size
+    ).toBe(60);
+
+    const page8 = await catalog.searchCatalogPage("love", { page: 8 });
+    expect(page8.items).toHaveLength(20);
+
+    // A page past the end clamps to the last page.
+    const page99 = await catalog.searchCatalogPage("love", { page: 99 });
+    expect(page99.page).toBe(8);
+    expect(page99.items.map((track) => track.id)).toEqual(
+      page8.items.map((track) => track.id)
+    );
+
+    // Later pages come from the cached ranked pool, not from new requests.
+    expect(global.fetch.mock.calls.length).toBe(callsAfterFirst);
+    const keys = Object.keys(window.localStorage);
+    expect(
+      keys.some((key) => key.startsWith("zupper_music_v6_search:love"))
+    ).toBe(true);
+  });
+
+  test("returns an empty page for a query that is too short", async () => {
+    const catalog = loadCatalog();
+    const result = await catalog.searchCatalogPage("a");
+    expect(result).toEqual({
+      items: [],
+      artists: [],
+      page: 1,
+      pageSize: 20,
+      total: 0,
+      totalPages: 0,
+    });
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test("clearCatalogCache removes saved searches", async () => {
+    mockState.audiusTracks = () => [audiusTrack(1)];
+    const catalog = loadCatalog();
+    await catalog.searchCatalogPage("love");
+    expect(
+      Object.keys(window.localStorage).some((key) =>
+        key.startsWith("zupper_music_v6_")
+      )
+    ).toBe(true);
+    catalog.clearCatalogCache();
+    expect(
+      Object.keys(window.localStorage).some((key) =>
+        key.startsWith("zupper_music_v6_")
+      )
+    ).toBe(false);
+  });
+});
+
+describe("'slander - all you need to know' search", () => {
+  const redCometRaw = {
+    id: "red-comet",
+    title:
+      "Trivecta, Slander, Gryffin & Egzod - A Better Wyrd X All U Need To Know x Remedy (Red Comet Mashup)",
+    duration: 195,
+    play_count: 4200,
+    genre: "Future Bass",
+    artwork: {},
+    user: { name: "Red Comet · Future Bass", handle: "redcomet" },
+  };
+  const introRaw = {
+    id: "intro",
+    title: "Slander - Intro",
+    duration: 180,
+    play_count: 90000,
+    genre: "Electronic",
+    artwork: {},
+    user: { name: "SLANDER", handle: "slanderofficial" },
+  };
+  const slanderousRaw = {
+    id: "slanderous",
+    title: "Slanderous Ways",
+    duration: 180,
+    play_count: 50,
+    genre: "Rock",
+    artwork: {},
+    user: { name: "Random Band", handle: "random" },
+  };
+  const clipRaw = {
+    id: "short-clip",
+    title: "Slander - All You Need To Know (teaser)",
+    duration: 20,
+    play_count: 10,
+    genre: "Electronic",
+    artwork: {},
+    user: { name: "SLANDER", handle: "slanderofficial" },
+  };
+
+  beforeEach(() => {
+    mockState.audiusTracks = (query) =>
+      /(slander|slandr|slandar|all you need|all need know)/i.test(query)
+        ? [introRaw, slanderousRaw, clipRaw, redCometRaw]
+        : [];
+    mockState.audiusUsers = (query) =>
+      /^sland/i.test(query)
+        ? [
+            audiusUser("SLANDER", "SlanderOfficial", 1),
+            audiusUser("SLAWDER", "slawder666", 12),
+            audiusUser("Slanderfan", "Slanderfan", 0),
+            audiusUser("Slade", "djyoungslade", 12),
+          ]
+        : [];
+  });
+
+  test("finds the full song and drops unrelated slander tracks, clips and previews", async () => {
+    const catalog = loadCatalog();
+    const result = await catalog.searchCatalogPage(
+      "slander - all you need to know"
+    );
+    expect(result.items.map((track) => track.id)).toEqual([
+      "catalog-red-comet",
+    ]);
+    expect(result.total).toBe(1);
+    const track = result.items[0];
+    expect(track.preview).toBe(false);
+    expect(track.duration).toBe(195);
+    expect(track.provider).toBe("audius");
+    expect(catalog.isDownloadAllowed(track)).toBe(true);
+  });
+
+  test("lists artists with songs only, SLANDER first, and drops the empty fan profile", async () => {
+    const catalog = loadCatalog();
+    const result = await catalog.searchCatalogPage(
+      "slander - all you need to know"
+    );
+    expect(result.artists.length).toBeGreaterThanOrEqual(2);
+    expect(result.artists[0].name).toBe("SLANDER");
+    expect(result.artists[0].provider).toBe("audius");
+    expect(result.artists[0].trackCount).toBe(1);
+    expect(result.artists[1].name).toBe("SLAWDER");
+    expect(result.artists[1].trackCount).toBe(12);
+    const names = result.artists.map((artist) => artist.name);
+    expect(names).not.toContain("Slanderfan");
+    expect(names).not.toContain("Slade");
+  });
+
+  test("a misspelled artist still finds the song and the artist", async () => {
+    const catalog = loadCatalog();
+    const result = await catalog.searchCatalogPage(
+      "slandar - all you need to know"
+    );
+    expect(result.items.map((track) => track.id)).toEqual([
+      "catalog-red-comet",
+    ]);
+    expect(result.artists[0].name).toBe("SLANDER");
+  });
+});
+
+describe("getArtistTracks for the open catalog", () => {
+  test("sorts by play count, drops clips and pages the songs", async () => {
+    mockState.artistTracks = Array.from({ length: 26 }, (_, index) => ({
+      id: `at-${index}`,
+      title: `Artist Track ${index}`,
+      duration: index === 25 ? 20 : 180,
+      play_count: index * 10,
+      genre: "Pop",
+      artwork: {},
+      user: { name: "DJ Test", handle: "djtest" },
+    }));
+    const catalog = loadCatalog();
+    const artist = {
+      id: "audius-dj",
+      name: "DJ Test",
+      handle: "djtest",
+      provider: "audius",
+      trackCount: 25,
+    };
+
+    const page1 = await catalog.getArtistTracks(artist, { page: 1 });
+    expect(page1.total).toBe(25);
+    expect(page1.totalPages).toBe(2);
+    expect(page1.items).toHaveLength(20);
+    expect(page1.items[0].id).toBe("catalog-at-24");
+    expect(page1.items.every((track) => track.duration === 180)).toBe(true);
+
+    const callsAfterFirst = global.fetch.mock.calls.length;
+    const page2 = await catalog.getArtistTracks(artist, { page: 2 });
+    expect(page2.items).toHaveLength(5);
+    expect(page2.items[4].id).toBe("catalog-at-0");
+    const late = await catalog.getArtistTracks(artist, { page: 9 });
+    expect(late.page).toBe(2);
+    expect(global.fetch.mock.calls.length).toBe(callsAfterFirst);
+  });
+});
+
+describe("isDownloadAllowed", () => {
+  test("allows full open songs and blocks previews and clips", () => {
+    const catalog = loadCatalog();
+    expect(catalog.isDownloadAllowed(null)).toBe(false);
+    expect(catalog.isDownloadAllowed({ provider: "audius" })).toBe(true);
+    expect(catalog.isDownloadAllowed({ provider: "archive" })).toBe(true);
+    expect(catalog.isDownloadAllowed({ preview: true, provider: "audius" })).toBe(
+      false
+    );
+    expect(catalog.isDownloadAllowed({ provider: "jamendo" })).toBe(false);
+    expect(
+      catalog.isDownloadAllowed({
+        provider: "jamendo",
+        downloadUrl: "https://example.com/file.mp3",
+      })
+    ).toBe(true);
+  });
+});

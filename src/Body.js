@@ -3,15 +3,12 @@ import CoverArt from "./components/CoverArt";
 import SongRow from "./SongRow";
 import TrackRow from "./TrackRow";
 import { useStateValue } from "./StateProvider";
-import { accessUrl, isSpotifyConfigured, openSpotifyAuth } from "./spotify";
 import { formatBytes, formatTime } from "./lib/media";
 import { CATALOG_GENRES, getHomeCatalog, searchCatalog } from "./lib/catalog";
 import { isTrackLiked } from "./lib/tracks";
 import PlayArrowIcon from "@material-ui/icons/PlayArrow";
 import AddIcon from "@material-ui/icons/Add";
 import ArrowForwardIcon from "@material-ui/icons/ArrowForward";
-import FolderOpenIcon from "@material-ui/icons/FolderOpen";
-import MusicNoteIcon from "@material-ui/icons/MusicNote";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import SearchIcon from "@material-ui/icons/Search";
@@ -522,76 +519,6 @@ function Body({
                 }
               />
             ))}
-          </div>
-        </section>
-      )}
-
-      {localTracks.length === 0 && (
-        <section className="section">
-          <div className="section__head">
-            <div>
-              <h2>Get started</h2>
-            </div>
-          </div>
-          <div className="starterGrid">
-            <article className="starterCard starterCard--feature">
-              <span className="starterCard__icon">
-                <SearchIcon />
-              </span>
-              <h3>Search songs</h3>
-              <button
-                type="button"
-                className="btn btn--primary btn--small"
-                onClick={() => onNavigate("search")}
-              >
-                <SearchIcon />
-                Search
-              </button>
-            </article>
-
-            <article className="starterCard">
-              <span className="starterCard__icon starterCard__icon--soft">
-                <FolderOpenIcon />
-              </span>
-              <h3>Add your files</h3>
-              <button
-                type="button"
-                className="btn btn--ghost btn--small"
-                onClick={onImportLocal}
-                disabled={importing}
-              >
-                {importing ? (
-                  <>
-                    <span className="spinner spinner--small" />
-                    Adding…
-                  </>
-                ) : (
-                  <>
-                    <AddIcon />
-                    Choose files
-                  </>
-                )}
-              </button>
-            </article>
-
-            {!token && isSpotifyConfigured() && (
-              <article className="starterCard">
-                <span className="starterCard__icon starterCard__icon--mint">
-                  <MusicNoteIcon />
-                </span>
-                <h3>Spotify</h3>
-                <a
-                  className="btn btn--ghost btn--small"
-                  href={accessUrl || "#"}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    openSpotifyAuth();
-                  }}
-                >
-                  Connect Spotify
-                </a>
-              </article>
-            )}
           </div>
         </section>
       )}

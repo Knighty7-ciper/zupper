@@ -1,0 +1,25 @@
+.visualizer {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 4px 0 2px;
+  opacity: 0.9;
+  transition: opacity 260ms ease;
+}
+
+.visualizer.is-playing {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .visualizer {
+    height: 36px;
+    margin: 2px 0 0;
+  }
+}
+
+@media (max-height: 700px) {
+  .visualizer {
+    height: 28px;
+  }
+}

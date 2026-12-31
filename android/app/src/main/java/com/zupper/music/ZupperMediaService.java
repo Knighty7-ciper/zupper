@@ -10,6 +10,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -19,14 +21,22 @@ import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
 import java.io.File;
+import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -61,6 +71,11 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
     private final List<Item> queue = new ArrayList<>();
+    private final ExecutorService artworkExecutor = Executors.newSingleThreadExecutor();
+    private final Map<String, Bitmap> artworkCache = new HashMap<>();
+    private Bitmap currentArtworkBitmap = null;
+    private String artworkLoadingUrl = "";
+    private boolean retryingCurrent = false;
 
     private MediaPlayer player;
     private MediaSession session;
@@ -111,6 +126,7 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
         double duration = 0;
         boolean favourite = false;
         boolean appData = false;
+        boolean preview = false;
 
         static Item fromJson(JSONObject json) {
             Item item = new Item();
@@ -123,6 +139,7 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
             item.duration = json.optDouble("duration", 0);
             item.favourite = json.optBoolean("favourite", false);
             item.appData = json.optBoolean("appData", false);
+            item.preview = json.optBoolean("preview", false);
             return item;
         }
     }
@@ -162,6 +179,13 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
             if (item != null) {
                 data.put("id", item.id);
                 data.put("favourite", item.favourite);
+                data.put("title", item.title);
+                data.put("artist", item.artist);
+                data.put("artwork", item.artwork == null ? "" : item.artwork);
+                data.put("preview", item.preview);
+                if (item.url != null && item.url.startsWith("http")) {
+                    data.put("url", item.url);
+                }
                 double duration = item.duration;
                 if (prepared && player != null && player.getDuration() > 0) {
                     duration = player.getDuration() / 1000.0;
@@ -407,6 +431,11 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
     }
 
     private void playIndex(int newIndex, boolean autoPlay) {
+        retryingCurrent = false;
+        playIndexInternal(newIndex, autoPlay);
+    }
+
+    private void playIndexInternal(int newIndex, boolean autoPlay) {
         if (newIndex < 0 || newIndex >= queue.size()) return;
         index = newIndex;
         userPaused = !autoPlay;
@@ -418,13 +447,25 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
 
         Item item = queue.get(index);
         if (item == null) return;
-        currentArtwork = item.artwork == null ? "" : item.artwork;
+        String nextArtwork = item.artwork == null ? "" : item.artwork;
+        if (!nextArtwork.equals(currentArtwork)) {
+            currentArtwork = nextArtwork;
+            loadArtwork(currentArtwork);
+        }
 
         try {
             MediaPlayer mp = new MediaPlayer();
             player = mp;
             mp.setAudioAttributes(audioAttributes);
-            if (item.url != null && item.url.startsWith("http")) {
+            if (retryingCurrent) {
+                // The saved MediaStore link can go stale after an app update.
+                // Try the Downloads file itself before giving up.
+                File file = resolveDownloadFile(item);
+                if (file == null || !file.exists()) {
+                    throw new java.io.IOException("The audio file is missing on this device.");
+                }
+                mp.setDataSource(file.getAbsolutePath());
+            } else if (item.url != null && item.url.startsWith("http")) {
                 mp.setDataSource(item.url);
             } else if (item.url != null && item.url.startsWith("content://")) {
                 mp.setDataSource(this, Uri.parse(item.url));
@@ -458,6 +499,18 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
                 playing = false;
                 prepared = false;
                 handler.removeCallbacks(progressTicker);
+                if (
+                    !retryingCurrent &&
+                    !item.appData &&
+                    item.url != null &&
+                    !item.url.isEmpty() &&
+                    !item.url.startsWith("http") &&
+                    resolveDownloadFile(item) != null
+                ) {
+                    retryingCurrent = true;
+                    playIndexInternal(index, autoPlay);
+                    return true;
+                }
                 emitError("This song could not be played. Check your connection and try again.");
                 updateSession();
                 updateNotification();
@@ -484,6 +537,66 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
         if (item.path == null || item.path.isEmpty()) return null;
         if (item.appData) return new File(getFilesDir(), item.path);
         return new File(item.path);
+    }
+
+    private File resolveDownloadFile(Item item) {
+        if (item == null || item.path == null || item.path.isEmpty()) return null;
+        String path = item.path;
+        if (path.startsWith("/")) return new File(path);
+        if (path.startsWith("file://")) {
+            try {
+                return new File(Uri.parse(path).getPath());
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+        File downloads = Environment.getExternalStoragePublicDirectory(
+            Environment.DIRECTORY_DOWNLOADS
+        );
+        String relative = path;
+        if (relative.startsWith("Downloads/")) relative = relative.substring("Downloads/".length());
+        return new File(downloads, relative);
+    }
+
+    private void loadArtwork(String url) {
+        if (url == null || url.isEmpty()) {
+            currentArtworkBitmap = null;
+            return;
+        }
+        Bitmap cached = artworkCache.get(url);
+        if (cached != null) {
+            currentArtworkBitmap = cached;
+            return;
+        }
+        currentArtworkBitmap = null;
+        if (url.equals(artworkLoadingUrl)) return;
+        artworkLoadingUrl = url;
+        artworkExecutor.execute(() -> {
+            Bitmap loaded = null;
+            try {
+                URLConnection connection = new URL(url).openConnection();
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(8000);
+                connection.setRequestProperty("User-Agent", "Zupper-Music");
+                try (InputStream input = connection.getInputStream()) {
+                    loaded = BitmapFactory.decodeStream(input);
+                }
+            } catch (Exception ignored) {
+                // Songs play fine without cover art.
+            }
+            final Bitmap bitmap = loaded;
+            handler.post(() -> {
+                if (bitmap != null) {
+                    if (artworkCache.size() > 24) artworkCache.clear();
+                    artworkCache.put(url, bitmap);
+                }
+                if (url.equals(currentArtwork)) {
+                    currentArtworkBitmap = bitmap;
+                    updateSession();
+                    updateNotification();
+                }
+            });
+        });
     }
 
     private void applyVolume() {
@@ -865,6 +978,8 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
             .setContentText(subtitle)
             .setContentIntent(contentIntent)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_TRANSPORT)
+            .setColor(0xFFD8FF4F)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setOngoing(playing)
@@ -892,6 +1007,12 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
                 serviceIntent(ACTION_TOGGLE_FAVOURITE)
             );
 
+        if (currentArtworkBitmap != null) {
+            builder.setLargeIcon(currentArtworkBitmap);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
         if (session != null) {
             builder.setStyle(
                 new Notification.MediaStyle()
@@ -940,6 +1061,10 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
                     (long) (item.duration * 1000)
                 );
             }
+            if (currentArtworkBitmap != null) {
+                meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, currentArtworkBitmap);
+                meta.putBitmap(MediaMetadata.METADATA_KEY_ART, currentArtworkBitmap);
+            }
             session.setMetadata(meta.build());
 
             stateBuilder.addCustomAction(
@@ -965,6 +1090,7 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        artworkExecutor.shutdownNow();
         releasePlayer();
         abandonFocus();
         if (noisyReceiverRegistered) {

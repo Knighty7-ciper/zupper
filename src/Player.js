@@ -63,10 +63,34 @@ import {
 } from "./lib/nativeMedia";
 import "./Player.css";
 
+const NATIVE_QUEUE_KEY = "zupper_native_queue_v1";
+
 function tracksForQueue(queueIds, localTracks) {
   return (queueIds || [])
     .map((id) => (localTracks || []).find((track) => track.id === id))
     .filter(Boolean);
+}
+
+function readNativeQueue() {
+  try {
+    const parsed = JSON.parse(
+      window.localStorage.getItem(NATIVE_QUEUE_KEY) || "[]"
+    );
+    return Array.isArray(parsed) ? parsed.filter(Boolean).slice(0, 200) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function writeNativeQueue(tracks) {
+  try {
+    window.localStorage.setItem(
+      NATIVE_QUEUE_KEY,
+      JSON.stringify((tracks || []).filter(Boolean).slice(0, 200))
+    );
+  } catch (error) {
+    // The live queue still works when storage is full.
+  }
 }
 
 function Player({ spotify }) {
@@ -104,7 +128,9 @@ function Player({ spotify }) {
   const downloadingCatalogRef = useRef(new Set());
   const streamQueueRef = useRef([]);
   const nativeMediaRef = useRef(isNativeMediaAvailable());
-  const nativeTracksRef = useRef([]);
+  const nativeTracksRef = useRef(
+    typeof window !== "undefined" ? readNativeQueue() : []
+  );
   const nativeActiveRef = useRef(false);
 
   const notify = useCallback(
@@ -199,7 +225,11 @@ function Player({ spotify }) {
 
     const sync = (data) => {
       if (cancelled || !data) return;
-      const tracks = nativeTracksRef.current || [];
+      const tracks =
+        nativeTracksRef.current && nativeTracksRef.current.length
+          ? nativeTracksRef.current
+          : readNativeQueue();
+      if (tracks.length) nativeTracksRef.current = tracks;
       let track = null;
       if (
         typeof data.index === "number" &&
@@ -214,8 +244,28 @@ function Player({ spotify }) {
           stateRef.current.localTracks.find((item) => item.id === data.id) ||
           null;
       }
-      const current = stateRef.current;
+      // The song may still be playing in the native service after the app
+      // reopened. Rebuild it from the service snapshot so the footer and the
+      // full player never say "Nothing playing".
+      if (!track && data.id) {
+        const streamUrl =
+          typeof data.url === "string" && /^https?:\/\//i.test(data.url)
+            ? data.url
+            : null;
+        track = {
+          id: data.id,
+          title: data.title || "Untitled",
+          artist: data.artist || "Unknown artist",
+          artwork: data.artwork || null,
+          duration: Number(data.duration) || 0,
+          source: streamUrl ? "catalog" : "local",
+          streamUrl,
+          preview: Boolean(data.preview),
+        };
+      }
       if (track) {
+        nativeActiveRef.current = true;
+        const current = stateRef.current;
         if (
           current.localCurrentId !== track.id ||
           current.localCurrentTrack !== track
@@ -231,7 +281,16 @@ function Player({ spotify }) {
           ) {
             dispatch({ type: "SET_QUEUE", ids, index: idx, tracks });
           }
+        } else if (!current.queueTracks || current.queueTracks.length === 0) {
+          dispatch({
+            type: "SET_QUEUE",
+            ids: [track.id],
+            index: 0,
+            tracks: [track],
+          });
         }
+      } else if (data.id) {
+        dispatch({ type: "SET_LOCAL_CURRENT", id: data.id });
       }
       dispatch({ type: "SET_PLAYBACK_SOURCE", source: "local" });
       dispatch({ type: "SET_PLAYING", playing: Boolean(data.playing) });
@@ -451,6 +510,7 @@ function Player({ spotify }) {
       artwork: playable.artwork || "",
       duration: Number(playable.duration) || 0,
       favourite,
+      preview: Boolean(playable.preview),
     };
   }, []);
 
@@ -479,6 +539,7 @@ function Player({ spotify }) {
       nativeTracksRef.current = resolved;
       streamQueueRef.current = resolved;
       nativeActiveRef.current = true;
+      writeNativeQueue(resolved);
       const currentTrack = resolved[index];
       const api = current.spotify || spotify;
       const wasSpotify = current.playbackSource === "spotify";
@@ -745,6 +806,7 @@ function Player({ spotify }) {
   const ensureCatalogSaved = useCallback(
     async (catalogTrack, options = {}) => {
       if (!catalogTrack || catalogTrack.source !== "catalog") return null;
+      if (catalogTrack.preview || catalogTrack.downloadable === false) return null;
       if (!catalogTrack.catalogId) return null;
       const current = stateRef.current;
       const existing = findSavedCatalogTrack(

@@ -397,6 +397,9 @@ export function rankTracks(tracks, query, options = {}) {
 
     score += popularityBoost(track.playCount);
 
+    // A full song wins a close call against a short preview.
+    if (track.preview) score -= 12;
+
     ranked.push({ track, score });
   });
 
@@ -490,6 +493,11 @@ export function rankArtists(artists, query, options = {}) {
     if (nameText === normalizedQuery) score += 260;
     else if (nameText.startsWith(normalizedQuery)) score += 120;
     else if (phrase) score += 80;
+    // A long plain search such as "slander all you need to know" should put
+    // the artist whose name is in the query before a near-spelling match.
+    if (nameText.length >= 2 && normalizeText(raw).includes(nameText)) {
+      score += 140;
+    }
     const fuseScore = fuzzy.get(artist.id);
     if (fuseScore !== undefined) score += (1 - fuseScore) * 80;
     score += Math.min(
