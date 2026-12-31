@@ -140,7 +140,7 @@ function Footer({
                       "Streaming online"
                     : localTrack.source === "local"
                     ? "On this device"
-                    : `Downloaded · ${localTrack.providerTag || "offline"}`
+                    : "Saved offline"
                   : "Playing on Spotify"}
               </span>
               <h4 title={title}>{title}</h4>

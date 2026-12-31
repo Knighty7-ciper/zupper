@@ -47,7 +47,7 @@ function Header() {
           type="text"
           value={searchQuery}
           onChange={handleChange}
-          placeholder="What do you want to listen to?"
+          placeholder="Search songs, artists"
           aria-label="Search songs, artists and albums"
           autoComplete="off"
           spellCheck="false"
@@ -70,7 +70,7 @@ function Header() {
           title={
             token
               ? "Spotify account linked"
-              : "Plays from Audius and the Internet Archive. No account needed."
+              : "Search and play music. No account needed."
           }
         >
           <span

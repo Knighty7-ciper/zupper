@@ -2,8 +2,11 @@
   "appId": "com.zupper.music",
   "appName": "Zupper",
   "webDir": "build",
-  "SystemBars": {
-    "insetsHandling": "native",
-    "style": "DARK"
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
   }
 }

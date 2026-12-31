@@ -127,12 +127,12 @@ function normalizeAudius(raw) {
     source: "catalog",
     sourceKey: `catalog:${raw.id}`,
     provider: "audius",
-    providerLabel: "Audius",
-    providerTag: "Audius",
+    providerLabel: null,
+    providerTag: null,
     preview: false,
     title: raw.title || "Untitled",
     artist: user.name || user.handle || "Unknown artist",
-    album: raw.genre || "Audius",
+    album: raw.genre || "",
     genre: raw.genre || "Music",
     artwork:
       artwork["480x480"] ||
@@ -199,10 +199,10 @@ function audioFilesFromItem(item, doc) {
   const files = Array.isArray(item.files) ? item.files : [];
   const artist = textValue(
     metadata.creator || doc.creator,
-    "Internet Archive artist"
+    "Unknown artist"
   );
   const itemTitle = textValue(metadata.title || doc.title, "Untitled");
-  const album = textValue(metadata.album || metadata.title || doc.title, "Internet Archive");
+  const album = textValue(metadata.album || metadata.title || doc.title, "");
   const genre = textValue(
     metadata.genre || (Array.isArray(metadata.subject) ? metadata.subject[0] : metadata.subject),
     "Open music"
@@ -244,8 +244,8 @@ function audioFilesFromItem(item, doc) {
       source: "catalog",
       sourceKey: `archive:${catalogId}`,
       provider: "archive",
-      providerLabel: "Internet Archive",
-      providerTag: "Archive",
+      providerLabel: null,
+      providerTag: null,
       preview: false,
       title,
       artist: textValue(file.artist, artist),
@@ -584,8 +584,8 @@ export function buildCatalogLocalTrack(catalogTrack, blob) {
     catalogId: catalogTrack.catalogId,
     sourceKey: catalogTrack.sourceKey,
     provider: catalogTrack.provider || "audius",
-    providerLabel: catalogTrack.providerLabel || "Audius",
-    providerTag: catalogTrack.providerTag || "Audius",
+    providerLabel: null,
+    providerTag: null,
     license: catalogTrack.license || "",
     licenseUrl: catalogTrack.licenseUrl || "",
     permalink: catalogTrack.permalink || null,

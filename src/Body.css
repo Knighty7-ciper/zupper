@@ -1,6 +1,6 @@
 .body {
   width: 100%;
-  max-width: 1220px;
+  max-width: var(--z-content-max);
   margin: 0 auto;
   padding-bottom: 28px;
 }
@@ -1181,48 +1181,7 @@
   transform: none;
 }
 
-/* Moving strap line under the cover story. */
-.ticker {
-  position: relative;
-  margin-top: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(21, 17, 15, 0.25);
-  border-radius: 999px;
-  background: var(--z-lime);
-  color: var(--z-ink);
-}
-
-.ticker__track {
-  display: flex;
-  width: max-content;
-  animation: tickerScroll 30s linear infinite;
-}
-
-.ticker__group {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 8px 18px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.ticker__group i {
-  font-style: normal;
-  font-size: 11px;
-  opacity: 0.6;
-}
-
-@keyframes tickerScroll {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
+/* The strap line was removed in 1.7; the hero now runs straight into Quick picks. */
 .quickGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1428,16 +1387,6 @@
     margin-top: 0;
   }
 
-  .ticker {
-    margin-top: 10px;
-  }
-
-  .ticker__group {
-    gap: 13px;
-    padding: 7px 13px;
-    font-size: 9.5px;
-  }
-
   .quickGrid {
     grid-template-columns: 1fr;
   }
@@ -1473,5 +1422,89 @@
   .quickCard:hover .quickCard__play {
     background: var(--z-lime);
     color: var(--z-ink);
+  }
+}
+
+/* Zupper 1.7: wide screens use the room instead of stretching two columns. */
+@media (min-width: 1500px) {
+  .featured {
+    gap: clamp(32px, 4vw, 64px);
+    padding: clamp(24px, 2.4vw, 36px);
+    border-radius: 36px;
+  }
+
+  .featured__copy {
+    padding: clamp(28px, 2.4vw, 40px);
+    border-radius: 26px;
+  }
+
+  .featured h1 {
+    font-size: clamp(48px, 4.2vw, 76px);
+  }
+
+  .quickGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(20px, 2.4vw, 44px);
+  }
+
+  .worldRow {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 2px 0 12px;
+    overflow: visible;
+  }
+
+  .worldCard {
+    flex: initial;
+    width: auto;
+  }
+}
+
+@media (min-width: 2000px) {
+  .featured__copy {
+    padding: 44px;
+  }
+
+  .featured__sleeve {
+    max-width: 560px;
+    justify-self: end;
+    width: 100%;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 1000px) {
+  .featured__sleeve {
+    display: none;
+  }
+
+  .featured__copy {
+    margin-top: 0;
+    padding: 16px;
+  }
+
+  .section {
+    margin-top: 22px;
+  }
+}
+
+/* Landscape phones: one column, copy first, because the sleeve is hidden. */
+@media (max-height: 540px) and (max-width: 1000px) {
+  .featured,
+  .featured__loading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .featured h1 {
+    font-size: clamp(28px, 5.6vw, 40px);
+  }
+
+  .featured__footnote {
+    display: none;
+  }
+
+  .featured__actions {
+    margin-top: 12px;
   }
 }

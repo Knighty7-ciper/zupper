@@ -28,10 +28,10 @@ placeholder in the privacy policy before you publish.
 > Zupper is a quiet music player for open catalogs, playlists and offline
 > listening.
 >
-> Find music from independent artists on Audius and open-label releases on the
-> Internet Archive. No ad breaks, no account.
+> Find music from independent artists and open labels around the world. No ad
+> breaks, no account.
 >
-> • Open catalogs — search and play music from Audius and the Internet Archive.
+> • Open catalogs — search and play music from around the world.
 > • Browse by sound — 16 genres, from Afrobeats and Amapiano to Latin, K-Pop,
 >   Bollywood, jazz, gospel and lo-fi.
 > • Offline listening — download songs to Downloads/Zupper Music or add your
@@ -51,14 +51,13 @@ placeholder in the privacy policy before you publish.
 > Only download or save music you have the right to keep. Zupper does not
 > download Spotify audio.
 
-**What's new in 1.6.0:**
+**What's new in 1.7.0:**
 
-> A sleeve-first Home with a paper liner-note card, vinyl artwork and a live
-> strap line. Quick picks is now an indexed list. 16 genres became numbered
-> record-sleeve scenes. Empty shelves, device status and the player now show
-> real state and clear next steps. The release now ships both a GitHub APK and
-> a Google Play AAB; the Play build has no APK updater or install-packages
-> permission.
+> Zupper now fits every screen. Fluid gutters, type and grids scale from small
+> phones to ultra-wide monitors. The app draws edge-to-edge and keeps content
+> clear of notches, camera cutouts and gesture bars. Landscape phones get a
+> shorter header, footer and tabs. Search and the player no longer name the
+> upstream catalogs, and the marketing strap line and source chips are gone.
 
 ## Graphics checklist
 
@@ -69,13 +68,13 @@ placeholder in the privacy policy before you publish.
   mark and the line "Open catalogs. No ads."
 - **Phone screenshots:** at least 2, up to 8. 16:9 or 9:16, 1080 px short side
   recommended. Ready-made captures are in `docs/shots/`:
-  1. Home — sleeve hero, strap line, Quick picks (`home-mobile.png`).
+  1. Home — sleeve hero and Quick picks (`home-mobile.png`).
   2. Scenes — record-sleeve tiles (`genres-mobile.png`).
   3. Library — playlists and clear empty shelf (`library-mobile.png`).
   4. Full player (Now Playing) — artwork, timer, queue
      (`nowplaying-desktop.png`; recapture on a phone for the listing).
   5. Playlist view (`playlist-desktop.png`).
-  6. Search results with source filter chips.
+  6. Search results.
 - **7-inch and 10-inch tablet screenshots:** not needed if the app is phone
   only; Zupper is responsive and works on tablets.
 - **Promo video:** optional.
@@ -165,8 +164,10 @@ placeholder in the privacy policy before you publish.
 ## Attribution and licensing notes
 
 - **Audius:** streaming catalog and artwork through the public Audius API.
-  Keep the Audius name and source tag visible in the app; follow the Audius
-  developer terms for API use.
+  The 1.7 UI shows only the Zupper mark and no source tag. Before publishing,
+  check the current Audius developer terms and confirm whether this attribution
+  is acceptable, or add source credit in the listing or a credits screen.
+  Follow the Audius developer terms for API use.
 - **Internet Archive:** only items from the `jamendo-albums` and `netlabels`
   collections with a Creative Commons or public-domain licence field are
   included. Track metadata keeps the source identifier so users can open the

@@ -204,7 +204,6 @@ function Body({
                 <div className="featured__tags">
                   <span>{formatTime(featured.duration)}</span>
                   {featured.genre && <span>{featured.genre}</span>}
-                  <span>{featured.providerLabel || "Audius"}</span>
                 </div>
                 <div className="featured__actions">
                   <button
@@ -276,8 +275,8 @@ function Body({
               </span>
               <h1>Music, minus the noise.</h1>
               <p className="featured__artist">
-                Audius and the Internet Archive, in one quiet player. No ads.
-                No account.
+                Music from around the world, in one quiet player. No ads. No
+                account.
               </p>
               <div className="featured__actions">
                 <button
@@ -303,27 +302,6 @@ function Body({
         </section>
       )}
 
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker__track">
-          {[0, 1].map((group) => (
-            <span className="ticker__group" key={group}>
-              <span>Audius + Internet Archive</span>
-              <i>✦</i>
-              <span>Independent artists</span>
-              <i>✦</i>
-              <span>No ads · no account</span>
-              <i>✦</i>
-              <span>Save songs for offline</span>
-              <i>✦</i>
-              <span>Playlists · sleep timer</span>
-              <i>✦</i>
-              <span>Local files welcome</span>
-              <i>✦</i>
-            </span>
-          ))}
-        </div>
-      </div>
-
       {(catalogLoading || quickPicks.length > 0) && (
         <section className="section">
           <div className="section__head">
@@ -331,8 +309,7 @@ function Body({
               <span className="eyebrow">The index</span>
               <h2>Quick picks</h2>
               <p className="section__note">
-                Eight picks from Audius and the Internet Archive. One tap starts
-                the track.
+                Eight picks for right now. One tap starts the track.
               </p>
             </div>
             <button
@@ -429,8 +406,7 @@ function Body({
                     <PlayArrowIcon />
                   </span>
                   <span className="worldCard__source">
-                    {track.providerTag ||
-                      (track.source === "local" ? "Local" : "Saved")}
+                    {track.source === "local" ? "Local" : "Saved"}
                   </span>
                 </span>
                 <span className="worldCard__title">{track.title}</span>
@@ -448,8 +424,7 @@ function Body({
               <span className="eyebrow">Across the world</span>
               <h2>Sounds beyond borders</h2>
               <p className="section__note">
-                Independent artists and open-label releases from Audius and the
-                Internet Archive.
+                Independent artists from every corner of the world.
               </p>
             </div>
             <button
@@ -491,9 +466,6 @@ function Body({
                     />
                     <span className="worldCard__play" aria-hidden="true">
                       <PlayArrowIcon />
-                    </span>
-                    <span className="worldCard__source">
-                      {track.providerTag || "Open catalog"}
                     </span>
                   </span>
                   <span className="worldCard__title">{track.title}</span>
@@ -593,7 +565,7 @@ function Body({
               </span>
               <h3>Find something new</h3>
               <p>
-                Search Audius and the Internet Archive. Tap the download icon to
+                Search for music from around the world. Tap the download icon to
                 save a song to Downloads/Zupper Music for offline listening.
               </p>
               <button

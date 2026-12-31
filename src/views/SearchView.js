@@ -45,14 +45,9 @@ function SearchView({
   const [catalogResults, setCatalogResults] = useState([]);
   const [catalogSearching, setCatalogSearching] = useState(false);
   const [catalogError, setCatalogError] = useState(null);
-  const [sourceFilter, setSourceFilter] = useState("all");
 
   const query = searchQuery.trim();
   const normalizedQuery = query.toLowerCase();
-
-  useEffect(() => {
-    setSourceFilter("all");
-  }, [query]);
 
   useEffect(() => {
     if (query.length < 2) {
@@ -143,31 +138,6 @@ function SearchView({
     );
   }, [localTracks, normalizedQuery, query]);
 
-  const providerOptions = useMemo(() => {
-    const counts = {};
-    const order = [];
-    catalogResults.forEach((track) => {
-      const key = track.provider || "other";
-      if (!counts[key]) {
-        counts[key] = {
-          key,
-          label: track.providerLabel || "Other",
-          count: 0,
-        };
-        order.push(key);
-      }
-      counts[key].count += 1;
-    });
-    return order.map((key) => counts[key]);
-  }, [catalogResults]);
-
-  const visibleCatalogResults = useMemo(() => {
-    if (sourceFilter === "all") return catalogResults;
-    return catalogResults.filter(
-      (track) => (track.provider || "other") === sourceFilter
-    );
-  }, [catalogResults, sourceFilter]);
-
   const savedCatalogKeys = useMemo(() => {
     const keys = new Set();
     localTracks.forEach((track) => {
@@ -192,7 +162,7 @@ function SearchView({
           <p>
             {query
               ? "Press play to stream, or press the download icon to keep a song offline in Downloads/Zupper Music."
-              : "Search Audius and independent artists on the Internet Archive. Play online, or download songs to your Downloads folder for offline listening."}
+              : "Search for songs from around the world. Play online, or download songs to your Downloads folder for offline listening."}
           </p>
         </div>
       </div>
@@ -352,12 +322,12 @@ function SearchView({
           <section className="searchSection">
             <div className="section__head">
               <div>
-                <span className="eyebrow">All sources</span>
+                <span className="eyebrow">Results</span>
                 <h2>
                   {catalogSearching
-                    ? "Searching Audius and the Internet Archive…"
-                    : `${visibleCatalogResults.length} ${
-                        visibleCatalogResults.length === 1 ? "song" : "songs"
+                    ? "Searching…"
+                    : `${catalogResults.length} ${
+                        catalogResults.length === 1 ? "song" : "songs"
                       } found`}
                 </h2>
               </div>
@@ -368,36 +338,6 @@ function SearchView({
                 </span>
               )}
             </div>
-
-            {!catalogSearching && providerOptions.length > 0 && (
-              <div className="sourceChips" role="group" aria-label="Filter by source">
-                <button
-                  type="button"
-                  className={`sourceChip${
-                    sourceFilter === "all" ? " is-active" : ""
-                  }`}
-                  onClick={() => setSourceFilter("all")}
-                  aria-pressed={sourceFilter === "all"}
-                >
-                  All sources
-                  <span>{catalogResults.length}</span>
-                </button>
-                {providerOptions.map((option) => (
-                  <button
-                    type="button"
-                    key={option.key}
-                    className={`sourceChip${
-                      sourceFilter === option.key ? " is-active" : ""
-                    }`}
-                    onClick={() => setSourceFilter(option.key)}
-                    aria-pressed={sourceFilter === option.key}
-                  >
-                    {option.label}
-                    <span>{option.count}</span>
-                  </button>
-                ))}
-              </div>
-            )}
 
             {catalogError ? (
               <p className="searchEmptyLine">{catalogError}</p>
@@ -413,7 +353,7 @@ function SearchView({
                   </div>
                 ))}
               </div>
-            ) : visibleCatalogResults.length === 0 ? (
+            ) : catalogResults.length === 0 ? (
               <p className="searchEmptyLine">
                 {catalogResults.length
                   ? "This source has no songs for this search. Choose All sources to see every result."
@@ -421,7 +361,7 @@ function SearchView({
               </p>
             ) : (
               <div className="trackList">
-                {visibleCatalogResults.map((track, index) => (
+                {catalogResults.map((track, index) => (
                   <TrackRow
                     key={track.id}
                     index={index}
@@ -435,7 +375,7 @@ function SearchView({
                     onDownload={onDownloadCatalog}
                     downloaded={savedCatalogKeys.has(track.sourceKey)}
                     downloading={Boolean(busyIds && busyIds[track.id])}
-                    onPlay={() => onPlayCatalog(track, visibleCatalogResults)}
+                    onPlay={() => onPlayCatalog(track, catalogResults)}
                     meta={formatTime(track.duration)}
                   />
                 ))}

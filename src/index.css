@@ -21,6 +21,9 @@
   --z-teal: #5be7c4;
   --z-danger: #ff5c7a;
   --z-radius: 18px;
+  /* Fluid spacing: every edge gutter and the content width grow with the screen. */
+  --z-gutter: clamp(14px, 2.4vw, 34px);
+  --z-content-max: 1220px;
   --z-font: "Manrope Variable", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
   --z-font-display: "Sora Variable", "Manrope Variable", -apple-system,
@@ -44,9 +47,15 @@ body,
   height: 100%;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--z-bg);
   color: var(--z-text);
   font-family: var(--z-font);
@@ -110,6 +119,21 @@ img {
 
 code {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* Wide screens: let the content breathe instead of floating in empty space. */
+@media (min-width: 1500px) {
+  :root {
+    --z-gutter: 40px;
+    --z-content-max: 1400px;
+  }
+}
+
+@media (min-width: 2000px) {
+  :root {
+    --z-gutter: 52px;
+    --z-content-max: 1680px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

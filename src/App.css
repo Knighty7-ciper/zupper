@@ -239,7 +239,7 @@
 /* Shared view layout */
 .view {
   width: 100%;
-  max-width: 1220px;
+  max-width: var(--z-content-max);
   margin: 0 auto;
   padding-bottom: 34px;
   animation: viewIn 380ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
@@ -389,6 +389,21 @@
   background: rgba(255, 255, 255, 0.2);
   border: 3px solid transparent;
   background-clip: padding-box;
+}
+
+/* Wide screens: larger headings and grids on big monitors and TVs. */
+@media (min-width: 1500px) {
+  .view__head h1 {
+    font-size: clamp(40px, 3.4vw, 56px);
+  }
+
+  .section {
+    margin-top: 42px;
+  }
+
+  .section__head h2 {
+    font-size: 25px;
+  }
 }
 
 @media (max-width: 760px) {

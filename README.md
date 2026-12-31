@@ -1,22 +1,23 @@
 # Zupper
 
 Zupper is a sleeve-first music player for Android, iOS and the web. Search
-Audius and open-label releases, press play, and keep songs offline. Spotify,
-local files and the catalog live in one calm place.
+songs from around the world, press play, and keep them offline. Spotify,
+local files and your saved songs live in one calm place.
 
-[![Zupper Home in 1.6](docs/shots/home-desktop.png)](docs/case-study.html)
+[![Zupper Home in 1.7](docs/shots/home-1.7-desktop.png)](docs/talk.html)
 
 **[Product & design notes](docs/case-study.html)** ·
+**[How Zupper works, step by step (talk)](docs/talk.html)** ·
+**[1.7 growth notes and homework](docs/GROWTH_1.7.md)** ·
 **[Privacy policy](docs/privacy-policy.md)** ·
 **[Play Store pack](docs/PLAY_STORE.md)** ·
-**[Download 1.6.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.6.0/zupper-1.6.0.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.6.0/zupper-1.6.0-play.aab)**
+**[Download 1.7.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.7.0/zupper-1.7.0.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.7.0/zupper-1.7.0-play.aab)**
 
 ## What Zupper does
 
-- **Open catalogs:** Search combines **Audius** and independent, Creative
-  Commons licensed music on the **Internet Archive**, with source filter chips
-  and provider labels.
+- **Open catalogs:** Search finds songs from around the world. Zupper plays
+them in one list and does not name the upstream catalogs in the app.
 - **Yours offline:** The Android app asks for storage permission and saves
   downloaded songs to `Downloads/Zupper Music` on the device. Downloaded songs
   and local files share one offline list. Favourite songs, Downloads and Local
@@ -31,15 +32,18 @@ local files and the catalog live in one calm place.
   45 or 60 minutes. Playback pauses when the time runs out, and the live
   countdown shows in the player.
 - **Sleeve-first Home:** A paper liner-note card over a vinyl-and-artwork
-  sleeve, a lime strap line, an indexed Quick picks list, Recently played, the
-  world shelf, 16 numbered scene sleeves and your recent offline songs.
+  sleeve, an indexed Quick picks list, Recently played, the world shelf,
+  16 numbered scene sleeves and your recent offline songs.
 - **Full player:** Open the Now playing sheet from the footer artwork or the
   expand button. It has large artwork with a blurred backdrop, seek bar,
   shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume
   and the live queue.
-- **Built for phones:** At 900 px and below the sidebar becomes a bottom tab
-  bar (Home, Search, Library, Favourites) with the Zupper mark in the header
-  and a compact mini player above the tabs.
+- **Built for every screen:** Fluid gutters, type and grids scale from small
+  phones to ultra-wide monitors. At 900 px and below the sidebar becomes a
+  bottom tab bar (Home, Search, Library, Favourites) with a compact mini
+  player above it. The viewport is edge-to-edge and respects notches, camera
+  cutouts and gesture bars on every side. Landscape phones get a shorter
+  header, footer and tabs.
 - **Scene sleeves:** 16 numbered record-sleeve tiles, including Afrobeats,
   Amapiano, Latin, K-Pop, Bollywood, Arabic, French, Gospel, Jazz, Hip-Hop and
   Lo-Fi. Each has a short scene line and a peeking disc.
@@ -215,7 +219,7 @@ src/
   views/SearchView.js    Zupper Music search, genres, Spotify results
   views/LibraryView.js   All songs, Downloads, Local files, Liked, playlists
   views/PlaylistView.js  One user playlist: play, shuffle, remove, delete
-  lib/catalog.js         Audius + Internet Archive search and download helpers
+  lib/catalog.js         Catalog search, normalisation and download helpers
   lib/playlists.js       Playlist IDs, storage parsing and track snapshots
   lib/localDb.js         IndexedDB + Downloads/Zupper Music storage
   lib/appUpdate.js       PWA and Android update checks

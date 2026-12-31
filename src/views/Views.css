@@ -796,3 +796,17 @@
     border-radius: 18px;
   }
 }
+
+/* Zupper 1.7: scene grid fills wide screens (16 scenes = two full rows). */
+@media (min-width: 1500px) {
+  .genreGrid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 1000px) {
+  .view__head {
+    margin-bottom: 16px;
+  }
+}

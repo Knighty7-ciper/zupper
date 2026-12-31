@@ -108,9 +108,6 @@ function TrackRow({
             {badge.label}
           </span>
         )}
-        {showZ && track.providerTag && (
-          <span className="trackRow__sourceTag">{track.providerTag}</span>
-        )}
         {meta && <span className="trackRow__meta">{meta}</span>}
         <span className="trackRow__play" aria-hidden="true">
           {busy ? (
