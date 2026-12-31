@@ -24,94 +24,17 @@
       html,
       body {
         margin: 0;
+        height: 100%;
         background: #0b090e;
-      }
-      .zupperBoot {
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 16px;
-        padding: 24px;
-        background: radial-gradient(
-            900px 480px at 82% -8%,
-            rgba(216, 255, 79, 0.09),
-            transparent 60%
-          ),
-          radial-gradient(
-            760px 420px at 8% 102%,
-            rgba(255, 92, 138, 0.1),
-            transparent 62%
-          ),
-          #0b090e;
         color: #f8f2e8;
-        font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI",
-          Roboto, Arial, sans-serif;
-        text-align: center;
       }
-      .zupperBoot__mark {
-        display: grid;
-        place-items: center;
-        width: 64px;
-        height: 64px;
-        border-radius: 20px;
-        background: linear-gradient(135deg, #ff8a6c, #ff5c8a);
-        box-shadow: 0 18px 46px rgba(255, 92, 138, 0.32);
-        color: #170b12;
-        font-family: "Sora", "Manrope", sans-serif;
-        font-size: 34px;
-        font-weight: 800;
-        letter-spacing: -0.06em;
-      }
-      .zupperBoot__text {
-        color: #b3a99f;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-      }
-      .zupperBoot__ring {
-        width: 22px;
-        height: 22px;
-        border: 2px solid rgba(255, 255, 255, 0.12);
-        border-top-color: #d8ff4f;
-        border-radius: 50%;
-        animation: zupperBootSpin 900ms linear infinite;
-      }
-      @keyframes zupperBootSpin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .zupperBoot__ring {
-          animation: none;
-        }
+      #root {
+        height: 100%;
       }
     </style>
   </head>
   <body>
     <noscript>Zupper needs JavaScript to play music.</noscript>
-    <div id="root">
-      <div id="zupperBoot" class="zupperBoot" role="status" aria-live="polite">
-        <span class="zupperBoot__mark" aria-hidden="true">Z</span>
-        <span class="zupperBoot__text" id="zupperBootText">Starting Zupper…</span>
-        <span class="zupperBoot__ring" aria-hidden="true"></span>
-      </div>
-    </div>
-    <script>
-      window.setTimeout(function () {
-        var boot = document.getElementById("zupperBoot");
-        if (!boot) return;
-        var text = document.getElementById("zupperBootText");
-        if (text) text.textContent = "Still starting… Tap here to reload.";
-        boot.style.cursor = "pointer";
-        boot.addEventListener("click", function () {
-          window.location.reload();
-        });
-      }, 9000);
-    </script>
+    <div id="root"></div>
   </body>
 </html>

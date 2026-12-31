@@ -35,7 +35,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(4px, 1vw, 16px) var(--z-gutter) 36px;
+  padding: 0 var(--z-gutter) 36px;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
 }

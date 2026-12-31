@@ -8,6 +8,9 @@ import {
   artistHint,
   rankTracks,
   rankArtists,
+  artistOwnsTrack,
+  filterArtistCards,
+  filterSearchMatches,
 } from "./search";
 
 const redComet = {
@@ -353,5 +356,194 @@ describe("rankArtists", () => {
     expect(rankArtists(artists, "slander", { limit: 1 })).toHaveLength(1);
     expect(rankArtists([], "slander")).toEqual([]);
     expect(rankArtists(artists, "")).toEqual([]);
+  });
+});
+
+describe("honest artist matches", () => {
+  test("artist ownership accepts exact names and real collabs, not remixes or beat tags", () => {
+    expect(
+      artistOwnsTrack(
+        { artist: "SLANDER", title: "All You Need To Know" },
+        "slander"
+      )
+    ).toBe(true);
+    expect(
+      artistOwnsTrack(
+        { artist: "SLANDER, Crankdat, Asking Alexandria", title: "Kneel Before Me" },
+        "slander"
+      )
+    ).toBe(true);
+    expect(
+      artistOwnsTrack(
+        { artist: "SLANDER", title: "All You Need To Know" },
+        "slandar"
+      )
+    ).toBe(true);
+    expect(
+      artistOwnsTrack(
+        {
+          artist: "Red Comet · Future Bass",
+          title: "Slander - All You Need To Know (Red Comet Mashup)",
+        },
+        "slander"
+      )
+    ).toBe(false);
+    expect(
+      artistOwnsTrack(
+        { artist: "Drake x IDzeroNo", title: "God's Plan Type Beat" },
+        "drake"
+      )
+    ).toBe(false);
+    expect(
+      artistOwnsTrack(
+        { artist: "Drake x IDzeroNo", title: "God's Plan" },
+        "drake"
+      )
+    ).toBe(false);
+  });
+
+  test("structured search drops mashup uploads and reports a missing artist", () => {
+    const tracks = [
+      {
+        id: "mashup",
+        artist: "Red Comet · Future Bass",
+        title: "Slander - All You Need To Know (Mashup)",
+        provider: "audius",
+      },
+      {
+        id: "genuine",
+        artist: "SLANDER",
+        title: "All You Need To Know",
+        provider: "audius",
+      },
+    ];
+    const artists = [
+      { id: "a1", name: "SLANDER", trackCount: 5 },
+      { id: "a2", name: "SLAWDER", trackCount: 12 },
+    ];
+    const kept = filterSearchMatches(tracks, artists, "slander - all you need to know");
+    expect(kept.tracks.map((track) => track.id)).toEqual(["genuine"]);
+    expect(kept.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
+    expect(kept.missingArtist).toBeNull();
+
+    const missing = filterSearchMatches(
+      [tracks[0]],
+      artists,
+      "slander - all you need to know"
+    );
+    expect(missing.tracks).toEqual([]);
+    expect(missing.missingArtist).toBe("slander");
+    expect(missing.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
+  });
+
+  test("plain artist search does not return remixes or lookalike profiles", () => {
+    const tracks = [
+      {
+        id: "beat",
+        artist: "Drake x IDzeroNo",
+        title: "God's Plan Type Beat",
+        provider: "audius",
+      },
+      {
+        id: "remix-1",
+        artist: "DJ Fan Uploads",
+        title: "Drake - God's Plan (Remix)",
+        provider: "audius",
+      },
+      {
+        id: "remix-2",
+        artist: "Fan Two",
+        title: "Drake - One Dance Remix",
+        provider: "audius",
+      },
+      {
+        id: "remix-3",
+        artist: "Fan Three",
+        title: "Drake - Hotline Bling Cover",
+        provider: "audius",
+      },
+      {
+        id: "remix-4",
+        artist: "Fan Four",
+        title: "Drake - Rich Flex Slowed",
+        provider: "audius",
+      },
+      {
+        id: "junk-title",
+        artist: "Some Uploader",
+        title: "Drake",
+        provider: "audius",
+      },
+    ];
+    const artists = [
+      { id: "a1", name: "Drake Campana", trackCount: 8 },
+      { id: "a2", name: "Michael Drake", trackCount: 6 },
+    ];
+    const result = filterSearchMatches(tracks, artists, "drake");
+    expect(result.tracks).toEqual([]);
+    expect(result.artists).toEqual([]);
+    expect(result.missingArtist).toBe("drake");
+  });
+
+  test("a real artist keeps all of their own songs", () => {
+    const tracks = [
+      {
+        id: "m1",
+        artist: "Mikhail Milchakov",
+        title: "The Choice",
+        provider: "jamendo",
+      },
+      {
+        id: "m2",
+        artist: "Mikhail Milchakov",
+        title: "Morning Light",
+        provider: "jamendo",
+      },
+    ];
+    const result = filterSearchMatches(tracks, [], "mikhail milchakov");
+    expect(result.tracks.map((track) => track.id)).toEqual(["m1", "m2"]);
+    expect(result.missingArtist).toBeNull();
+  });
+
+  test("a title search keeps the exact-title song and a same-name artist's own track", () => {
+    const tracks = [
+      {
+        id: "mikhail",
+        artist: "Mikhail Milchakov",
+        title: "The Choice",
+        provider: "jamendo",
+      },
+      {
+        id: "choice-band",
+        artist: "The Choice",
+        title: "Hold On",
+        provider: "audius",
+      },
+    ];
+    const result = filterSearchMatches(
+      tracks,
+      [{ id: "a1", name: "The Choice", trackCount: 1 }],
+      "the choice"
+    );
+    expect(result.tracks.map((track) => track.id)).toEqual([
+      "choice-band",
+      "mikhail",
+    ]);
+    expect(result.missingArtist).toBeNull();
+  });
+
+  test("artist cards keep the exact name and drop lookalikes and empty profiles", () => {
+    const artists = [
+      { id: "a1", name: "SLANDER", trackCount: 5 },
+      { id: "a2", name: "SLAWDER", trackCount: 12 },
+      { id: "a3", name: "Slanderfan", trackCount: 0 },
+      { id: "a4", name: "Slade", trackCount: 12 },
+    ];
+    expect(
+      filterArtistCards(artists, "slander", { strict: true }).map((a) => a.name)
+    ).toEqual(["SLANDER"]);
+    expect(
+      filterArtistCards(artists, "slandar", { strict: true }).map((a) => a.name)
+    ).toEqual(["SLANDER"]);
   });
 });

@@ -110,6 +110,7 @@ function SearchView({
   const [catalogResults, setCatalogResults] = useState([]);
   const [catalogArtists, setCatalogArtists] = useState([]);
   const [catalogTotal, setCatalogTotal] = useState(0);
+  const [catalogMissingArtist, setCatalogMissingArtist] = useState(null);
   const [catalogTotalPages, setCatalogTotalPages] = useState(0);
   const [catalogPage, setCatalogPage] = useState(1);
   const [catalogSearching, setCatalogSearching] = useState(false);
@@ -135,6 +136,7 @@ function SearchView({
     setCatalogResults([]);
     setCatalogArtists([]);
     setCatalogTotal(0);
+    setCatalogMissingArtist(null);
     setCatalogTotalPages(0);
     setArtistTotal(0);
     setArtistTotalPages(0);
@@ -147,6 +149,7 @@ function SearchView({
       setCatalogResults([]);
       setCatalogArtists([]);
       setCatalogTotal(0);
+      setCatalogMissingArtist(null);
       setCatalogTotalPages(0);
       setCatalogSearching(false);
       setCatalogError(null);
@@ -182,6 +185,7 @@ function SearchView({
               setCatalogResults(result.items);
               setCatalogArtists(result.artists || []);
               setCatalogTotal(result.total);
+              setCatalogMissingArtist(result.missingArtist || null);
               setCatalogTotalPages(result.totalPages);
               setCatalogSearching(false);
               if (result.page && result.page !== catalogPage) {
@@ -192,6 +196,7 @@ function SearchView({
         work.catch((error) => {
           if (cancelled) return;
           setCatalogResults([]);
+          setCatalogMissingArtist(null);
           setCatalogSearching(false);
           setCatalogError(
             error && error.message
@@ -637,9 +642,18 @@ function SearchView({
                     ))}
                   </div>
                 ) : catalogResults.length === 0 ? (
-                  <p className="searchEmptyLine">
-                    No songs found for “{query}”.
-                  </p>
+                  <div className="searchNote">
+                    <p className="searchEmptyLine">
+                      {catalogMissingArtist
+                        ? `No full songs match “${catalogMissingArtist}” in the open catalogs.`
+                        : `No full songs found for “${query}” in the open catalogs.`}
+                    </p>
+                    <p className="searchNote__hint">
+                      {catalogArtists.length > 0
+                        ? "Tap an artist above to open their songs."
+                        : "Open catalogs only carry music that artists and labels allow. Connect Spotify in Settings, or add local files, to play major-label songs."}
+                    </p>
+                  </div>
                 ) : (
                   songsList
                 )}

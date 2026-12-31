@@ -136,7 +136,7 @@ describe("searchCatalogPage pagination", () => {
     expect(global.fetch.mock.calls.length).toBe(callsAfterFirst);
     const keys = Object.keys(window.localStorage);
     expect(
-      keys.some((key) => key.startsWith("zupper_music_v6_search:love"))
+      keys.some((key) => key.startsWith("zupper_music_v7_search:love"))
     ).toBe(true);
   });
 
@@ -146,6 +146,7 @@ describe("searchCatalogPage pagination", () => {
     expect(result).toEqual({
       items: [],
       artists: [],
+      missingArtist: null,
       page: 1,
       pageSize: 20,
       total: 0,
@@ -160,13 +161,13 @@ describe("searchCatalogPage pagination", () => {
     await catalog.searchCatalogPage("love");
     expect(
       Object.keys(window.localStorage).some((key) =>
-        key.startsWith("zupper_music_v6_")
+        key.startsWith("zupper_music_v7_")
       )
     ).toBe(true);
     catalog.clearCatalogCache();
     expect(
       Object.keys(window.localStorage).some((key) =>
-        key.startsWith("zupper_music_v6_")
+        key.startsWith("zupper_music_v7_")
       )
     ).toBe(false);
   });
@@ -182,6 +183,15 @@ describe("'slander - all you need to know' search", () => {
     genre: "Future Bass",
     artwork: {},
     user: { name: "Red Comet · Future Bass", handle: "redcomet" },
+  };
+  const genuineRaw = {
+    id: "genuine",
+    title: "All You Need To Know",
+    duration: 200,
+    play_count: 52000,
+    genre: "Electronic",
+    artwork: {},
+    user: { name: "SLANDER", handle: "slanderofficial" },
   };
   const introRaw = {
     id: "intro",
@@ -214,7 +224,7 @@ describe("'slander - all you need to know' search", () => {
   beforeEach(() => {
     mockState.audiusTracks = (query) =>
       /(slander|slandr|slandar|all you need|all need know)/i.test(query)
-        ? [introRaw, slanderousRaw, clipRaw, redCometRaw]
+        ? [genuineRaw, introRaw, slanderousRaw, clipRaw, redCometRaw]
         : [];
     mockState.audiusUsers = (query) =>
       /^sland/i.test(query)
@@ -227,47 +237,102 @@ describe("'slander - all you need to know' search", () => {
         : [];
   });
 
-  test("finds the full song and drops unrelated slander tracks, clips and previews", async () => {
+  test("finds the artist's own song and drops the mashup, clips and fan tracks", async () => {
     const catalog = loadCatalog();
     const result = await catalog.searchCatalogPage(
       "slander - all you need to know"
     );
     expect(result.items.map((track) => track.id)).toEqual([
-      "catalog-red-comet",
+      "catalog-genuine",
     ]);
     expect(result.total).toBe(1);
+    expect(result.missingArtist).toBeNull();
     const track = result.items[0];
     expect(track.preview).toBe(false);
-    expect(track.duration).toBe(195);
+    expect(track.duration).toBe(200);
     expect(track.provider).toBe("audius");
     expect(catalog.isDownloadAllowed(track)).toBe(true);
   });
 
-  test("lists artists with songs only, SLANDER first, and drops the empty fan profile", async () => {
+  test("lists only the exact artist name, not lookalike fan profiles", async () => {
     const catalog = loadCatalog();
     const result = await catalog.searchCatalogPage(
       "slander - all you need to know"
     );
-    expect(result.artists.length).toBeGreaterThanOrEqual(2);
-    expect(result.artists[0].name).toBe("SLANDER");
+    expect(result.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
     expect(result.artists[0].provider).toBe("audius");
     expect(result.artists[0].trackCount).toBe(1);
-    expect(result.artists[1].name).toBe("SLAWDER");
-    expect(result.artists[1].trackCount).toBe(12);
-    const names = result.artists.map((artist) => artist.name);
-    expect(names).not.toContain("Slanderfan");
-    expect(names).not.toContain("Slade");
   });
 
-  test("a misspelled artist still finds the song and the artist", async () => {
+  test("a misspelled artist still finds the real song and the artist", async () => {
     const catalog = loadCatalog();
     const result = await catalog.searchCatalogPage(
       "slandar - all you need to know"
     );
     expect(result.items.map((track) => track.id)).toEqual([
-      "catalog-red-comet",
+      "catalog-genuine",
     ]);
-    expect(result.artists[0].name).toBe("SLANDER");
+    expect(result.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
+  });
+
+  test("an artist with no open songs returns a clear missing notice, not remixes", async () => {
+    mockState.audiusTracks = () => [
+      {
+        id: "drake-beat",
+        title: "God's Plan (Drake Type Beat)",
+        duration: 190,
+        play_count: 4000,
+        genre: "Hip-Hop",
+        artwork: {},
+        user: { name: "Drake x IDzeroNo", handle: "idzerono" },
+      },
+      {
+        id: "drake-remix",
+        title: "Drake - God's Plan (Remix)",
+        duration: 210,
+        play_count: 3500,
+        genre: "Hip-Hop",
+        artwork: {},
+        user: { name: "DJ Fan Uploads", handle: "fanuploads" },
+      },
+      {
+        id: "drake-remix-2",
+        title: "Drake - One Dance Remix",
+        duration: 200,
+        play_count: 2500,
+        genre: "Hip-Hop",
+        artwork: {},
+        user: { name: "Fan Two", handle: "fantwo" },
+      },
+      {
+        id: "drake-remix-3",
+        title: "Drake - Hotline Bling Cover",
+        duration: 205,
+        play_count: 2000,
+        genre: "Hip-Hop",
+        artwork: {},
+        user: { name: "Fan Three", handle: "fanthree" },
+      },
+      {
+        id: "drake-junk-title",
+        title: "Drake",
+        duration: 180,
+        play_count: 20,
+        genre: "Hip-Hop",
+        artwork: {},
+        user: { name: "Some Uploader", handle: "someuploader" },
+      },
+    ];
+    mockState.audiusUsers = () => [
+      audiusUser("Drake Campana", "drakecampana", 8),
+      audiusUser("Michael Drake", "michaeldrake", 6),
+      audiusUser("SLAWDER", "slawder666", 12),
+    ];
+    const catalog = loadCatalog();
+    const result = await catalog.searchCatalogPage("drake");
+    expect(result.items).toEqual([]);
+    expect(result.artists).toEqual([]);
+    expect(result.missingArtist).toBe("drake");
   });
 });
 
@@ -348,7 +413,7 @@ describe("Jamendo catalog when a client ID is set", () => {
       },
       {
         id: 102,
-        name: "Sunrise (locked remix)",
+        name: "Sunrise",
         artist_name: "Other Band",
         album_name: "Dawn",
         duration: 200,

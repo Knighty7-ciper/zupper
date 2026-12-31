@@ -1,6 +1,7 @@
 import {
   rankTracks,
   rankArtists,
+  filterSearchMatches,
   buildAudiusQueries,
   buildArtistQueries,
   buildLeaveOneOutQueries,
@@ -8,7 +9,7 @@ import {
 
 const API_BASE = "https://api.audius.co/v1";
 const APP_NAME = "Zupper";
-const CACHE_PREFIX = "zupper_music_v6_";
+const CACHE_PREFIX = "zupper_music_v7_";
 const SEARCH_CACHE_MS = 15 * 60 * 1000;
 const HOME_CACHE_MS = 45 * 60 * 1000;
 const ARCHIVE_SEARCH = "https://archive.org/advancedsearch.php";
@@ -622,7 +623,15 @@ export async function searchCatalogPage(query, options = {}) {
     Math.max(1, Number(options.pageSize) || DEFAULT_PAGE_SIZE)
   );
   if (clean.length < 2) {
-    return { items: [], artists: [], page, pageSize, total: 0, totalPages: 0 };
+    return {
+      items: [],
+      artists: [],
+      missingArtist: null,
+      page,
+      pageSize,
+      total: 0,
+      totalPages: 0,
+    };
   }
   const cacheKey = `search:${clean.toLowerCase()}`;
   const artistKey = `artists:${clean.toLowerCase()}`;
@@ -666,13 +675,17 @@ export async function searchCatalogPage(query, options = {}) {
 
   ranked = ranked || [];
   artists = artists || [];
+  // Drop remix and fan uploads that only put a famous name in the title.
+  const filtered = filterSearchMatches(ranked, artists, clean);
+  ranked = filtered.tracks;
   const total = ranked.length;
   const totalPages = total > 0 ? Math.ceil(total / pageSize) : 0;
   const safePage = totalPages ? Math.min(page, totalPages) : page;
   const start = (safePage - 1) * pageSize;
   return {
     items: total ? ranked.slice(start, start + pageSize) : [],
-    artists,
+    artists: filtered.artists,
+    missingArtist: filtered.missingArtist || null,
     page: safePage,
     pageSize,
     total,

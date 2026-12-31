@@ -266,12 +266,7 @@ function normalizeStoredRecord(record) {
   if (!next.fileName && next.title) {
     next.fileName = `${next.artist ? `${next.artist} - ` : ""}${next.title}.mp3`;
   }
-  if (
-    next.storage === "downloads" &&
-    !next.nativeUri &&
-    !next.nativePath &&
-    next.fileName
-  ) {
+  if (next.storage === "downloads" && !next.nativePath && next.fileName) {
     next.nativePath = `${DOWNLOADS_FOLDER}/${next.fileName}`;
   }
   return next;

@@ -97,7 +97,6 @@ function Player({ spotify }) {
   const [state, dispatch] = useStateValue();
   const { view, volume, likedTracks } = state;
 
-  const [hydrated, setHydrated] = useState(false);
   const [importing, setImporting] = useState(false);
   const [savingIds, setSavingIds] = useState({});
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
@@ -451,11 +450,9 @@ function Player({ spotify }) {
       .then((tracks) => {
         if (cancelled) return;
         dispatch({ type: "SET_LOCAL_TRACKS", tracks });
-        setHydrated(true);
       })
       .catch((error) => {
         if (cancelled) return;
-        setHydrated(true);
         notify(
           `Could not read your library: ${describeStorageError(error)}`,
           "error"
@@ -482,8 +479,15 @@ function Player({ spotify }) {
     let url = "";
     let path = "";
     let appData = false;
-    if (playable.storage === "downloads" && playable.nativeUri) {
-      url = playable.nativeUri;
+    if (playable.storage === "downloads") {
+      // Send the saved link and the Downloads path. After an app update the
+      // old content link can fail, so the native player falls back to the file.
+      url = playable.nativeUri || "";
+      path =
+        playable.nativePath ||
+        (playable.fileName
+          ? `Downloads/Zupper Music/${playable.fileName}`
+          : "");
     } else if (playable.storage === "native" && playable.nativePath) {
       path = playable.nativePath;
       appData = true;
@@ -1567,67 +1571,59 @@ function Player({ spotify }) {
         <div className="player__main">
           <Header onOpenSettings={() => setSettingsOpen(true)} />
           <div className="player__view">
-            {!hydrated ? (
-              <div className="viewLoading">
-                <span className="spinner" />
-                Loading library…
-              </div>
-            ) : (
-              <>
-                {view === "home" && (
-                  <Body
-                    onPlayDiscover={handlePlayDiscover}
-                    onPlaySpotifyTrack={handlePlaySpotifyTrack}
-                    onPlayLocal={handlePlayLocal}
-                    onPlayCatalog={handlePlayCatalog}
-                    onPlayTrack={handlePlayTrack}
-                    onDownloadCatalog={handleDownloadCatalog}
-                    onToggleLike={handleToggleLike}
-                    likedTracks={likedTracks}
-                    busyIds={savingIds}
-                    onImportLocal={openFilePicker}
-                    onNavigate={navigate}
-                    importing={importing}
-                  />
-                )}
-                {view === "search" && (
-                  <SearchView
-                    onPlayLocal={handlePlayLocal}
-                    onPlaySpotifyTrack={handlePlaySpotifyTrack}
-                    onPlayCatalog={handlePlayCatalog}
-                    onDownloadCatalog={handleDownloadCatalog}
-                    onToggleLike={handleToggleLike}
-                    likedTracks={likedTracks}
-                    busyIds={savingIds}
-                    onImportLocal={openFilePicker}
-                    onNavigate={navigate}
-                    importing={importing}
-                  />
-                )}
-                {view === "library" && (
-                  <LibraryView
-                    onPlayLocal={handlePlayLocal}
-                    onPlayTrack={handlePlayTrack}
-                    onToggleLike={handleToggleLike}
-                    likedTracks={likedTracks}
-                    busyIds={savingIds}
-                    onImportLocal={openFilePicker}
-                    onRemoveTrack={handleRemoveTrack}
-                    onNavigate={navigate}
-                    importing={importing}
-                  />
-                )}
-                {view === "playlist" && (
-                  <PlaylistView
-                    onPlayQueued={playFromQueue}
-                    onToggleLike={handleToggleLike}
-                    onNavigate={navigate}
-                    onDownloadCatalog={handleDownloadCatalog}
-                    busyIds={savingIds}
-                    likedTracks={likedTracks}
-                  />
-                )}
-              </>
+
+            {view === "home" && (
+              <Body
+                onPlayDiscover={handlePlayDiscover}
+                onPlaySpotifyTrack={handlePlaySpotifyTrack}
+                onPlayLocal={handlePlayLocal}
+                onPlayCatalog={handlePlayCatalog}
+                onPlayTrack={handlePlayTrack}
+                onDownloadCatalog={handleDownloadCatalog}
+                onToggleLike={handleToggleLike}
+                likedTracks={likedTracks}
+                busyIds={savingIds}
+                onImportLocal={openFilePicker}
+                onNavigate={navigate}
+                importing={importing}
+              />
+            )}
+            {view === "search" && (
+              <SearchView
+                onPlayLocal={handlePlayLocal}
+                onPlaySpotifyTrack={handlePlaySpotifyTrack}
+                onPlayCatalog={handlePlayCatalog}
+                onDownloadCatalog={handleDownloadCatalog}
+                onToggleLike={handleToggleLike}
+                likedTracks={likedTracks}
+                busyIds={savingIds}
+                onImportLocal={openFilePicker}
+                onNavigate={navigate}
+                importing={importing}
+              />
+            )}
+            {view === "library" && (
+              <LibraryView
+                onPlayLocal={handlePlayLocal}
+                onPlayTrack={handlePlayTrack}
+                onToggleLike={handleToggleLike}
+                likedTracks={likedTracks}
+                busyIds={savingIds}
+                onImportLocal={openFilePicker}
+                onRemoveTrack={handleRemoveTrack}
+                onNavigate={navigate}
+                importing={importing}
+              />
+            )}
+            {view === "playlist" && (
+              <PlaylistView
+                onPlayQueued={playFromQueue}
+                onToggleLike={handleToggleLike}
+                onNavigate={navigate}
+                onDownloadCatalog={handleDownloadCatalog}
+                busyIds={savingIds}
+                likedTracks={likedTracks}
+              />
             )}
           </div>
         </div>

@@ -6,10 +6,12 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
+import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
@@ -25,8 +27,10 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLConnection;
@@ -454,30 +458,8 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
         }
 
         try {
-            MediaPlayer mp = new MediaPlayer();
+            MediaPlayer mp = createPlayerFor(item);
             player = mp;
-            mp.setAudioAttributes(audioAttributes);
-            if (retryingCurrent) {
-                // The saved MediaStore link can go stale after an app update.
-                // Try the Downloads file itself before giving up.
-                File file = resolveDownloadFile(item);
-                if (file == null || !file.exists()) {
-                    throw new java.io.IOException("The audio file is missing on this device.");
-                }
-                mp.setDataSource(file.getAbsolutePath());
-            } else if (item.url != null && item.url.startsWith("http")) {
-                mp.setDataSource(item.url);
-            } else if (item.url != null && item.url.startsWith("content://")) {
-                mp.setDataSource(this, Uri.parse(item.url));
-            } else if (item.url != null && item.url.startsWith("file://")) {
-                mp.setDataSource(Uri.parse(item.url).getPath());
-            } else {
-                File file = resolveFile(item);
-                if (file == null || !file.exists()) {
-                    throw new java.io.IOException("The audio file is missing on this device.");
-                }
-                mp.setDataSource(file.getAbsolutePath());
-            }
             mp.setOnPreparedListener(mediaPlayer -> {
                 if (player != mediaPlayer) return;
                 prepared = true;
@@ -494,24 +476,25 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
                 if (player != mediaPlayer) return;
                 handleCompletion();
             });
+            final boolean retryingNow = retryingCurrent;
             mp.setOnErrorListener((mediaPlayer, what, extra) -> {
                 if (player != mediaPlayer) return true;
                 playing = false;
                 prepared = false;
                 handler.removeCallbacks(progressTicker);
-                if (
-                    !retryingCurrent &&
-                    !item.appData &&
-                    item.url != null &&
-                    !item.url.isEmpty() &&
-                    !item.url.startsWith("http") &&
-                    resolveDownloadFile(item) != null
-                ) {
+                boolean stream = item.url != null && item.url.startsWith("http");
+                if (!retryingNow && !stream) {
+                    // A saved link can fail on the first prepare after an app
+                    // update. Try the file in Downloads and MediaStore once.
                     retryingCurrent = true;
                     playIndexInternal(index, autoPlay);
                     return true;
                 }
-                emitError("This song could not be played. Check your connection and try again.");
+                emitError(
+                    stream
+                        ? "This song could not be played. Check your connection and try again."
+                        : "This downloaded song could not be opened. Download it again from the song menu."
+                );
                 updateSession();
                 updateNotification();
                 emitState();
@@ -522,15 +505,173 @@ public class ZupperMediaService extends Service implements AudioManager.OnAudioF
             playing = false;
             prepared = false;
             player = null;
+            boolean stream = item.url != null && item.url.startsWith("http");
             emitError(
-                error.getMessage() != null
-                    ? error.getMessage()
-                    : "This song could not be played."
+                stream
+                    ? "This song could not be played. Check your connection and try again."
+                    : "This downloaded song could not be opened. Download it again from the song menu."
             );
+            updateSession();
+            updateNotification();
+            emitState();
         }
         updateSession();
         updateNotification();
         emitState();
+    }
+
+    private MediaPlayer newPlayer() {
+        MediaPlayer mp = new MediaPlayer();
+        mp.setAudioAttributes(audioAttributes);
+        return mp;
+    }
+
+    private File downloadFileFor(Item item) {
+        if (item == null) return null;
+        File file = resolveDownloadFile(item);
+        if (file != null && file.exists() && file.isFile()) return file;
+        String url = item.url == null ? "" : item.url;
+        if (url.startsWith("file://")) {
+            try {
+                File direct = new File(Uri.parse(url).getPath());
+                if (direct.exists() && direct.isFile()) return direct;
+            } catch (Exception ignored) {
+                // Try the next place.
+            }
+        }
+        return null;
+    }
+
+    private String fileNameFor(Item item) {
+        if (item == null) return "";
+        if (item.path != null && !item.path.isEmpty()) {
+            String path = item.path.startsWith("file://")
+                ? Uri.parse(item.path).getPath()
+                : item.path;
+            if (path != null) {
+                int slash = path.lastIndexOf('/');
+                String name = slash >= 0 ? path.substring(slash + 1) : path;
+                if (!name.isEmpty()) return name;
+            }
+        }
+        String url = item.url == null ? "" : item.url;
+        if (url.startsWith("content://")) {
+            try (
+                Cursor cursor = getContentResolver().query(
+                    Uri.parse(url),
+                    new String[] { MediaStore.MediaColumns.DISPLAY_NAME },
+                    null,
+                    null,
+                    null
+                )
+            ) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    String name = cursor.getString(0);
+                    if (name != null && !name.isEmpty()) return name;
+                }
+            } catch (Exception ignored) {
+                // The stale link can no longer be read. Use the saved path.
+            }
+        }
+        return "";
+    }
+
+    private Uri findAudioByName(String name) {
+        if (name == null || name.isEmpty()) return null;
+        Uri collection = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+            ? MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            : MediaStore.Files.getContentUri("external");
+        try (
+            Cursor cursor = getContentResolver().query(
+                collection,
+                new String[] { MediaStore.MediaColumns._ID },
+                MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                new String[] { name },
+                null
+            )
+        ) {
+            if (cursor != null && cursor.moveToFirst()) {
+                return ContentUris.withAppendedId(collection, cursor.getLong(0));
+            }
+        } catch (Exception ignored) {
+            // MediaStore lookup is best-effort.
+        }
+        return null;
+    }
+
+    /**
+     * Builds a player from the first source that works. A download can be
+     * opened by its Downloads file, its saved content link, or its name in
+     * MediaStore. Old content links stop working after some app updates.
+     */
+    private MediaPlayer createPlayerFor(Item item) throws IOException {
+        String url = item.url == null ? "" : item.url;
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+            MediaPlayer mp = newPlayer();
+            try {
+                mp.setDataSource(url);
+                return mp;
+            } catch (Exception error) {
+                mp.release();
+                throw new IOException("This song could not be played.", error);
+            }
+        }
+        if (item.appData) {
+            File file = resolveFile(item);
+            if (file != null && file.exists()) {
+                MediaPlayer mp = newPlayer();
+                try {
+                    mp.setDataSource(file.getAbsolutePath());
+                    return mp;
+                } catch (Exception ignored) {
+                    mp.release();
+                }
+            }
+        }
+        File download = downloadFileFor(item);
+        if (download != null) {
+            MediaPlayer mp = newPlayer();
+            try {
+                mp.setDataSource(download.getAbsolutePath());
+                return mp;
+            } catch (Exception ignored) {
+                mp.release();
+            }
+        }
+        if (!retryingCurrent && url.startsWith("content://")) {
+            MediaPlayer mp = newPlayer();
+            try {
+                mp.setDataSource(this, Uri.parse(url));
+                return mp;
+            } catch (Exception ignored) {
+                mp.release();
+            }
+        }
+        String name = fileNameFor(item);
+        if (!name.isEmpty()) {
+            Uri mediaUri = findAudioByName(name);
+            if (mediaUri != null) {
+                MediaPlayer mp = newPlayer();
+                try {
+                    mp.setDataSource(this, mediaUri);
+                    return mp;
+                } catch (Exception ignored) {
+                    mp.release();
+                }
+            }
+        }
+        if (!url.isEmpty() && !url.startsWith("content://")) {
+            MediaPlayer mp = newPlayer();
+            try {
+                mp.setDataSource(
+                    url.startsWith("file://") ? Uri.parse(url).getPath() : url
+                );
+                return mp;
+            } catch (Exception ignored) {
+                mp.release();
+            }
+        }
+        throw new IOException("This downloaded song could not be opened.");
     }
 
     private File resolveFile(Item item) {

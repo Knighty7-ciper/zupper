@@ -10,20 +10,23 @@ function variantFor(seed) {
 
 function CoverArt({ src, alt = "", className = "", seed = "zupper", lazy = true }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setFailed(false);
+    setLoaded(false);
   }, [src]);
 
   if (src && !failed) {
     return (
       <img
-        className={`coverArt ${className}`}
+        className={`coverArt ${loaded ? "is-loaded" : "is-loading"} ${className}`}
         src={src}
         alt={alt}
         loading={lazy ? "lazy" : "eager"}
         decoding="async"
         draggable="false"
+        onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
       />
     );

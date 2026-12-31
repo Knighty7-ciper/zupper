@@ -237,12 +237,17 @@
 }
 
 /* Shared view layout */
-.view {
+.view,
+.player__view .body {
   width: 100%;
   max-width: var(--z-content-max);
   margin: 0 auto;
   padding-bottom: 34px;
-  animation: viewIn 380ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  animation: viewIn 360ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.player__view .body {
+  animation-duration: 420ms;
 }
 
 @keyframes viewIn {

@@ -5,9 +5,9 @@
   flex-shrink: 0;
   gap: 18px;
   /* Keep the header aligned with the centred content on very wide screens. */
-  padding: calc(9px + var(--z-safe-top))
+  padding: calc(2px + var(--z-safe-top))
     max(var(--z-gutter), calc((100% - var(--z-content-max)) / 2))
-    clamp(8px, 1.1vw, 14px);
+    clamp(5px, 0.8vw, 9px);
 }
 
 .header__brandMobile {
@@ -168,7 +168,7 @@
 @media (max-width: 900px) {
   .header {
     gap: 10px;
-    padding: calc(7px + var(--z-safe-top)) var(--z-gutter) 9px;
+    padding: calc(2px + var(--z-safe-top)) var(--z-gutter) 6px;
   }
 
   /* 16px stops iOS Safari from zooming the page when search gets focus. */
@@ -203,8 +203,8 @@
 
 @media (max-width: 600px) {
   .header {
-    padding-top: calc(6px + var(--z-safe-top));
-    padding-bottom: 8px;
+    padding-top: calc(2px + var(--z-safe-top));
+    padding-bottom: 6px;
   }
 
   .header__connectFull {
@@ -233,8 +233,8 @@
 
 @media (max-height: 540px) and (max-width: 1000px) {
   .header {
-    padding-top: calc(4px + var(--z-safe-top));
-    padding-bottom: 5px;
+    padding-top: calc(1px + var(--z-safe-top));
+    padding-bottom: 4px;
   }
 
   .header__left {

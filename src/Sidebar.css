@@ -3,14 +3,14 @@
   flex-direction: column;
   flex-shrink: 0;
   width: clamp(232px, 15vw, 272px);
-  padding: 22px 14px 0;
+  padding: 7px 14px 0;
   overflow: hidden;
   border-right: 1px solid var(--z-border);
   background: linear-gradient(180deg, #0b0b11 0%, #07070b 100%);
 }
 
 .sidebar__brand {
-  padding: 2px 10px 22px;
+  padding: 2px 10px 18px;
 }
 
 .sidebar__nav {
