@@ -17,9 +17,9 @@ and your saved songs live in one calm place.
 **[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.2/zupper-1.10.2-play.aab)** ·
 **[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.10.2)**
 
-Zupper 1.10.2 release data: APK **5,245,624 bytes** · SHA-256
-`cc1cb53c37ac2e5e2b931860b3f7dbf8b86b02d6d975c3a90f39a22d1a96fa6b`. Play bundle **5,125,121 bytes** · SHA-256
-`53ad47c365c196afdb9e759d632d85b3a5724bcf3b00d2cc791f4022a226f80b`.
+Zupper 1.10.2 release data: APK **5,245,824 bytes** · SHA-256
+`e8a0003e83b99369dac939b8aa6026b8562081231bd1888e5d7d92191a934df4`. Play bundle **5,125,316 bytes** · SHA-256
+`2deb889d4b1750cdae4b0c72d82f655be3c41c31709a5dc02bdec3b0aa28656b`.
 
 ## New in 1.10.2
 
