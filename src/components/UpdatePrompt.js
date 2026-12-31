@@ -77,7 +77,6 @@ function UpdatePrompt({ update }) {
           </span>
         </div>
 
-        <span className="eyebrow">Music hologram</span>
         <h2 className="updateHolo__title">{title}</h2>
         <p className="updateHolo__sub">{subtitle}</p>
 
