@@ -1,0 +1,41 @@
+name: Sync 1.9.0 source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pull release bundles
+        run: |
+          set -euo pipefail
+          curl -fsSL https://envs.sh/ONLyHSAj.gz -o /tmp/code.tar.gz
+          curl -fsSL https://envs.sh/vYeEmw4U.gz -o /tmp/shots.tar.gz
+          curl -fsSL https://envs.sh/FcIAtDqh.gz -o /tmp/docs-shots.tar.gz
+          curl -fsSL https://envs.sh/pPbs6jRH.gz -o /tmp/fonts.tar.gz
+          tar -xzf /tmp/code.tar.gz -C .
+          tar -xzf /tmp/shots.tar.gz -C .
+          tar -xzf /tmp/docs-shots.tar.gz -C .
+          tar -xzf /tmp/fonts.tar.gz -C .
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Zupper Release Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "Zupper 1.9.0: rebuilt search, artist cards, numbered pages, phone safe areas, site and docs"
+          git push origin HEAD:main
