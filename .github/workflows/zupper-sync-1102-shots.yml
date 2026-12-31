@@ -1,0 +1,42 @@
+name: Temp sync screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pull screenshots bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL https://envs.sh/EnYtG9Qp.gz -o /tmp/shots.tar.gz
+          tar -xzf /tmp/shots.tar.gz -C .
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git rm -q --ignore-unmatch \
+            site/public/shots/search-1.10-desktop.webp \
+            site/public/shots/nowplaying-1.10-desktop.webp \
+            site/public/shots/search-1.9-phone.webp \
+            site/public/shots/search-1.9-desktop.webp \
+            docs/shots/search-1.10-desktop.png \
+            docs/shots/nowplaying-1.10-desktop.png \
+            docs/shots/search-1.9-phone.png \
+            docs/shots/search-1.9-desktop.png
+          git config user.name "Zupper Release Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Replace wrong-artist screenshots on site, docs and README"
+            git push origin HEAD:main
+          fi
