@@ -1074,27 +1074,3 @@
 .searchError .searchEmptyLine {
   margin: 0;
 }
-
-.searchNote {
-  max-width: 560px;
-  padding: 18px 20px;
-  border: 1px solid var(--z-line);
-  border-radius: 16px;
-  background: var(--z-surface);
-}
-
-.searchNote .searchEmptyLine {
-  margin: 0 0 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--z-ink);
-  font-size: 14px;
-}
-
-.searchNote__hint {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--z-muted);
-}

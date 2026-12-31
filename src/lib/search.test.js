@@ -402,7 +402,7 @@ describe("honest artist matches", () => {
     ).toBe(false);
   });
 
-  test("structured search drops mashup uploads and reports a missing artist", () => {
+  test("structured search prefers the artist's own song and falls back to related uploads", () => {
     const tracks = [
       {
         id: "mashup",
@@ -424,19 +424,17 @@ describe("honest artist matches", () => {
     const kept = filterSearchMatches(tracks, artists, "slander - all you need to know");
     expect(kept.tracks.map((track) => track.id)).toEqual(["genuine"]);
     expect(kept.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
-    expect(kept.missingArtist).toBeNull();
 
-    const missing = filterSearchMatches(
+    const fallback = filterSearchMatches(
       [tracks[0]],
       artists,
       "slander - all you need to know"
     );
-    expect(missing.tracks).toEqual([]);
-    expect(missing.missingArtist).toBe("slander");
-    expect(missing.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
+    expect(fallback.tracks.map((track) => track.id)).toEqual(["mashup"]);
+    expect(fallback.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
   });
 
-  test("plain artist search does not return remixes or lookalike profiles", () => {
+  test("plain artist search keeps full songs when no owned songs exist, without lookalike profiles", () => {
     const tracks = [
       {
         id: "beat",
@@ -480,9 +478,24 @@ describe("honest artist matches", () => {
       { id: "a2", name: "Michael Drake", trackCount: 6 },
     ];
     const result = filterSearchMatches(tracks, artists, "drake");
-    expect(result.tracks).toEqual([]);
+    expect(result.tracks.map((track) => track.id)).toEqual([
+      "beat",
+      "remix-1",
+      "remix-2",
+      "remix-3",
+      "remix-4",
+      "junk-title",
+    ]);
     expect(result.artists).toEqual([]);
-    expect(result.missingArtist).toBe("drake");
+  });
+
+  test("a mood or genre search keeps every matching song", () => {
+    const tracks = [
+      { id: "c1", artist: "Chillhop Music", title: "Chill Pill" },
+      { id: "c2", artist: "Other Artist", title: "Chill Night" },
+    ];
+    const result = filterSearchMatches(tracks, [], "chill");
+    expect(result.tracks.map((track) => track.id)).toEqual(["c1", "c2"]);
   });
 
   test("a real artist keeps all of their own songs", () => {
@@ -502,7 +515,6 @@ describe("honest artist matches", () => {
     ];
     const result = filterSearchMatches(tracks, [], "mikhail milchakov");
     expect(result.tracks.map((track) => track.id)).toEqual(["m1", "m2"]);
-    expect(result.missingArtist).toBeNull();
   });
 
   test("a title search keeps the exact-title song and a same-name artist's own track", () => {
@@ -529,7 +541,6 @@ describe("honest artist matches", () => {
       "choice-band",
       "mikhail",
     ]);
-    expect(result.missingArtist).toBeNull();
   });
 
   test("artist cards keep the exact name and drop lookalikes and empty profiles", () => {

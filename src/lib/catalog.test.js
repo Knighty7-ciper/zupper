@@ -146,7 +146,6 @@ describe("searchCatalogPage pagination", () => {
     expect(result).toEqual({
       items: [],
       artists: [],
-      missingArtist: null,
       page: 1,
       pageSize: 20,
       total: 0,
@@ -246,7 +245,6 @@ describe("'slander - all you need to know' search", () => {
       "catalog-genuine",
     ]);
     expect(result.total).toBe(1);
-    expect(result.missingArtist).toBeNull();
     const track = result.items[0];
     expect(track.preview).toBe(false);
     expect(track.duration).toBe(200);
@@ -275,7 +273,7 @@ describe("'slander - all you need to know' search", () => {
     expect(result.artists.map((artist) => artist.name)).toEqual(["SLANDER"]);
   });
 
-  test("an artist with no open songs returns a clear missing notice, not remixes", async () => {
+  test("an artist with no owned songs still gets full songs and no lookalike artist cards", async () => {
     mockState.audiusTracks = () => [
       {
         id: "drake-beat",
@@ -330,9 +328,9 @@ describe("'slander - all you need to know' search", () => {
     ];
     const catalog = loadCatalog();
     const result = await catalog.searchCatalogPage("drake");
-    expect(result.items).toEqual([]);
+    expect(result.items.map((track) => track.id)).toContain("catalog-drake-remix");
+    expect(result.total).toBe(5);
     expect(result.artists).toEqual([]);
-    expect(result.missingArtist).toBe("drake");
   });
 });
 

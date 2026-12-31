@@ -626,7 +626,6 @@ export async function searchCatalogPage(query, options = {}) {
     return {
       items: [],
       artists: [],
-      missingArtist: null,
       page,
       pageSize,
       total: 0,
@@ -675,7 +674,8 @@ export async function searchCatalogPage(query, options = {}) {
 
   ranked = ranked || [];
   artists = artists || [];
-  // Drop remix and fan uploads that only put a famous name in the title.
+  // Prefer the artist's own songs. When there are none, keep the ranked
+  // results from all sources so searches still return full songs.
   const filtered = filterSearchMatches(ranked, artists, clean);
   ranked = filtered.tracks;
   const total = ranked.length;
@@ -685,7 +685,6 @@ export async function searchCatalogPage(query, options = {}) {
   return {
     items: total ? ranked.slice(start, start + pageSize) : [],
     artists: filtered.artists,
-    missingArtist: filtered.missingArtist || null,
     page: safePage,
     pageSize,
     total,

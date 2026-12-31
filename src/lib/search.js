@@ -402,6 +402,9 @@ export function rankTracks(tracks, query, options = {}) {
     // A full song wins a close call against a short preview.
     if (track.preview) score -= 12;
 
+    // Type beats are backing tracks, not songs. Keep them but rank them low.
+    if (/\btype ?beat\b/i.test(String(track.title || ""))) score -= 250;
+
     ranked.push({ track, score });
   });
 
@@ -681,118 +684,47 @@ export function filterArtistCards(artists, query, options = {}) {
 }
 
 /**
- * Filters a ranked search page so a famous artist name never pulls in
- * unrelated remixes, beats or covers. Returns songs, artist cards and the
- * artist name when the open catalogs have no full songs for that artist.
+ * Keeps a search page useful. When the catalogs have songs owned by the artist
+ * the user typed, only those songs stay (plus an exact-title song when the
+ * artist has just one). When there are no owned songs, the ranked matches
+ * stay, so a search for a popular artist still shows full songs that mention
+ * the artist instead of an empty page.
  */
 export function filterSearchMatches(tracks, artists, query) {
   const list = Array.isArray(tracks) ? tracks.filter(Boolean) : [];
   const artistList = Array.isArray(artists) ? artists.filter(Boolean) : [];
   const raw = String(query || "").replace(/\s+/g, " ").trim();
-  if (!raw) return { tracks: [], artists: artistList, missingArtist: null };
+  if (!raw) return { tracks: [], artists: artistList };
 
   const parts = queryParts(raw);
   const norm = normalizeText(raw);
   const artistRaw = parts ? parts.artist : artistHint(raw);
   const artistNorm = normalizeText(artistRaw);
-  const strict = Boolean(parts);
+  const exactArtistInTracks = list.some(
+    (track) => normalizeText(track.artist) === artistNorm
+  );
+  const own = list.filter((track) =>
+    artistOwnsTrack(track, artistRaw, !exactArtistInTracks)
+  );
+
   let kept = list;
-  let missingArtist = null;
-  let artistIntent = false;
-
-  if (parts) {
-    const exactOwned = list.some(
-      (track) => normalizeText(track.artist) === artistNorm
-    );
-    kept = list.filter((track) =>
-      artistOwnsTrack(track, parts.artist, !exactOwned)
-    );
-    artistIntent = true;
-    if (!kept.length) missingArtist = parts.artist;
-  } else {
-    const exactArtistInTracks = list.some(
-      (track) => normalizeText(track.artist) === norm
-    );
-    const own = list.filter((track) =>
-      artistOwnsTrack(track, raw, !exactArtistInTracks)
-    );
-    const exactTitles = list.filter(
-      (track) => normalizeText(track.title) === norm
-    );
-    const titlePrefixCount = list.filter((track) => {
-      const title = normalizeText(track.title);
-      return title.startsWith(norm + " ");
-    }).length;
-    const artistPrefixCount = list.filter((track) => {
-      const artist = normalizeText(track.artist);
-      return artist.startsWith(norm + " ") && !REMIX_UPLOAD.test(track.title || "");
-    }).length;
-    const exactArtistCard = artistList.some(
-      (artist) => normalizeText(artist.name) === norm
-    );
-    const nearArtistCard = artistList.some((artist) =>
-      nearWholeName(artist.name, raw)
-    );
-    const wordCount = tokenList(raw).length;
-    const mood = MOOD_WORDS.has(norm);
-    const artistSignal =
-      artistPrefixCount >= 1 ||
-      (!mood && (exactArtistCard || nearArtistCard));
-
-    const referencedByMention =
-      exactTitles.length > 0 &&
-      exactTitles.some((track) => {
-        const name = normalizeText(artistHead(track.artist));
-        const nameWords = name.split(" ").filter((word) => word.length >= 4);
-        if (!nameWords.length) return false;
-        return list.some((other) => {
-          if (exactTitles.includes(other)) return false;
-          const title = normalizeText(other.title);
-          return title.includes(name) || compactText(title).includes(compactText(name));
-        });
+  if (!MOOD_WORDS.has(norm) && own.length >= 1) {
+    kept = own.slice();
+    if (!parts && own.length === 1) {
+      list.forEach((track) => {
+        if (normalizeText(track.title) === norm && !kept.includes(track)) {
+          kept.push(track);
+        }
       });
-
-    if (own.length >= 1) {
-      kept = own.slice();
-      if (own.length === 1) {
-        exactTitles.forEach((track) => {
-          if (!kept.includes(track)) kept.push(track);
-        });
-      }
-      artistIntent = true;
-    } else if (exactTitles.length > 0) {
-      const smallExact =
-        exactTitles.length <= 3 || (wordCount <= 2 && exactTitles.length <= 4);
-      const titleQuery =
-        !mood &&
-        smallExact &&
-        titlePrefixCount >= 3 &&
-        !referencedByMention;
-      if (titleQuery) {
-        kept = [];
-        missingArtist = raw;
-        artistIntent = true;
-      } else if (mood) {
-        // A mood or genre word should keep all its songs.
-        kept = list;
-      } else {
-        // Show the real title matches, not uploads that only mention the name.
-        kept = exactTitles;
-      }
-    } else if (!mood && wordCount >= 2 && wordCount <= 4 && titlePrefixCount >= 2) {
-      kept = [];
-      missingArtist = raw;
-      artistIntent = true;
-    } else if (wordCount === 1 && artistSignal && titlePrefixCount === 0) {
-      kept = [];
-      missingArtist = raw;
-      artistIntent = true;
     }
   }
 
   const cards = filterArtistCards(artistList, artistRaw, {
-    strict: strict || artistIntent || Boolean(missingArtist),
+    strict:
+      Boolean(parts) ||
+      own.length > 0 ||
+      (!MOOD_WORDS.has(norm) && tokenList(raw).length <= 4),
   });
-  return { tracks: kept, artists: cards, missingArtist };
+  return { tracks: kept, artists: cards };
 }
 
