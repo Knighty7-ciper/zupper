@@ -13,15 +13,15 @@ and your saved songs live in one calm place.
 **[Privacy policy](docs/privacy-policy.md)** ·
 **[Play Store pack](docs/PLAY_STORE.md)**
 
-**[Download Zupper 1.11.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.11.0/zupper-1.11.0.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.11.0/zupper-1.11.0-play.aab)** ·
-**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.11.0)**
+**[Download Zupper 1.12.1 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.12.1/zupper-1.12.1.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.12.1/zupper-1.12.1-play.aab)** ·
+**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.12.1)**
 
-Zupper 1.11.0 release data: APK **5,258,100 bytes** · SHA-256
-`cb3e18a3c1b9ea3a786260ff7d4a62756ad88fa7c076d1d089885494a768b7aa`. Play bundle **5,137,629 bytes** · SHA-256
-`98edcf500d4cb64881d2e9196ffed9fc88be61b9a348780ccef58c5724533277`.
+Zupper 1.12.1 release data: APK **5,239,320 bytes** · SHA-256
+`367b2ac225535feabf282af3f42e63b913fe9d851e5243d14860792c154c44f9`. Play bundle **5,118,845 bytes** · SHA-256
+`e0ead8f2c84066d65c3a52b13087cee89a0822f515a7585e11daa334e0d3c6e7`.
 
-## New in 1.11.0
+## New in 1.12.1
 
 - **Old downloads play again after an update.** Android playback tries the saved
   Downloads file, the saved link, then the file name in MediaStore. A missing
@@ -349,7 +349,7 @@ device; Settings can clear the lyric cache or turn lyrics off.
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
    matching version in `package.json`, `package-lock.json` and
    `src/lib/appUpdate.js`).
-2. Commit and push to `main`, or push a tag such as `v1.11.0`.
+2. Commit and push to `main`, or push a tag such as `v1.12.1`.
 3. Run the **Publish Android release** workflow with the version number. It
    builds the web app, syncs Capacitor, runs
    `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play
