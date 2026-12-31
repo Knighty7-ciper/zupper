@@ -1,0 +1,37 @@
+name: Sync 1.8.0 files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch and apply bundles
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/a.tar.gz https://envs.sh/D3SJH5qB.gz
+          curl -fsSL -o /tmp/b.tar.gz https://envs.sh/WBnCP8SD.gz
+          curl -fsSL -o /tmp/c.tar.gz https://envs.sh/JRwJDOad.gz
+          ls -l /tmp/a.tar.gz /tmp/b.tar.gz /tmp/c.tar.gz
+          tar -xzf /tmp/a.tar.gz
+          tar -xzf /tmp/b.tar.gz
+          tar -xzf /tmp/c.tar.gz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A src public README.md package.json package-lock.json .env.example android/app/build.gradle docs
+          git status --short | head -80
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "chore: sync Zupper 1.8.0 source and docs"
+            git push origin HEAD:main
+          fi
