@@ -13,15 +13,40 @@ and your saved songs live in one calm place.
 **[Privacy policy](docs/privacy-policy.md)** ·
 **[Play Store pack](docs/PLAY_STORE.md)**
 
-**[Download Zupper 1.10.2 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.2/zupper-1.10.2.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.2/zupper-1.10.2-play.aab)** ·
-**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.10.2)**
+**[Download Zupper 1.11.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.11.0/zupper-1.11.0.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.11.0/zupper-1.11.0-play.aab)** ·
+**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.11.0)**
 
-Zupper 1.10.2 release data: APK **5,245,824 bytes** · SHA-256
-`e8a0003e83b99369dac939b8aa6026b8562081231bd1888e5d7d92191a934df4`. Play bundle **5,125,316 bytes** · SHA-256
-`2deb889d4b1750cdae4b0c72d82f655be3c41c31709a5dc02bdec3b0aa28656b`.
+Zupper 1.11.0 release data: APK **5,258,100 bytes** · SHA-256
+`cb3e18a3c1b9ea3a786260ff7d4a62756ad88fa7c076d1d089885494a768b7aa`. Play bundle **5,137,629 bytes** · SHA-256
+`98edcf500d4cb64881d2e9196ffed9fc88be61b9a348780ccef58c5724533277`.
 
-## New in 1.10.2
+## New in 1.11.0
+
+- **Old downloads play again after an update.** Android playback tries the saved
+  Downloads file, the saved link, then the file name in MediaStore. A missing
+  file shows a short plain message, never "set data source failed".
+- **Honest artist search.** Searches drop remixes, mashups, covers and type
+  beats that only put an artist name in the title. Artist cards stay only for a
+  real name match. When open catalogs have no full songs for an artist, for
+  example Drake or The Weeknd, the app says so and points to Spotify or local
+  files instead of showing random uploads.
+- **Lyrics that match the song.** LRCLIB results need the same artist and title,
+  with lyrics.ovh as a second free source and a new cache version. A song with
+  no lyrics now says "No lyrics found" instead of showing another artist's
+  words. The phone player is more compact, so lyrics show above the fold.
+- **Top bar at the top.** The logo, search box and page start sit at the top
+  edge on desktop and phone.
+- **No startup loading screen.** The web boot overlay is gone, the library
+  renders straight away, and the Android launch theme is plain ink with no
+  splash art.
+- **Smoother controls.** Tap feedback, cover fade-in, view and player entrance
+  animations, clearer lyric contrast and no long-press menus on buttons.
+- **Tests.** 44 automated Jest tests pass, including new cases for honest
+  artist search, lyric matching and the lyrics.ovh fallback. Run
+  `CI=true npm test -- --watchAll=false`.
+
+## In 1.10.2
 
 - **Extra open catalog enabled.** Release builds now include a worldwide
   catalog of Creative Commons music. Search, artist pages and Home pick its
@@ -324,7 +349,7 @@ device; Settings can clear the lyric cache or turn lyrics off.
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
    matching version in `package.json`, `package-lock.json` and
    `src/lib/appUpdate.js`).
-2. Commit and push to `main`, or push a tag such as `v1.10.2`.
+2. Commit and push to `main`, or push a tag such as `v1.11.0`.
 3. Run the **Publish Android release** workflow with the version number. It
    builds the web app, syncs Capacitor, runs
    `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play
