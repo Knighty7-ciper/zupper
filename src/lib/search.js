@@ -379,8 +379,10 @@ export function rankTracks(tracks, query, options = {}) {
     else if (titleText.startsWith(normalizedQuery)) score += 150;
     else if (phraseInTitle) score += 110;
 
-    if (artistText === normalizedQuery) score += 150;
-    else if (artistText.startsWith(normalizedQuery)) score += 80;
+    // A song by the artist the user typed must sit above a song that only
+    // has the artist name in its title (a remix, mashup or cover upload).
+    if (artistText === normalizedQuery) score += 300;
+    else if (artistText.startsWith(normalizedQuery)) score += 180;
     else if (phraseInArtist) score += 60;
 
     if (queryTokens.length <= 4 && coverage(queryTokens, fields.artist) === 1) {

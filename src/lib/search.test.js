@@ -196,6 +196,49 @@ describe("rankTracks", () => {
     expect(ids[0]).toBe("exact");
   });
 
+  test("an artist's own songs rank above songs that only name the artist in the title", () => {
+    const own = {
+      id: "own",
+      title: "Under The Influence",
+      artist: "Chris Brown",
+      album: "Indigo",
+      duration: 204,
+      playCount: 900,
+    };
+    const ownCollab = {
+      id: "own-collab",
+      title: "Go Crazy",
+      artist: "Chris Brown & Young Thug",
+      album: "Slime & B",
+      duration: 176,
+      playCount: 800,
+    };
+    const remixTitle = {
+      id: "remix-title",
+      title: "Chris Brown - Under The Influence (DJ Remix)",
+      artist: "DJ Mix",
+      album: "Remixes",
+      duration: 210,
+      playCount: 90000,
+    };
+    const titledAfterHim = {
+      id: "titled",
+      title: "Chris Brown",
+      artist: "Some Band",
+      album: "Names",
+      duration: 190,
+      playCount: 90000,
+    };
+    const ids = rankTracks(
+      [remixTitle, titledAfterHim, ownCollab, own],
+      "chris brown"
+    ).map((track) => track.id);
+    expect(ids[0]).toBe("own");
+    expect(ids.indexOf("own")).toBeLessThan(ids.indexOf("remix-title"));
+    expect(ids.indexOf("own-collab")).toBeLessThan(ids.indexOf("remix-title"));
+    expect(ids.indexOf("own")).toBeLessThan(ids.indexOf("titled"));
+  });
+
   test("higher play count breaks a tie", () => {
     const quiet = {
       id: "quiet",
