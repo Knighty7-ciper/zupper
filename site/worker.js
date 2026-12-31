@@ -1,6 +1,6 @@
-const RELEASE = "v1.10.1";
-const APK_URL = `https://github.com/Knighty7-ciper/zupper/releases/download/${RELEASE}/zupper-1.10.1.apk`;
-const AAB_URL = `https://github.com/Knighty7-ciper/zupper/releases/download/${RELEASE}/zupper-1.10.1-play.aab`;
+const RELEASE = "v1.10.2";
+const APK_URL = `https://github.com/Knighty7-ciper/zupper/releases/download/${RELEASE}/zupper-1.10.2.apk`;
+const AAB_URL = `https://github.com/Knighty7-ciper/zupper/releases/download/${RELEASE}/zupper-1.10.2-play.aab`;
 const REPO_URL = "https://github.com/Knighty7-ciper/zupper";
 
 function redirect(url) {

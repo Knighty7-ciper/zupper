@@ -41,6 +41,7 @@ function defaultState() {
     audiusTracks: () => [],
     audiusUsers: () => [],
     artistTracks: [],
+    jamendoTracks: () => [],
   };
 }
 
@@ -59,6 +60,10 @@ function installFetch() {
     if (/\/v1\/users\/[^/]+\/tracks/.test(url)) {
       return jsonResponse({ data: mockState.artistTracks });
     }
+    if (url.includes("api.jamendo.com/v3.0/tracks")) {
+      const query = parsed.searchParams.get("search") || "";
+      return jsonResponse({ results: mockState.jamendoTracks(query) });
+    }
     if (url.includes("archive.org/advancedsearch.php")) {
       return jsonResponse({ response: { docs: [] } });
     }
@@ -72,6 +77,7 @@ function loadCatalog() {
 
 beforeEach(() => {
   jest.resetModules();
+  delete process.env.REACT_APP_JAMENDO_CLIENT_ID;
   window.localStorage.clear();
   mockState = defaultState();
   installFetch();
@@ -318,5 +324,79 @@ describe("isDownloadAllowed", () => {
         downloadUrl: "https://example.com/file.mp3",
       })
     ).toBe(true);
+  });
+});
+
+describe("Jamendo catalog when a client ID is set", () => {
+  test("adds full Jamendo songs, keeps the client ID in the request and allows only permitted downloads", async () => {
+    process.env.REACT_APP_JAMENDO_CLIENT_ID = "test-client-id";
+    mockState.jamendoTracks = () => [
+      {
+        id: 101,
+        name: "Sunrise",
+        artist_name: "Indie Band",
+        album_name: "Dawn",
+        duration: 214,
+        audio: "https://prod-1.storage.jamendo.com/?trackid=101&format=mp32",
+        audiodownload:
+          "https://prod-1.storage.jamendo.com/?trackid=101&format=mp32&from=app",
+        audiodownload_allowed: true,
+        album_image: "https://img.jamendo.com/album.jpg",
+        license_ccurl: "https://creativecommons.org/licenses/by/4.0/",
+        shareurl: "https://www.jamendo.com/track/101",
+        musicinfo: { tags: { genres: ["Pop"] } },
+      },
+      {
+        id: 102,
+        name: "Sunrise (locked remix)",
+        artist_name: "Other Band",
+        album_name: "Dawn",
+        duration: 200,
+        audio: "https://prod-1.storage.jamendo.com/?trackid=102&format=mp32",
+        audiodownload: "",
+        audiodownload_allowed: false,
+        musicinfo: { tags: { genres: ["Dance"] } },
+      },
+      {
+        id: 103,
+        name: "Sunrise clip",
+        artist_name: "Clip Band",
+        duration: 20,
+        audio: "https://prod-1.storage.jamendo.com/?trackid=103&format=mp32",
+      },
+    ];
+    const catalog = loadCatalog();
+    expect(catalog.jamendoEnabled()).toBe(true);
+
+    const page = await catalog.searchCatalogPage("sunrise");
+    const jamendo = page.items.filter((track) => track.provider === "jamendo");
+    expect(jamendo).toHaveLength(2);
+    expect(jamendo.every((track) => track.preview === false)).toBe(true);
+    expect(jamendo.find((track) => track.id === "jamendo-101")).toMatchObject({
+      title: "Sunrise",
+      artist: "Indie Band",
+      duration: 214,
+      genre: "Pop",
+    });
+    expect(jamendo.find((track) => track.id === "jamendo-103")).toBeUndefined();
+
+    expect(
+      catalog.isDownloadAllowed(jamendo.find((track) => track.id === "jamendo-101"))
+    ).toBe(true);
+    expect(
+      catalog.isDownloadAllowed(jamendo.find((track) => track.id === "jamendo-102"))
+    ).toBe(false);
+
+    const jamendoCall = global.fetch.mock.calls
+      .map((call) => String(call[0]))
+      .find((url) => url.includes("api.jamendo.com"));
+    expect(jamendoCall).toContain("client_id=test-client-id");
+    expect(jamendoCall).toContain("include=musicinfo+licenses");
+    expect(jamendoCall).toContain("audioformat=mp32");
+  });
+
+  test("stays off without a client ID", () => {
+    const catalog = loadCatalog();
+    expect(catalog.jamendoEnabled()).toBe(false);
   });
 });

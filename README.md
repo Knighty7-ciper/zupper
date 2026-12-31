@@ -13,15 +13,28 @@ and your saved songs live in one calm place.
 **[Privacy policy](docs/privacy-policy.md)** ·
 **[Play Store pack](docs/PLAY_STORE.md)**
 
-**[Download Zupper 1.10.1 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.1/zupper-1.10.1.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.1/zupper-1.10.1-play.aab)** ·
-**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.10.1)**
+**[Download Zupper 1.10.2 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.2/zupper-1.10.2.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.2/zupper-1.10.2-play.aab)** ·
+**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.10.2)**
 
-Zupper 1.10.1 release data: APK **5,245,624 bytes** · SHA-256
+Zupper 1.10.2 release data: APK **5,245,624 bytes** · SHA-256
 `cc1cb53c37ac2e5e2b931860b3f7dbf8b86b02d6d975c3a90f39a22d1a96fa6b`. Play bundle **5,125,121 bytes** · SHA-256
 `53ad47c365c196afdb9e759d632d85b3a5724bcf3b00d2cc791f4022a226f80b`.
 
-## New in 1.10.1
+## New in 1.10.2
+
+- **Extra open catalog enabled.** Release builds now include a worldwide
+  catalog of Creative Commons music. Search, artist pages and Home pick its
+  songs up, and the download button appears only when the artist allows the
+  download. Clips under 40 seconds never show.
+- **Download check hardened.** A track counts as downloadable only when the
+  catalog marks the download as allowed; text values such as `true`, `1` and
+  `yes` all work.
+- **Search engine tests.** 31 automated Jest tests pass, including new cases
+  for this catalog: full-song filter, download permission and request fields.
+  Run `CI=true npm test -- --watchAll=false`.
+
+## In 1.10.1
 
 - **Artist songs rank higher.** A song by the artist you typed now ranks above
   remixes, mashups and uploads that only mention the artist in the title.
@@ -108,8 +121,9 @@ More screenshots are in [docs/shots](docs/shots) and on the
 - **Synced lyrics:** Open the full player and switch to the Lyrics tab. Lines
   move with the song and scroll to the current line. Lyrics come from the free
   LRCLIB catalog and are saved for offline use. Turn them off in Settings.
-- **More catalogs:** An optional extra catalog adds worldwide Creative
-  Commons songs with legal download links when configured (see setup below).
+- **More catalogs:** An extra open catalog adds worldwide Creative Commons
+  songs with legal download links. It is on in release builds (see setup
+  below for local builds).
 - **Full player:** Open the Now playing sheet from the footer artwork or the
   expand button. It has large artwork with a blurred backdrop, seek bar,
   shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume,
@@ -249,12 +263,14 @@ registered for your Spotify app (Android uses `com.zupper.music://callback`).
 Without a Client ID, every Spotify button stays hidden and the app never shows
 developer setup text.
 
-## Jamendo setup (optional catalog)
+## Jamendo catalog
 
-Zupper works without this key. Add it to get more worldwide Creative Commons
-songs and legal download links.
+Release builds have Jamendo on through the repository variable
+`JAMENDO_CLIENT_ID`. Local builds work without it, but they show only the
+other open catalogs. Add it to get more worldwide Creative Commons songs and
+legal download links.
 
-1. Create a free app at [developer.jamendo.com](https://developer.jamendo.com)
+1. Create a free app at [devportal.jamendo.com](https://devportal.jamendo.com)
    and copy its Client ID.
 2. Add to `.env.local`:
 
@@ -308,7 +324,7 @@ device; Settings can clear the lyric cache or turn lyrics off.
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
    matching version in `package.json`, `package-lock.json` and
    `src/lib/appUpdate.js`).
-2. Commit and push to `main`, or push a tag such as `v1.10.1`.
+2. Commit and push to `main`, or push a tag such as `v1.10.2`.
 3. Run the **Publish Android release** workflow with the version number. It
    builds the web app, syncs Capacitor, runs
    `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play

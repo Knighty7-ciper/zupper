@@ -410,6 +410,12 @@ async function searchArchive(query, maxItems = 9) {
 
 /* ------------------------------ Jamendo (Creative Commons tracks) ------- */
 
+function flagEnabled(value) {
+  if (value === true || value === 1) return true;
+  const text = String(value == null ? "" : value).trim().toLowerCase();
+  return text === "true" || text === "1" || text === "yes";
+}
+
 function normalizeJamendo(raw) {
   if (!raw) return null;
   const duration = Number(raw.duration) || 0;
@@ -437,7 +443,7 @@ function normalizeJamendo(raw) {
     duration: Math.round(duration),
     streamUrl,
     downloadUrl:
-      raw.audiodownload_allowed && raw.audiodownload
+      flagEnabled(raw.audiodownload_allowed) && textValue(raw.audiodownload)
         ? textValue(raw.audiodownload)
         : null,
     license: shortLicense(raw.license_ccurl) || "Creative Commons",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-export const APP_VERSION = "1.10.1";
+export const APP_VERSION = "1.10.2";
 
 const RELEASE_API =
   "https://api.github.com/repos/Knighty7-ciper/zupper/releases/latest";
