@@ -1,4 +1,4 @@
-# Zupper Play Store pack (v1.9.0)
+# Zupper Play Store pack (v1.10.0)
 
 Use this file to fill the Google Play Console listing. Replace the support email
 placeholder in the privacy policy before you publish.
@@ -31,7 +31,8 @@ placeholder in the privacy policy before you publish.
 > Find music from independent artists and open labels around the world. No ad
 > breaks, no account.
 >
-> • Open catalogs — search and play music from around the world.
+> • Open catalogs — search and play full songs from around the world.
+>   No previews.
 > • Browse by sound — 16 genres, from Afrobeats and Amapiano to Latin, K-Pop,
 >   Bollywood, jazz, gospel and lo-fi.
 > • Offline listening — download songs to Downloads/Zupper Music or add your
@@ -51,14 +52,15 @@ placeholder in the privacy policy before you publish.
 > Only download or save music you have the right to keep. Zupper does not
 > download Spotify audio.
 
-**What's new in 1.9.0:**
+**What's new in 1.10.0:**
 
-> Search is rebuilt. Artists and songs now sit in separate sections, small
-> spelling mistakes still find the right song, unrelated matches with one
-> shared word stay out, and results come 20 per page with numbered pages
-> instead of one 80-song wall. Phone layout is fixed so the header, player and
-> tabs sit clear of notches and gesture bars, and labels across the app are
-> shorter and clearer.
+> Full songs only, with no 30-second previews. Lyrics now load and follow
+> playback, the full player has a live visualizer, and the media notification
+> shows album art with proper controls. On the direct APK build, updates
+> download inside the app, install from an animated screen and restart without
+> losing songs, downloads, playlists or settings. The app is steadier too:
+> recovery screens replace black screens after a crash or a WebView restart,
+> and the top bar sits higher.
 
 ## Graphics checklist
 
@@ -140,21 +142,21 @@ placeholder in the privacy policy before you publish.
 - **Storage/media:** `READ_MEDIA_AUDIO` on Android 13+ and legacy storage
   permissions for saving downloads to `Downloads/Zupper Music`.
 
-## Release checklist for 1.9.0
+## Release checklist for 1.10.0
 
 1. Replace the support email placeholder in `docs/privacy-policy.md` and
    `docs/privacy.html` (`public/privacy.html`).
 2. Commit the docs, then enable GitHub Pages: repository Settings → Pages →
    source `Deploy from a branch`, folder `/docs`. Check the privacy URL opens
    in a private browser window.
-3. Run the **Publish Android release** workflow with version `1.9.0` (or the
+3. Run the **Publish Android release** workflow with version `1.10.0` (or the
    current version). It runs `./gradlew assembleGithubRelease bundlePlayRelease`
    and attaches both `zupper-<version>.apk` and `zupper-<version>-play.aab` to
    the GitHub release. To build locally instead:
    `cd android && ./gradlew assembleGithubRelease bundlePlayRelease`.
    The AAB is at
    `android/app/build/outputs/bundle/playRelease/app-play-release.aab`.
-4. Download `zupper-1.9.0-play.aab` from the release and upload it to Play
+4. Download `zupper-1.10.0-play.aab` from the release and upload it to Play
    Console → Internal testing first. Install from the Play link and test: Home
    sleeve hero, scenes, search, playback, download/offline, playlists, recently
    played, sleep timer, headphones, lock-screen controls and Android 13
@@ -162,7 +164,7 @@ placeholder in the privacy policy before you publish.
    no install-apps prompt on the Play build.
 5. Complete Store listing, App content (privacy policy, ads, content rating,
    data safety, target audience), then roll out to production.
-6. Keep the GitHub release APK (`zupper-1.9.0.apk`) for direct installs and
+6. Keep the GitHub release APK (`zupper-1.10.0.apk`) for direct installs and
    the in-app updater. It is signed with the same key as the AAB upload, so
    keep `android/app/zupper-update.keystore` stable.
 

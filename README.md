@@ -13,45 +13,58 @@ and your saved songs live in one calm place.
 **[Privacy policy](docs/privacy-policy.md)** ·
 **[Play Store pack](docs/PLAY_STORE.md)**
 
-**[Download Zupper 1.9.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.9.0/zupper-1.9.0.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.9.0/zupper-1.9.0-play.aab)** ·
-**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.9.0)**
+**[Download Zupper 1.10.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.0/zupper-1.10.0.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.10.0/zupper-1.10.0-play.aab)** ·
+**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.10.0)**
 
-Zupper 1.9.0 release data: APK **5,227,592 bytes** · SHA-256
-`aea7a9fe68bb17f48c90217a84b9975ebf1ae80292e023ec49658fbae76460e1`. Play bundle **5,107,107 bytes** · SHA-256
-`8061f98af848c3e8198049f26d6e328ca6ef332a19893694eadf381f9972bd33`.
+Zupper 1.10.0 release data: APK **5,245,560 bytes** · SHA-256
+`d25eb9c362abfdcb9716b4bccac5b383d9ec0e0800d2fbf2ac132e1247fa9cb6`. Play bundle **5,125,061 bytes** · SHA-256
+`191fcebb69aa37f21b732e8ceaa2c02b815b3d0d98e4d4b5cae6c9152f2259b5`.
 
-## New in 1.9.0
+## New in 1.10.0
 
-- **Search rebuilt around the song request.** Adopts
-  [Fuse.js](https://github.com/krisk/Fuse) (Apache-2.0) and wraps it in
-  music-aware ranking. Every useful word in a query must match the title,
-  artist or album, or the whole phrase must appear. Type
-  `slander - all you need to know` and unrelated songs that only share the
-  word “slander” stay out. Typos such as `slandr` or `slandar` still find the
-  right song.
-- **Artists are separate from songs.** Matching artists appear in their own
-  row above the songs. Tap a card to open that artist's songs, then step back
-  to all results. Like YouTube, but for music search.
-- **Numbered pages instead of an 80-song wall.** Songs are served 20 per page
-  from a ranked pool of up to 160 results, with page 1, 2, 3, 4…, Prev/Next
-  and a page counter. Changing page brings you back to the top.
-- **Phone layout fixed at the root.** Native safe-area insets are applied once,
-  so the header sits at the top, the tab bar sits at the bottom, backgrounds
-  reach every edge, and content stays clear of notches, camera cutouts and
-  gesture bars. No double padding.
-- **Clearer labels.** Status pills and hand-holding notes are gone from the
-  player, Settings, Home, Library and search. Shorter copy, same features.
-- **Public website.** A download and design site with search notes, phone and
-  desktop screenshots, direct APK and Play bundle links.
+- **Full songs only.** Search results and artist pages use complete songs. The
+  30-second preview catalog is gone, and clips under 40 seconds never show.
+  Open catalogs do not carry songs that need a licence from the major labels,
+  so a mainstream artist appears only when an open catalog hosts their songs.
+- **Search engine tests.** 28 automated Jest tests cover query splitting,
+  typos, `slander - all you need to know`, artist ranking, hidden empty artist
+  profiles, pagination, cache clear and download rules. Run
+  `CI=true npm test -- --watchAll=false`.
+- **Top bar moved up.** The search bar and logo sit closer to the top edge on
+  desktop and phone.
+- **"Get started" removed.** Home no longer has the onboarding block. It opens
+  straight on music.
+- **Lyrics fixed.** The lookup tries structured title and artist fields first,
+  cleans remix and "feat." text, and stops caching misses. Synced lines follow
+  playback.
+- **"Nothing playing" fixed after reload.** The native service snapshot now
+  includes title, artist, artwork and URL, and the queue is saved on the
+  device, so the footer and full player recover after a WebView reload or app
+  restart.
+- **Visualizer.** The full player shows a live spectrum strip that also reacts
+  to native background playback.
+- **Notification redesigned.** MediaStyle notification with album art, accent
+  colour and previous / play-pause / next controls.
+- **Updates install from the app.** The direct APK build downloads the new
+  version, shows an animated music-hologram overlay while the Android installer
+  opens, then restarts itself. Songs, downloads, playlists and settings stay in
+  place. The Play build has no installer.
+- **Steadier app.** A branded boot screen replaces the blank/black start, a
+  render error shows Reload and Fix options, a dead WebView renderer reopens
+  the app, the window background is ink instead of black, and a failed search
+  has a Try again button.
+- **Downloads after an update.** Stored songs from older versions are repaired
+  on load, and the native reader falls back to the file path or Downloads
+  lookup when a saved URI stops working.
 
 ## Screenshots
 
 | Home (desktop) | Search (desktop) |
 | --- | --- |
-| ![Zupper 1.9 Home](docs/shots/home-1.9-desktop.png) | ![Search for slander - all you need to know](docs/shots/search-1.9-desktop.png) |
-| **Artist view** | **Settings (desktop)** |
-| ![Artist view for SLANDER](docs/shots/artist-1.9-desktop.png) | ![Zupper 1.9 Settings](docs/shots/settings-1.9-desktop.png) |
+| ![Zupper 1.10 Home](docs/shots/home-1.10-desktop.png) | ![Search for slander - all you need to know](docs/shots/search-1.10-desktop.png) |
+| **Now playing** | **Settings (desktop)** |
+| ![Zupper 1.10 now playing with visualizer and lyrics](docs/shots/nowplaying-1.10-desktop.png) | ![Zupper Settings](docs/shots/settings-1.9-desktop.png) |
 
 | Home (phone) | Search (phone) | Settings (phone) |
 | --- | --- | --- |
@@ -62,8 +75,9 @@ More screenshots are in [docs/shots](docs/shots) and on the
 
 ## What Zupper does
 
-- **Open catalogs:** Search finds songs from around the world. Zupper plays
-  them in one list and does not name the upstream catalogs in the app.
+- **Open catalogs, full songs:** Search finds complete songs from open
+  catalogs around the world. Zupper plays them in one list, does not use
+  previews, and does not name the upstream catalogs in the app.
 - **Smart search:** Fuse.js fuzzy matching plus local ranking. A query is
   tried as written, then relaxed to its useful keywords, split into artist and
   title parts around “-”, “–” or “by”, and finally word-by-word when the
@@ -276,10 +290,13 @@ device; Settings can clear the lyric cache or turn lyrics off.
 ## Updates
 
 - **Web / PWA:** A new service worker shows a restart prompt. No re-download.
-- **Android:** The app reads the latest published release, compares versions,
-  downloads the APK to cache, checks the package name and version, then opens
-  the Android installer. The first time, Android asks for permission to install
-  updates; after that it is one tap.
+- **Android (direct APK):** The app reads the latest published release,
+  compares versions, downloads the APK to cache, checks the package name and
+  version, then shows an animated music-hologram screen and opens the Android
+  installer. After install the app restarts itself. Songs, downloads,
+  playlists and settings stay. The first time, Android asks for permission to
+  install updates; after that it is one tap. The Play build has no in-app
+  installer.
 - **iOS:** App Store handles updates for native builds. The web PWA updates as
   above.
 
@@ -288,7 +305,7 @@ device; Settings can clear the lyric cache or turn lyrics off.
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
    matching version in `package.json`, `package-lock.json` and
    `src/lib/appUpdate.js`).
-2. Commit and push to `main`, or push a tag such as `v1.9.0`.
+2. Commit and push to `main`, or push a tag such as `v1.10.0`.
 3. Run the **Publish Android release** workflow with the version number. It
    builds the web app, syncs Capacitor, runs
    `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play
