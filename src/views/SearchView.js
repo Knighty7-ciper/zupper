@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useStateValue } from "../StateProvider";
 import SongRow from "../SongRow";
 import TrackRow from "../TrackRow";
-import { accessUrl, openSpotifyAuth } from "../spotify";
+import { accessUrl, isSpotifyConfigured, openSpotifyAuth } from "../spotify";
 import { formatBytes, formatTime } from "../lib/media";
 import {
   CATALOG_GENRES,
@@ -383,6 +383,7 @@ function SearchView({
             )}
           </section>
 
+          {isSpotifyConfigured() && (
           <section className="searchSection">
             <div className="section__head">
               <div>
@@ -448,6 +449,7 @@ function SearchView({
               </div>
             )}
           </section>
+          )}
         </>
       )}
     </div>

@@ -7,16 +7,16 @@ import LibraryMusicIcon from "@material-ui/icons/LibraryMusic";
 import FolderOpenIcon from "@material-ui/icons/FolderOpen";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
 import FavoriteIcon from "@material-ui/icons/Favorite";
-import SystemUpdateAltIcon from "@material-ui/icons/SystemUpdateAlt";
+import SettingsIcon from "@material-ui/icons/Settings";
 import AddIcon from "@material-ui/icons/Add";
 import QueueMusicIcon from "@material-ui/icons/QueueMusic";
 import { useStateValue } from "./StateProvider";
-import { accessUrl, openSpotifyAuth } from "./spotify";
+import { accessUrl, isSpotifyConfigured, openSpotifyAuth } from "./spotify";
 import { newPlaylistId } from "./lib/playlists";
 import { formatBytes } from "./lib/media";
 import "./Sidebar.css";
 
-function Sidebar({ onLogout, onCheckUpdates }) {
+function Sidebar({ onLogout, onOpenSettings }) {
   const [
     {
       view,
@@ -150,7 +150,9 @@ function Sidebar({ onLogout, onCheckUpdates }) {
             )}
           </div>
 
-          <strong className="sidebar__subsectionTitle">SPOTIFY PLAYLISTS</strong>
+          {isSpotifyConfigured() && (
+            <strong className="sidebar__subsectionTitle">SPOTIFY PLAYLISTS</strong>
+          )}
           {token ? (
             playlistItems.length ? (
               <div className="sidebar__playlists">
@@ -175,7 +177,7 @@ function Sidebar({ onLogout, onCheckUpdates }) {
                 here.
               </p>
             )
-          ) : (
+          ) : isSpotifyConfigured() ? (
             <div className="sidebar__connect">
               <p>
                 Connect Spotify to see your playlists, Discover Weekly and remote
@@ -192,7 +194,7 @@ function Sidebar({ onLogout, onCheckUpdates }) {
                 Connect Spotify
               </a>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -236,14 +238,17 @@ function Sidebar({ onLogout, onCheckUpdates }) {
             </>
           )}
         </button>
-        {onCheckUpdates && (
+        {onOpenSettings && (
           <button
             type="button"
-            className="sidebar__updateBtn"
-            onClick={onCheckUpdates}
+            className="sidebar__settingsBtn"
+            onClick={onOpenSettings}
           >
-            <SystemUpdateAltIcon />
-            Check for updates
+            <SettingsIcon />
+            <span>
+              <strong>Settings</strong>
+              <small>Sound, look and storage</small>
+            </span>
           </button>
         )}
       </div>

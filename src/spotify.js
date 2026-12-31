@@ -78,24 +78,10 @@ function buildAccessUrl() {
 export const accessUrl = buildAccessUrl();
 
 /**
- * Starts Spotify login. If no Spotify Developer Client ID is set yet, asks
- * the user for one and shows the exact redirect URI to add in the dashboard.
+ * Starts Spotify login when this build has a Spotify Client ID.
+ * The app never asks listeners for developer keys or redirect URIs.
  */
 export function openSpotifyAuth() {
-  let clientId = getSpotifyClientId();
-  if (!clientId) {
-    const answer = window.prompt(
-      "Connect Spotify needs a free Spotify Developer Client ID.\n\n" +
-        "1. Open developer.spotify.com/dashboard and create an app.\n" +
-        "2. In the app settings, add this exact Redirect URI:\n" +
-        redirectUri +
-        "\n3. Copy the app's Client ID and paste it here.",
-      ""
-    );
-    clientId = String(answer || "").trim();
-    if (!clientId) return false;
-    saveSpotifyClientId(clientId);
-  }
   const url = buildAccessUrl();
   if (!url) return false;
   window.location.href = url;

@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Slider } from "@material-ui/core";
 import { useStateValue } from "../StateProvider";
 import CoverArt from "./CoverArt";
+import NowPlayingLower from "./NowPlayingLower";
 import { formatTime } from "../lib/media";
 import { isTrackLiked, normalizeTrackForLike } from "../lib/tracks";
+import { isDownloadAllowed } from "../lib/catalog";
 import KeyboardArrowDownIcon from "@material-ui/icons/KeyboardArrowDown";
 import PlayArrowIcon from "@material-ui/icons/PlayArrow";
 import PauseIcon from "@material-ui/icons/Pause";
@@ -15,7 +17,6 @@ import RepeatOneIcon from "@material-ui/icons/RepeatOne";
 import FavoriteIcon from "@material-ui/icons/Favorite";
 import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
-import GraphicEqIcon from "@material-ui/icons/GraphicEq";
 import QueueMusicIcon from "@material-ui/icons/QueueMusic";
 import VolumeDownIcon from "@material-ui/icons/VolumeDown";
 import VolumeOffIcon from "@material-ui/icons/VolumeOff";
@@ -61,6 +62,7 @@ function NowPlaying({
       shuffle,
       repeat,
       volume,
+      settings,
     },
   ] = useStateValue();
   const [timerOpen, setTimerOpen] = useState(false);
@@ -136,13 +138,21 @@ function NowPlaying({
     : null;
   const liked = likeTrack ? isTrackLiked(likedTracks, likeTrack) : false;
 
-  const duration = localDuration || (localTrack && localTrack.duration) || 0;
+  const duration =
+    localDuration ||
+    (localTrack && localTrack.duration) ||
+    (spotifyTrack && spotifyTrack.duration_ms
+      ? spotifyTrack.duration_ms / 1000
+      : 0) ||
+    0;
   const progress = duration > 0 ? Math.min(localProgress || 0, duration) : 0;
+  const lyricsEnabled = !settings || settings.lyrics !== false;
 
   const canDownload = Boolean(
     isStreaming &&
       localTrack &&
       !localTrack.preview &&
+      isDownloadAllowed(localTrack) &&
       (localTrack.source === "catalog" || localTrack.catalogId) &&
       onDownload
   );
@@ -477,69 +487,16 @@ function NowPlaying({
               </div>
             </div>
 
-            {isLocal && orderedQueue.length > 0 && (
-              <section className="nowPlaying__queue">
-                <div className="nowPlaying__queueHead">
-                  <span className="eyebrow">Queue</span>
-                  <h2>Up next</h2>
-                </div>
-                <div className="nowPlaying__queueList">
-                  {orderedQueue.map((track, index) => {
-                    const sourceIndex = queueList.findIndex(
-                      (entry) => entry.id === track.id
-                    );
-                    const isCurrent = Boolean(
-                      localTrack &&
-                        (track.id === localTrack.id ||
-                          (localTrack.sourceKey &&
-                            track.sourceKey === localTrack.sourceKey))
-                    );
-                    return (
-                      <button
-                        type="button"
-                        key={`${track.id}-${index}`}
-                        className={`nowPlaying__queueRow${
-                          isCurrent ? " is-current" : ""
-                        }`}
-                        onClick={() => {
-                          if (onPlayQueued && sourceIndex >= 0) {
-                            onPlayQueued(track, queueList, sourceIndex);
-                          }
-                        }}
-                        title={
-                          isCurrent
-                            ? `Playing ${track.title || "song"}`
-                            : `Play ${track.title || "song"}`
-                        }
-                      >
-                        <span className="nowPlaying__queueIndex">
-                          {isCurrent && playing ? (
-                            <GraphicEqIcon />
-                          ) : (
-                            index + 1
-                          )}
-                        </span>
-                        <CoverArt
-                          className="nowPlaying__queueArt"
-                          src={track.artwork}
-                          alt=""
-                          seed={track.id}
-                        />
-                        <span className="nowPlaying__queueInfo">
-                          <strong>{track.title || "Untitled"}</strong>
-                          <span>{track.artist || "Unknown artist"}</span>
-                        </span>
-                        {track.providerTag && isCurrent && (
-                          <span className="nowPlaying__queueTagSmall">
-                            {track.providerTag}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
+            <NowPlayingLower
+              track={{ title, artist, album, duration }}
+              progress={progress}
+              lyricsEnabled={lyricsEnabled}
+              queueList={queueList}
+              orderedQueue={orderedQueue}
+              localTrack={localTrack}
+              playing={playing}
+              onPlayQueued={onPlayQueued}
+            />
           </div>
         ) : (
           <div className="nowPlaying__empty">

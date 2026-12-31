@@ -121,6 +121,32 @@ code {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
 
+/* Accent themes chosen in Settings. They change highlights, labels and focus rings. */
+:root[data-accent="coral"] {
+  --z-lime: #ff9a7d;
+  --z-accent-grad: linear-gradient(135deg, #ff8a6c 0%, #f3eadb 100%);
+}
+
+:root[data-accent="lilac"] {
+  --z-lime: #c9b8ff;
+  --z-accent-grad: linear-gradient(135deg, #c9b8ff 0%, #f3eadb 100%);
+}
+
+:root[data-accent="mint"] {
+  --z-lime: #7defd2;
+  --z-accent-grad: linear-gradient(135deg, #7defd2 0%, #f3eadb 100%);
+}
+
+/* Motion switch in Settings. It turns off movement even when the OS allows it. */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Wide screens: let the content breathe instead of floating in empty space. */
 @media (min-width: 1500px) {
   :root {

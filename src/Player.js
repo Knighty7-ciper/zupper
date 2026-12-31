@@ -8,6 +8,7 @@ import SearchView from "./views/SearchView";
 import LibraryView from "./views/LibraryView";
 import NowPlaying from "./components/NowPlaying";
 import PlaylistPicker from "./components/PlaylistPicker";
+import SettingsSheet from "./components/SettingsSheet";
 import PlaylistView from "./views/PlaylistView";
 import HomeIcon from "@material-ui/icons/Home";
 import SearchIcon from "@material-ui/icons/Search";
@@ -37,6 +38,7 @@ import {
   buildCatalogLocalTrack,
   catalogFileName,
   downloadCatalogTrack,
+  isDownloadAllowed,
 } from "./lib/catalog";
 import {
   canonicalTrackId,
@@ -75,6 +77,7 @@ function Player({ spotify }) {
   const [importing, setImporting] = useState(false);
   const [savingIds, setSavingIds] = useState({});
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [playlistPickerTrack, setPlaylistPickerTrack] = useState(null);
   const [sleepEndsAt, setSleepEndsAt] = useState(0);
   const [sleepRemaining, setSleepRemaining] = useState(0);
@@ -773,7 +776,7 @@ function Player({ spotify }) {
         if (native) {
           const fileInfo = await downloadCatalogToDownloads({
             id: catalogTrack.catalogId,
-            url: catalogTrack.streamUrl,
+            url: catalogTrack.downloadUrl || catalogTrack.streamUrl,
             fileName: catalogFileName(catalogTrack),
             mime: "audio/mpeg",
             onProgress: options.onProgress,
@@ -818,7 +821,7 @@ function Player({ spotify }) {
   const handleDownloadCatalog = useCallback(
     (catalogTrack) => {
       if (!catalogTrack) return null;
-      if (catalogTrack.preview) {
+      if (catalogTrack.preview || !isDownloadAllowed(catalogTrack)) {
         notify(
           "This track cannot be downloaded.",
           "info"
@@ -1497,9 +1500,10 @@ function Player({ spotify }) {
         <Sidebar
           onLogout={handleLogoutSpotify}
           onCheckUpdates={update.canCheckUpdates ? update.checkNow : null}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
         <div className="player__main">
-          <Header />
+          <Header onOpenSettings={() => setSettingsOpen(true)} />
           <div className="player__view">
             {!hydrated ? (
               <div className="viewLoading">
@@ -1612,6 +1616,17 @@ function Player({ spotify }) {
       <PlaylistPicker
         track={playlistPickerTrack}
         onClose={() => setPlaylistPickerTrack(null)}
+      />
+
+      <SettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        update={update}
+        onLogout={handleLogoutSpotify}
+        onNavigate={(viewName, filter) => {
+          setSettingsOpen(false);
+          navigate(viewName, filter);
+        }}
       />
 
       <nav className="mobileTabs" aria-label="Main navigation">

@@ -8,6 +8,8 @@ const ARCHIVE_METADATA = "https://archive.org/metadata";
 const ARCHIVE_DOWNLOAD = "https://archive.org/download";
 const MIN_FULL_SECONDS = 40;
 const MAX_SONG_SECONDS = 1800;
+const JAMENDO_API = "https://api.jamendo.com/v3.0/tracks/";
+const JAMENDO_CLIENT_ID = (process.env.REACT_APP_JAMENDO_CLIENT_ID || "").trim();
 
 // Small in-memory cache keeps repeat searches instant without touching localStorage.
 const memoryCache = new Map();
@@ -75,6 +77,34 @@ function writeCache(key, data) {
   }
 }
 
+/** Clears saved search results. Used by Settings → Clear search cache. */
+export function clearCatalogCache() {
+  memoryCache.clear();
+  archiveItemCache.clear();
+  try {
+    const keys = [];
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (key && key.indexOf(CACHE_PREFIX) === 0) keys.push(key);
+    }
+    keys.forEach((key) => window.localStorage.removeItem(key));
+  } catch (error) {
+    // Private mode can block storage. The memory cache is still cleared.
+  }
+  return true;
+}
+
+/** True when Zupper has a legal download route for this track. */
+export function isDownloadAllowed(track) {
+  if (!track) return false;
+  if (track.provider === "jamendo") return Boolean(track.downloadUrl);
+  return true;
+}
+
+export function jamendoEnabled() {
+  return Boolean(JAMENDO_CLIENT_ID);
+}
+
 function uniqueTracks(list) {
   const seen = new Set();
   const result = [];
@@ -91,6 +121,10 @@ function isFullSong(duration) {
   if (value > 0 && value < MIN_FULL_SECONDS) return false;
   if (value > MAX_SONG_SECONDS) return false;
   return true;
+}
+
+function isClipTitle(title) {
+  return /\b(teaser|snippet|preview)\b/i.test(String(title || ""));
 }
 
 function textValue(value, fallback = "") {
@@ -119,6 +153,8 @@ function normalizeAudius(raw) {
   if (raw.is_stream_gated === true) return null;
   const duration = Number(raw.duration) || 0;
   if (duration && !isFullSong(duration)) return null;
+  const title = textValue(raw.title, "Untitled");
+  if (isClipTitle(title)) return null;
   const user = raw.user || {};
   const artwork = raw.artwork || {};
   return {
@@ -130,7 +166,7 @@ function normalizeAudius(raw) {
     providerLabel: null,
     providerTag: null,
     preview: false,
-    title: raw.title || "Untitled",
+    title,
     artist: user.name || user.handle || "Unknown artist",
     album: raw.genre || "",
     genre: raw.genre || "Music",
@@ -238,6 +274,7 @@ function audioFilesFromItem(item, doc) {
     const fileSlug = slugId(fileName.replace(/\.mp3$/i, ""));
     const catalogId = `${identifier}::${fileName}`;
     const title = textValue(file.title, itemTitle);
+    if (isClipTitle(title)) return null;
     return {
       id: `archive-${slugId(identifier)}-${fileSlug || "track"}`.slice(0, 180),
       catalogId,
@@ -322,6 +359,60 @@ async function searchArchive(query, maxItems = 9) {
     tracks.push(...audioFilesFromItem(item, docs[index]));
   });
   return uniqueTracks(tracks).slice(0, 30);
+}
+
+/* ------------------------------ Jamendo (Creative Commons tracks) ------- */
+
+function normalizeJamendo(raw) {
+  if (!raw) return null;
+  const duration = Number(raw.duration) || 0;
+  if (!isFullSong(duration)) return null;
+  const streamUrl = textValue(raw.audio);
+  const title = textValue(raw.name, "Untitled");
+  if (!streamUrl || isClipTitle(title)) return null;
+  const genres =
+    raw.musicinfo && raw.musicinfo.tags && raw.musicinfo.tags.genres;
+  return {
+    id: `jamendo-${raw.id}`,
+    catalogId: raw.id,
+    source: "catalog",
+    sourceKey: `jamendo:${raw.id}`,
+    provider: "jamendo",
+    providerLabel: null,
+    providerTag: null,
+    preview: false,
+    title,
+    artist: textValue(raw.artist_name, "Unknown artist"),
+    album: textValue(raw.album_name, ""),
+    genre: textValue(Array.isArray(genres) ? genres[0] : "", "Music"),
+    artwork:
+      textValue(raw.album_image) || textValue(raw.image) || null,
+    duration: Math.round(duration),
+    streamUrl,
+    downloadUrl:
+      raw.audiodownload_allowed && raw.audiodownload
+        ? textValue(raw.audiodownload)
+        : null,
+    license: shortLicense(raw.license_ccurl) || "Creative Commons",
+    licenseUrl: textValue(raw.license_ccurl),
+    permalink: textValue(raw.shareurl) || null,
+  };
+}
+
+async function searchJamendo(query, limit = 14) {
+  if (!JAMENDO_CLIENT_ID) return [];
+  const params = new URLSearchParams({
+    client_id: JAMENDO_CLIENT_ID,
+    format: "json",
+    limit: String(Math.max(1, limit)),
+    search: query,
+    include: "musicinfo licenses",
+    audioformat: "mp32",
+    order: "relevance",
+  });
+  const body = await fetchJson(`${JAMENDO_API}?${params.toString()}`, 10000);
+  const list = Array.isArray(body && body.results) ? body.results : [];
+  return uniqueTracks(list.map(normalizeJamendo));
 }
 
 /* ------------------------------ HTTP helpers ----------------------------- */
@@ -448,11 +539,12 @@ export async function searchCatalog(query, options = {}) {
 
   const work = (async () => {
     // Query every source together. One failing source does not stop the others.
-    const [audius, archive] = await Promise.all([
+    const [audius, archive, jamendo] = await Promise.all([
       searchAudius(clean).catch(() => []),
       searchArchive(clean).catch(() => []),
+      searchJamendo(clean, 14).catch(() => []),
     ]);
-    const merged = interleave([audius, archive])
+    const merged = interleave([audius, archive, jamendo])
       .filter((track) => isFullSong(track.duration))
       .slice(0, 120);
     if (merged.length) writeCache(cacheKey, merged);
@@ -498,6 +590,15 @@ export async function getHomeCatalog(options = {}) {
         merged.push(track);
       });
     });
+    // Mix in a few songs from other catalogs so Home is not one-note.
+    if (JAMENDO_CLIENT_ID) {
+      const extra = await Promise.all(
+        ["afrobeat", "chill", "electronic"].map((query) =>
+          searchJamendo(query, 3).catch(() => [])
+        )
+      );
+      extra.forEach((group) => group.forEach((track) => merged.push(track)));
+    }
     const byArtist = {};
     const balanced = [];
     uniqueTracks(merged).forEach((track) => {
@@ -520,10 +621,11 @@ export async function downloadCatalogTrack(track) {
   if (!track || !track.catalogId) {
     throw new Error("This song is not available to download.");
   }
-  if (track.preview) {
+  if (track.preview || !isDownloadAllowed(track)) {
     throw new Error("This track cannot be downloaded.");
   }
   const url =
+    track.downloadUrl ||
     track.streamUrl ||
     `${API_BASE}/tracks/${encodeURIComponent(
       track.catalogId

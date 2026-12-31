@@ -21,9 +21,21 @@ function App() {
       toasts,
       userPlaylists,
       recentTracks,
+      settings,
     },
     dispatch,
   ] = useStateValue();
+
+  // Accent and motion settings apply everywhere, including the login screen.
+  useEffect(() => {
+    const root = document.documentElement;
+    const active = settings || {};
+    root.setAttribute("data-accent", active.accent || "lime");
+    root.setAttribute(
+      "data-motion",
+      active.reduceMotion ? "reduced" : "full"
+    );
+  }, [settings]);
 
   useEffect(() => {
     const applyAuth = (hash) => {

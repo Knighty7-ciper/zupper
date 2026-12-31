@@ -1,6 +1,7 @@
 import React from "react";
 import { Slider } from "@material-ui/core";
 import { useStateValue } from "./StateProvider";
+import { isDownloadAllowed } from "./lib/catalog";
 import CoverArt from "./components/CoverArt";
 import { formatTime } from "./lib/media";
 import { isTrackLiked, normalizeTrackForLike } from "./lib/tracks";
@@ -66,6 +67,7 @@ function Footer({
     isStreaming &&
     localTrack &&
     !localTrack.preview &&
+    isDownloadAllowed(localTrack) &&
     (localTrack.source === "catalog" || Boolean(localTrack.catalogId));
   const downloadBusy = Boolean(
     canDownload && busyIds && busyIds[localTrack.id]
@@ -150,10 +152,21 @@ function Footer({
             <div className="footer__songInfo">
               <span className="footer__sourceTag">Nothing queued</span>
               <h4>Find your next favourite.</h4>
-              <p>Open catalogs, saved songs and local files.</p>
+              <p>Saved songs and local files, ready to play.</p>
             </div>
           )}
         </button>
+        {title && isLocal && (
+          <span
+            className={`footer__eq${playing ? " is-playing" : ""}`}
+            aria-hidden="true"
+          >
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
         {!title && onFindMusic && (
           <button
             type="button"

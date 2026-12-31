@@ -6,7 +6,7 @@
     <title>Zupper — Product &amp; Design Notes</title>
     <meta
       name="description"
-      content="The research, source checks, competitor notes and design direction behind Zupper 1.6: a sleeve-first music player for open catalogs."
+      content="The research, source checks, competitor notes and design direction behind Zupper 1.8: a sleeve-first music player for open catalogs with synced lyrics and a Settings sheet."
     />
     <style>
       :root {
@@ -700,13 +700,14 @@
       <div class="wrap topbar__inner">
         <a class="brand" href="index.html" aria-label="Zupper">
           <span class="brand__mark" aria-hidden="true">Z</span>
-          <span>zupper<small>product notes · 1.6</small></span>
+          <span>zupper<small>product notes · 1.8</small></span>
         </a>
         <nav class="topnav" aria-label="Page sections">
           <a href="#sources">Sources</a>
           <a href="#lane">Our lane</a>
           <a href="#design">Design</a>
           <a href="#screens">Screens</a>
+          <a href="#v18">1.8</a>
           <a href="#shipped">Shipped</a>
           <a href="#pipeline">Pipeline</a>
         </nav>
@@ -720,7 +721,7 @@
         <p class="hero__lead">
           How Zupper moved from another dark music dashboard to a sleeve-first
           player for open catalogs. This is the homework behind it: the source
-          checks, the competitor gaps, and the design calls that shipped in 1.6.
+          checks, the competitor gaps, and the design calls that shipped through 1.8.
         </p>
         <div class="hero__rule" aria-hidden="true"></div>
         <div class="hero__strap">
@@ -1065,9 +1066,66 @@
         </div>
       </section>
 
-      <section id="shipped">
+
+      <section id="v18">
         <div class="sec-head">
           <span class="sec-head__num">05</span>
+          <h2>1.8: settings, synced lyrics, a quieter front door</h2>
+        </div>
+        <p class="sec-lead">
+          Version 1.8 answers the loudest feedback. The login screen no longer
+          explains Spotify developer keys or redirect URIs: if a build has no
+          Spotify Client ID, every Spotify control stays hidden. A new Settings
+          sheet holds the look and feel. The full player gains synced lyrics
+          that move line by line with the song. And a Jamendo adapter adds
+          another open catalog when its free client ID is set.
+        </p>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/lyrics-1.8-desktop.png" alt="Zupper 1.8 full player on desktop with the synced lyrics tab, the current line highlighted and the Up next tab" loading="lazy" />
+            <figcaption><strong>Synced lyrics, desktop.</strong> Lines from LRCLIB follow the song, highlight the current line and scroll to keep it in view. Up next sits one tab away.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/settings-1.8-desktop.png" alt="Zupper 1.8 Settings drawer with accent colours, synced lyrics and reduce motion toggles, storage and update checks" loading="lazy" />
+            <figcaption><strong>Settings, desktop.</strong> A right drawer for accent colour, synced lyrics, motion, storage, cache clearing, updates and Spotify (only when configured).</figcaption>
+          </figure>
+        </div>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/settings-1.8-phone.png" alt="Zupper 1.8 Settings as a bottom sheet on a phone" loading="lazy" />
+            <figcaption><strong>Settings, phone.</strong> The same sheet rises as a bottom sheet; controls stay large and thumb-reachable.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/lyrics-1.8-phone.png" alt="Zupper 1.8 full player on a phone with synced lyrics below the controls" loading="lazy" />
+            <figcaption><strong>Synced lyrics, phone.</strong> Artwork shrinks on phones so the lyric line and Up next stay near the controls.</figcaption>
+          </figure>
+        </div>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/login-1.8-desktop.png" alt="Zupper 1.8 welcome screen with an Open Zupper button and no Spotify setup text" loading="lazy" />
+            <figcaption><strong>A quieter welcome.</strong> No developer key talk, no redirect URI wall, no account required. One button opens the player.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/settings-lilac-1.8-desktop.png" alt="Zupper 1.8 Settings with the Sleeve lilac accent selected" loading="lazy" />
+            <figcaption><strong>Accent handoff.</strong> Four palette options repaint the highlight token on the root element and persist on the device.</figcaption>
+          </figure>
+        </div>
+        <p class="sec-lead" style="margin-top:22px">
+          Under the hood: <code>data-accent</code> and <code>data-motion</code>
+          on <code>&lt;html&gt;</code> drive the colour tokens and motion rules,
+          and settings persist in <code>localStorage</code>. Lyrics are fetched
+          from LRCLIB, parsed from LRC and cached for offline reuse. The Jamendo
+          adapter stays dormant until <code>REACT_APP_JAMENDO_CLIENT_ID</code>
+          is provided and hides downloads when a track does not allow them.
+          Short teaser and snippet clips are filtered from results. The privacy
+          policy now lists LRCLIB and Jamendo, and the growth notes live in
+          <a href="GROWTH_1.7.md">GROWTH_1.7.md</a>.
+        </p>
+      </section>
+
+      <section id="shipped">
+        <div class="sec-head">
+          <span class="sec-head__num">06</span>
           <h2>What shipped, release by release</h2>
         </div>
         <ol class="timeline">
@@ -1108,12 +1166,39 @@
               </p>
             </div>
           </li>
+          <li>
+            <div class="timeline__ver">1.7<small>every screen</small></div>
+            <div>
+              <h3>Every screen, less noise</h3>
+              <p>
+                Fluid gutters, type and grids scale from small phones to
+                ultra-wide monitors. The app draws edge-to-edge and keeps
+                content clear of notches, cutouts and gesture bars. Landscape
+                phones get shorter chrome. Search and the player no longer name
+                upstream catalogs.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__ver">1.8<small>settings + lyrics</small></div>
+            <div>
+              <h3>Settings, synced lyrics and a quieter welcome</h3>
+              <p>
+                A Settings sheet adds accent colours, synced lyrics and motion
+                switches, storage stats, cache clearing and update checks.
+                The full player gets LRCLIB synced lyrics and keeps the queue
+                one tab away. Spotify buttons hide unless a Client ID is
+                configured, and the login screen no longer shows developer
+                setup text. A Jamendo adapter adds another open catalog.
+              </p>
+            </div>
+          </li>
         </ol>
       </section>
 
       <section id="pipeline">
         <div class="sec-head">
-          <span class="sec-head__num">06</span>
+          <span class="sec-head__num">07</span>
           <h2>Two builds, one source</h2>
         </div>
         <p class="sec-lead">
@@ -1133,7 +1218,7 @@
               updater, the install-packages permission and the update check.
             </p>
             <ul>
-              <li>Output: <code>zupper-1.6.0.apk</code></li>
+              <li>Output: <code>zupper-1.8.0.apk</code></li>
               <li><code>zupper_self_update = true</code></li>
               <li>AppUpdater plugin registered</li>
               <li><code>REQUEST_INSTALL_PACKAGES</code> present</li>
@@ -1151,7 +1236,7 @@
               install-packages permission is stripped from the manifest.
             </p>
             <ul>
-              <li>Output: <code>zupper-1.6.0-play.aab</code></li>
+              <li>Output: <code>zupper-1.8.0-play.aab</code></li>
               <li><code>zupper_self_update = false</code></li>
               <li>No AppUpdater plugin; no update button or check</li>
               <li>No <code>REQUEST_INSTALL_PACKAGES</code>; CI fails if it returns</li>
@@ -1176,16 +1261,17 @@
       <div class="wrap">
         <div class="outro__inner">
           <div>
-            <span class="mono" style="color:#d8ff4f">Zupper 1.6.0</span>
+            <span class="mono" style="color:#d8ff4f">Zupper 1.8.0</span>
             <h2>Music, minus the noise.</h2>
             <p>
               Privacy policy: <a href="privacy.html" style="color:#f3eadb">/privacy.html</a>.
               Source notes: <a href="STRATEGY.md" style="color:#f3eadb">STRATEGY.md</a>.
+              Growth notes: <a href="GROWTH_1.7.md" style="color:#f3eadb">GROWTH_1.7.md</a>.
             </p>
           </div>
           <div class="outroLinks">
-            <a class="btn btn--lime" href="https://github.com/Knighty7-ciper/zupper/releases/download/v1.6.0/zupper-1.6.0.apk">Download APK</a>
-            <a class="btn" href="https://github.com/Knighty7-ciper/zupper/releases/tag/v1.6.0">Release notes</a>
+            <a class="btn btn--lime" href="https://github.com/Knighty7-ciper/zupper/releases/download/v1.8.0/zupper-1.8.0.apk">Download APK</a>
+            <a class="btn" href="https://github.com/Knighty7-ciper/zupper/releases/tag/v1.8.0">Release notes</a>
             <a class="btn" href="https://github.com/Knighty7-ciper/zupper">GitHub</a>
           </div>
         </div>

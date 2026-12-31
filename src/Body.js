@@ -3,7 +3,7 @@ import CoverArt from "./components/CoverArt";
 import SongRow from "./SongRow";
 import TrackRow from "./TrackRow";
 import { useStateValue } from "./StateProvider";
-import { accessUrl, openSpotifyAuth } from "./spotify";
+import { accessUrl, isSpotifyConfigured, openSpotifyAuth } from "./spotify";
 import { formatBytes, formatTime } from "./lib/media";
 import { CATALOG_GENRES, getHomeCatalog, searchCatalog } from "./lib/catalog";
 import { isTrackLiked } from "./lib/tracks";
@@ -607,7 +607,7 @@ function Body({
               </button>
             </article>
 
-            {!token && (
+            {!token && isSpotifyConfigured() && (
               <article className="starterCard">
                 <span className="starterCard__icon starterCard__icon--mint">
                   <MusicNoteIcon />

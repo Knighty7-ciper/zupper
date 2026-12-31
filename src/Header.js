@@ -2,15 +2,17 @@ import React, { useRef } from "react";
 import { Avatar } from "@material-ui/core";
 import SearchIcon from "@material-ui/icons/Search";
 import CloseIcon from "@material-ui/icons/Close";
+import SettingsIcon from "@material-ui/icons/Settings";
 import { useStateValue } from "./StateProvider";
 import Brand from "./components/Brand";
-import { accessUrl, openSpotifyAuth } from "./spotify";
+import { accessUrl, isSpotifyConfigured, openSpotifyAuth } from "./spotify";
 import "./Header.css";
 
-function Header() {
+function Header({ onOpenSettings }) {
   const [{ searchQuery, view, token, user, localTracks }, dispatch] =
     useStateValue();
   const inputRef = useRef(null);
+  const spotifyReady = isSpotifyConfigured();
 
   const handleChange = (event) => {
     const query = event.target.value;
@@ -65,6 +67,17 @@ function Header() {
       </div>
 
       <div className="header__right">
+        {onOpenSettings && (
+          <button
+            type="button"
+            className="header__settings iconBtn"
+            onClick={onOpenSettings}
+            aria-label="Open settings"
+            title="Settings"
+          >
+            <SettingsIcon />
+          </button>
+        )}
         <div
           className="header__status"
           title={
@@ -95,7 +108,7 @@ function Header() {
           </div>
         )}
 
-        {!token && (
+        {!token && spotifyReady && (
           <a
             className="btn btn--primary btn--small header__connect"
             href={accessUrl || "#"}

@@ -4,6 +4,29 @@ const TOKEN_KEY = "zupper_spotify_token";
 const OFFLINE_KEY = "zupper_offline_session";
 const USER_PLAYLISTS_KEY = "zupper_user_playlists";
 const RECENT_KEY = "zupper_recent_tracks";
+const SETTINGS_KEY = "zupper_settings";
+
+const DEFAULT_SETTINGS = {
+  accent: "lime",
+  reduceMotion: false,
+  lyrics: true,
+};
+
+export function readStoredSettings() {
+  try {
+    const parsed = JSON.parse(readStored(SETTINGS_KEY) || "{}");
+    if (!parsed || typeof parsed !== "object") return { ...DEFAULT_SETTINGS };
+    return {
+      accent: ["lime", "coral", "lilac", "mint"].includes(parsed.accent)
+        ? parsed.accent
+        : DEFAULT_SETTINGS.accent,
+      reduceMotion: Boolean(parsed.reduceMotion),
+      lyrics: parsed.lyrics !== false,
+    };
+  } catch (error) {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
 
 function readStored(key) {
   try {
@@ -58,6 +81,7 @@ export const initialState = {
   shuffle: false,
   repeat: "off",
   volume: 0.8,
+  settings: readStoredSettings(),
 
   toasts: [],
 };
@@ -316,6 +340,17 @@ const reducer = (state, action) => {
         ...state,
         toasts: state.toasts.filter((toast) => toast.id !== action.id),
       };
+
+    case "SET_SETTING": {
+      const settings = { ...(state.settings || DEFAULT_SETTINGS) };
+      settings[action.key] = action.value;
+      try {
+        window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      } catch (error) {
+        // Settings still apply for this session when storage is blocked.
+      }
+      return { ...state, settings };
+    }
 
     default:
       return state;

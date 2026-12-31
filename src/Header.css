@@ -140,6 +140,23 @@
   white-space: nowrap;
 }
 
+.header__settings {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--z-border);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.header__settings svg {
+  width: 19px;
+  height: 19px;
+}
+
+.header__settings:hover {
+  border-color: var(--z-border-strong);
+  transform: rotate(18deg);
+}
+
 .header__connect {
   padding: 8px 15px;
 }

@@ -1,4 +1,4 @@
-# Zupper Play Store pack (v1.6.0)
+# Zupper Play Store pack (v1.8.0)
 
 Use this file to fill the Google Play Console listing. Replace the support email
 placeholder in the privacy policy before you publish.
@@ -51,13 +51,14 @@ placeholder in the privacy policy before you publish.
 > Only download or save music you have the right to keep. Zupper does not
 > download Spotify audio.
 
-**What's new in 1.7.0:**
+**What's new in 1.8.0:**
 
-> Zupper now fits every screen. Fluid gutters, type and grids scale from small
-> phones to ultra-wide monitors. The app draws edge-to-edge and keeps content
-> clear of notches, camera cutouts and gesture bars. Landscape phones get a
-> shorter header, footer and tabs. Search and the player no longer name the
-> upstream catalogs, and the marketing strap line and source chips are gone.
+> Settings arrives: pick an accent colour, turn synced lyrics or motion off,
+> check storage, clear caches and control updates in one sheet. The full player
+> now shows synced lyrics that move with the song. A small equalizer dances in
+> the mini player while music plays. Spotify setup text is gone from the app.
+> A Jamendo catalog adapter adds more Creative Commons songs and legal
+> downloads when a free client ID is configured.
 
 ## Graphics checklist
 
@@ -75,6 +76,9 @@ placeholder in the privacy policy before you publish.
      (`nowplaying-desktop.png`; recapture on a phone for the listing).
   5. Playlist view (`playlist-desktop.png`).
   6. Search results.
+  7. Full player with synced lyrics (`lyrics-1.8-desktop.png` or
+     `lyrics-1.8-phone.png`).
+  8. Settings sheet (`settings-1.8-desktop.png` or `settings-1.8-phone.png`).
 - **7-inch and 10-inch tablet screenshots:** not needed if the app is phone
   only; Zupper is responsive and works on tablets.
 - **Promo video:** optional.
@@ -85,7 +89,8 @@ placeholder in the privacy policy before you publish.
   Zupper has no developer server, account, ads, analytics or tracking SDK. The
   app's library, playlists, history and Spotify token stay on the device.
 - **Third-party services:** search and stream requests go directly from the
-  device to Audius and the Internet Archive; update checks go to GitHub. If the
+  device to the open music catalogs (Audius, Internet Archive, and Jamendo when
+  enabled); lyric requests go to LRCLIB; update checks go to GitHub. If the
   user connects Spotify, requests go to Spotify. These are user-initiated
   network requests, not developer collection.
 - **Is all transmitted data encrypted in transit?** Yes (HTTPS).
@@ -135,21 +140,21 @@ placeholder in the privacy policy before you publish.
 - **Storage/media:** `READ_MEDIA_AUDIO` on Android 13+ and legacy storage
   permissions for saving downloads to `Downloads/Zupper Music`.
 
-## Release checklist for 1.6.0
+## Release checklist for 1.8.0
 
 1. Replace the support email placeholder in `docs/privacy-policy.md` and
    `docs/privacy.html` (`public/privacy.html`).
 2. Commit the docs, then enable GitHub Pages: repository Settings → Pages →
    source `Deploy from a branch`, folder `/docs`. Check the privacy URL opens
    in a private browser window.
-3. Run the **Publish Android release** workflow with version `1.6.0` (or the
+3. Run the **Publish Android release** workflow with version `1.8.0` (or the
    current version). It runs `./gradlew assembleGithubRelease bundlePlayRelease`
    and attaches both `zupper-<version>.apk` and `zupper-<version>-play.aab` to
    the GitHub release. To build locally instead:
    `cd android && ./gradlew assembleGithubRelease bundlePlayRelease`.
    The AAB is at
    `android/app/build/outputs/bundle/playRelease/app-play-release.aab`.
-4. Download `zupper-1.6.0-play.aab` from the release and upload it to Play
+4. Download `zupper-1.8.0-play.aab` from the release and upload it to Play
    Console → Internal testing first. Install from the Play link and test: Home
    sleeve hero, scenes, search, playback, download/offline, playlists, recently
    played, sleep timer, headphones, lock-screen controls and Android 13
@@ -157,7 +162,7 @@ placeholder in the privacy policy before you publish.
    no install-apps prompt on the Play build.
 5. Complete Store listing, App content (privacy policy, ads, content rating,
    data safety, target audience), then roll out to production.
-6. Keep the GitHub release APK (`zupper-1.6.0.apk`) for direct installs and
+6. Keep the GitHub release APK (`zupper-1.8.0.apk`) for direct installs and
    the in-app updater. It is signed with the same key as the AAB upload, so
    keep `android/app/zupper-update.keystore` stable.
 

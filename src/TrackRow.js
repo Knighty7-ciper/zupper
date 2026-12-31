@@ -9,6 +9,7 @@ import FavoriteBorderIcon from "@material-ui/icons/FavoriteBorder";
 import CloudDownloadIcon from "@material-ui/icons/CloudDownload";
 import PlaylistAddIcon from "@material-ui/icons/PlaylistAdd";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
+import { isDownloadAllowed } from "./lib/catalog";
 import "./TrackRow.css";
 
 function badgeFor(track) {
@@ -119,7 +120,7 @@ function TrackRow({
           )}
         </span>
       </button>
-      {onDownload && (
+      {onDownload && isDownloadAllowed(track) && (
         <button
           type="button"
           className={`iconBtn trackRow__download${

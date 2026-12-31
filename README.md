@@ -11,8 +11,8 @@ local files and your saved songs live in one calm place.
 **[1.7 growth notes and homework](docs/GROWTH_1.7.md)** ·
 **[Privacy policy](docs/privacy-policy.md)** ·
 **[Play Store pack](docs/PLAY_STORE.md)** ·
-**[Download 1.7.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.7.0/zupper-1.7.0.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.7.0/zupper-1.7.0-play.aab)**
+**[Download 1.8.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.8.0/zupper-1.8.0.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.8.0/zupper-1.8.0-play.aab)**
 
 ## What Zupper does
 
@@ -34,10 +34,21 @@ them in one list and does not name the upstream catalogs in the app.
 - **Sleeve-first Home:** A paper liner-note card over a vinyl-and-artwork
   sleeve, an indexed Quick picks list, Recently played, the world shelf,
   16 numbered scene sleeves and your recent offline songs.
+- **Settings sheet:** Open it from the sidebar or the gear in the header.
+  Pick an accent colour (lime, coral, lilac or mint), turn synced lyrics or
+  motion off, see storage use, clear the search and lyric caches, check for
+  updates, and connect or disconnect Spotify. Choices stay on the device.
+- **Synced lyrics:** Open the full player and switch to the Lyrics tab. Lines
+  move with the song and scroll to the current line. Lyrics come from the free
+  LRCLIB catalog and are saved for offline use. Turn them off in Settings.
+- **More catalogs:** Search combines open catalogs. A Jamendo adapter adds
+  worldwide Creative Commons songs with legal download links when
+  `REACT_APP_JAMENDO_CLIENT_ID` is set. The app never shows catalog names.
 - **Full player:** Open the Now playing sheet from the footer artwork or the
   expand button. It has large artwork with a blurred backdrop, seek bar,
-  shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume
-  and the live queue.
+  shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume,
+  synced lyrics and the live queue. A small equalizer moves beside the mini
+  player while music plays.
 - **Built for every screen:** Fluid gutters, type and grids scale from small
   phones to ultra-wide monitors. At 900 px and below the sidebar becomes a
   bottom tab bar (Home, Search, Library, Favourites) with a compact mini
@@ -49,10 +60,11 @@ them in one list and does not name the upstream catalogs in the app.
   Lo-Fi. Each has a short scene line and a peeking disc.
 - **Local music:** Add MP3, WAV, OGG, M4A, AAC, FLAC, OPUS or WebM audio from
   this device. Zupper reads ID3 title, artist, album and cover art.
-- **Spotify is optional:** Connect Spotify for playlists, Discover Weekly,
-  search and remote playback. Spotify Premium is needed for playback control.
-  Spotify needs your own free Spotify Developer Client ID; the app shows the
-  redirect URI to add (`com.zupper.music://callback` on Android).
+- **Spotify is optional:** If the build has `REACT_APP_SPOTIFY_CLIENT_ID`,
+  listeners can connect Spotify for playlists, Discover Weekly, search and
+  remote playback. Spotify Premium is needed for playback control. Without a
+  Client ID the Spotify buttons stay hidden; the app never asks listeners for
+  developer keys, redirect URIs or Premium details.
 - **Background controls:** Android uses a foreground media service with
   notification, lock-screen and headphone controls, audio-focus handling, and
   pause on calls or when another app plays audio.
@@ -129,7 +141,34 @@ REACT_APP_SPOTIFY_REDIRECT_URI=http://localhost:3000/
 4. Restart the dev server or rebuild.
 
 For native builds, set `REACT_APP_SPOTIFY_REDIRECT_URI` to the redirect URI
-registered for your Spotify app.
+registered for your Spotify app (Android uses `com.zupper.music://callback`).
+Without a Client ID, every Spotify button stays hidden and the app never shows
+developer setup text.
+
+## Jamendo setup (optional catalog)
+
+Zupper works without this key. Add it to get more worldwide Creative Commons
+songs and legal download links.
+
+1. Create a free app at [developer.jamendo.com](https://developer.jamendo.com)
+   and copy its Client ID.
+2. Add to `.env.local`:
+
+```bash
+REACT_APP_JAMENDO_CLIENT_ID=your_jamendo_client_id
+```
+
+3. For GitHub builds, add a repository variable named `JAMENDO_CLIENT_ID`
+   (Settings → Secrets and variables → Actions → Variables). The release
+   workflow passes it to the web build. `SPOTIFY_CLIENT_ID` works the same way.
+4. Restart the dev server or rebuild. Search and Home pick Jamendo up
+automatically; tracks without download permission hide the download icon.
+
+## Synced lyrics
+
+Lyrics come from the free [LRCLIB](https://lrclib.net) API. No key is needed.
+The full player has a Lyrics tab next to Up next. Results are cached on the
+device; Settings can clear the lyric cache or turn lyrics off.
 
 ## Offline storage
 
@@ -161,7 +200,7 @@ registered for your Spotify app.
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
    matching version in `package.json`, `package-lock.json`,
    `src/lib/appUpdate.js` and the fallback in `AppUpdaterPlugin.java`).
-2. Commit and push to `main`, or push a tag such as `v1.6.0`.
+2. Commit and push to `main`, or push a tag such as `v1.8.0`.
 3. Run the **Publish Android release** workflow with the version number. It
    builds the web app, syncs Capacitor, runs
    `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play

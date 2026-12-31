@@ -1,6 +1,6 @@
 # Zupper Privacy Policy
 
-Effective date: 28 December 2026
+Effective date: 31 December 2026
 
 Zupper ("the app", "we") is a music player for Android, iOS and the web. This
 policy explains what Zupper does with your information. In short: **Zupper has
@@ -32,6 +32,8 @@ stream or check for updates, the app connects directly to these services:
 | --- | --- | --- |
 | Audius (`api.audius.co`, `audius.co`) | Search, audio streaming, artwork | Search terms, track requests, IP address, basic device and app details |
 | Internet Archive (`archive.org`) | Search, audio streaming, artwork | Search terms, item requests, IP address, basic device and app details |
+| Jamendo (`api.jamendo.com`, Jamendo audio servers), when the Jamendo catalog is enabled | Search, audio streaming, artwork and downloads | Search terms, track requests, IP address, basic device and app details |
+| LRCLIB (`lrclib.net`) | Synced lyrics lookup in the full player | Song title, artist name, song length, IP address, basic device and app details |
 | GitHub (`api.github.com`, `github.com`) | Update check and APK download on Android | IP address, app version, basic device details |
 | Spotify (`accounts.spotify.com`, Spotify API), only if you connect | Your Spotify playlists, Discover Weekly, search and remote playback | OAuth token and requests you make to Spotify, as described in the [Spotify Privacy Policy](https://www.spotify.com/legal/privacy-policy/) |
 
