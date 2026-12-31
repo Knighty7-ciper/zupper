@@ -17,6 +17,10 @@ and your saved songs live in one calm place.
 **[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.9.0/zupper-1.9.0-play.aab)** ·
 **[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.9.0)**
 
+Zupper 1.9.0 release data: APK **5,227,592 bytes** · SHA-256
+`aea7a9fe68bb17f48c90217a84b9975ebf1ae80292e023ec49658fbae76460e1`. Play bundle **5,107,107 bytes** · SHA-256
+`8061f98af848c3e8198049f26d6e328ca6ef332a19893694eadf381f9972bd33`.
+
 ## New in 1.9.0
 
 - **Search rebuilt around the song request.** Adopts
