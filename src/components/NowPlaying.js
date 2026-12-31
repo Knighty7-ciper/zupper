@@ -137,7 +137,6 @@ function NowPlaying({
       : 0) ||
     0;
   const progress = duration > 0 ? Math.min(localProgress || 0, duration) : 0;
-  const lyricsEnabled = !settings || settings.lyrics !== false;
 
   const canDownload = Boolean(
     isStreaming &&
@@ -465,7 +464,6 @@ function NowPlaying({
             <NowPlayingLower
               track={{ title, artist, album, duration }}
               progress={progress}
-              lyricsEnabled={lyricsEnabled}
               queueList={queueList}
               orderedQueue={orderedQueue}
               localTrack={localTrack}

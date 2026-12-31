@@ -192,7 +192,6 @@ button:not(:disabled):active {
 .player__view,
 .sidebar__playlistsScroll,
 .nowPlaying,
-.nowPlaying__lyrics,
 .settings__scroll {
   -webkit-overflow-scrolling: touch;
 }

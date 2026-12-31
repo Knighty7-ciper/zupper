@@ -1,6 +1,6 @@
 {
   "name": "zupper",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "private": true,
   "description": "Zupper is a music player for everyone — search songs, download them to your Downloads folder, and bring your local files and Spotify along.",
   "dependencies": {

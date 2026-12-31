@@ -9,7 +9,6 @@ const SETTINGS_KEY = "zupper_settings";
 const DEFAULT_SETTINGS = {
   accent: "lime",
   reduceMotion: false,
-  lyrics: true,
 };
 
 export function readStoredSettings() {
@@ -21,7 +20,6 @@ export function readStoredSettings() {
         ? parsed.accent
         : DEFAULT_SETTINGS.accent,
       reduceMotion: Boolean(parsed.reduceMotion),
-      lyrics: parsed.lyrics !== false,
     };
   } catch (error) {
     return { ...DEFAULT_SETTINGS };

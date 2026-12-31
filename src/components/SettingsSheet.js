@@ -1,14 +1,12 @@
 import React, { useEffect } from "react";
 import CloseIcon from "@material-ui/icons/Close";
 import SearchIcon from "@material-ui/icons/Search";
-import GraphicEqIcon from "@material-ui/icons/GraphicEq";
 import LibraryMusicIcon from "@material-ui/icons/LibraryMusic";
 import SystemUpdateAltIcon from "@material-ui/icons/SystemUpdateAlt";
 import { useStateValue } from "../StateProvider";
 import { showToast } from "./Toast";
 import { APP_VERSION } from "../lib/appUpdate";
 import { clearCatalogCache } from "../lib/catalog";
-import { clearLyricsCache } from "../lib/lyrics";
 import { formatBytes } from "../lib/media";
 import { accessUrl, isSpotifyConfigured, openSpotifyAuth } from "../spotify";
 import "./SettingsSheet.css";
@@ -106,14 +104,6 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
           <section className="settings__section">
             <h3>Player</h3>
             <div className="settings__row">
-              <strong>Synced lyrics</strong>
-              <Toggle
-                checked={active.lyrics !== false}
-                onChange={(value) => setSetting("lyrics", value)}
-                label="Synced lyrics"
-              />
-            </div>
-            <div className="settings__row">
               <strong>Reduce motion</strong>
               <Toggle
                 checked={Boolean(active.reduceMotion)}
@@ -146,17 +136,6 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
               >
                 <SearchIcon />
                 Clear search cache
-              </button>
-              <button
-                type="button"
-                className="settings__action"
-                onClick={() => {
-                  clearLyricsCache();
-                  showToast(dispatch, "Lyric cache cleared.", "success");
-                }}
-              >
-                <GraphicEqIcon />
-                Clear lyric cache
               </button>
               {onNavigate && (
                 <button

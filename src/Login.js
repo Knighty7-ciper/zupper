@@ -32,7 +32,7 @@ function Login({ onOffline, authError }) {
           </h1>
           <p className="login__copy">
             A quiet music player for the way you listen. Search songs from
-            around the world, play them with lyrics, and keep them offline.
+            around the world, play them, and keep them offline.
           </p>
           <ul className="login__features">
             <li>
@@ -64,8 +64,8 @@ function Login({ onOffline, authError }) {
               <span>
                 <strong>Fits every screen</strong>
                 <small>
-                  Small phones, tablets and wide monitors. Synced lyrics
-                  included.
+                  Small phones, tablets and wide monitors. One clean player
+                  everywhere.
                 </small>
               </span>
             </li>
@@ -118,7 +118,6 @@ function Login({ onOffline, authError }) {
           <div className="login__pills">
             <span>No ads</span>
             <span>No account</span>
-            <span>Synced lyrics</span>
             <span>Offline listening</span>
             <span>Local files</span>
             <span>Every screen</span>
