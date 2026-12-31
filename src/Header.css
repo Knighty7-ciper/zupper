@@ -5,7 +5,7 @@
   flex-shrink: 0;
   gap: 18px;
   /* Keep the header aligned with the centred content on very wide screens. */
-  padding: clamp(12px, 1.6vw, 22px)
+  padding: calc(18px + var(--z-safe-top))
     max(var(--z-gutter), calc((100% - var(--z-content-max)) / 2))
     clamp(10px, 1.4vw, 18px);
 }
@@ -168,7 +168,7 @@
 @media (max-width: 900px) {
   .header {
     gap: 10px;
-    padding: 13px var(--z-gutter) 12px;
+    padding: calc(13px + var(--z-safe-top)) var(--z-gutter) 12px;
   }
 
   /* 16px stops iOS Safari from zooming the page when search gets focus. */
@@ -203,7 +203,8 @@
 
 @media (max-width: 600px) {
   .header {
-    padding: 11px var(--z-gutter) 10px;
+    padding-top: calc(11px + var(--z-safe-top));
+    padding-bottom: 10px;
   }
 
   .header__connectFull {
@@ -232,7 +233,7 @@
 
 @media (max-height: 540px) and (max-width: 1000px) {
   .header {
-    padding-top: 8px;
+    padding-top: calc(8px + var(--z-safe-top));
     padding-bottom: 6px;
   }
 

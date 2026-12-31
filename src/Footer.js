@@ -134,25 +134,12 @@ function Footer({
           />
           {title ? (
             <div className="footer__songInfo">
-              <span className="footer__sourceTag">
-                {isLocal
-                  ? isStreaming
-                    ? localTrack.providerTag ||
-                      localTrack.providerLabel ||
-                      "Streaming online"
-                    : localTrack.source === "local"
-                    ? "On this device"
-                    : "Saved offline"
-                  : "Playing on Spotify"}
-              </span>
               <h4 title={title}>{title}</h4>
               <p title={artist}>{artist || "Unknown artist"}</p>
             </div>
           ) : (
             <div className="footer__songInfo">
-              <span className="footer__sourceTag">Nothing queued</span>
-              <h4>Find your next favourite.</h4>
-              <p>Saved songs and local files, ready to play.</p>
+              <h4>Nothing playing</h4>
             </div>
           )}
         </button>
@@ -197,12 +184,8 @@ function Footer({
               if (!downloadBusy) onDownload(localTrack);
             }}
             disabled={downloadBusy}
-            aria-label={`Download ${localTrack.title || "this song"} for offline listening`}
-            title={
-              downloadBusy
-                ? "Downloading…"
-                : "Download in high quality to Downloads/Zupper Music"
-            }
+            aria-label={`Download ${localTrack.title || "this song"}`}
+            title={downloadBusy ? "Downloading…" : "Download"}
           >
             {downloadBusy ? (
               <span className="spinner spinner--small" />

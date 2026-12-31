@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zupper — Product &amp; Design Notes</title>
+    <meta
+      name="description"
+      content="The research, source checks, competitor notes and design direction behind Zupper 1.9: a sleeve-first music player with a rebuilt search, artist cards, numbered pages and edge-to-edge phone layout."
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #15110f;
+        --ink-2: #211b18;
+        --paper: #f3eadb;
+        --paper-2: #e9ddc9;
+        --lime: #d8ff4f;
+        --coral: #ff6b4a;
+        --lavender: #c9b8ff;
+        --muted: #6f6259;
+        --line: rgba(21, 17, 15, 0.16);
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        --sans: "Manrope", "Manrope Variable", ui-sans-serif, system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        --display: "Sora", "Sora Variable", "Manrope", ui-sans-serif, system-ui,
+          -apple-system, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.62;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      img { display: block; width: 100%; height: auto; }
+      .wrap { width: min(1140px, calc(100% - 40px)); margin: 0 auto; }
+      .mono {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      /* Top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid rgba(243, 234, 219, 0.12);
+        background: rgba(15, 12, 16, 0.93);
+        color: var(--paper);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+      .topbar__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 62px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--display);
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        text-decoration: none;
+      }
+      .brand__mark {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #ffb457, #ff5c8a 48%, #7b61ff);
+        color: #160d20;
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: -0.08em;
+      }
+      .brand small {
+        display: block;
+        color: #b9afa4;
+        font-family: var(--mono);
+        font-size: 8px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+      }
+      .topnav {
+        display: flex;
+        gap: 18px;
+        color: #cfc5ba;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .topnav a { text-decoration: none; }
+      .topnav a:hover { color: var(--lime); }
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 76px 0 62px;
+        background:
+          radial-gradient(90% 120% at 100% 0%, rgba(216, 255, 79, 0.16), transparent 56%),
+          radial-gradient(80% 110% at 0% 100%, rgba(255, 107, 74, 0.16), transparent 56%),
+          #120f14;
+        color: var(--paper);
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(243, 234, 219, 0.16) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .hero__inner { position: relative; z-index: 1; }
+      .hero__eyebrow { color: var(--lime); }
+      .hero h1 {
+        max-width: 940px;
+        margin: 18px 0 20px;
+        font-family: var(--display);
+        font-size: clamp(42px, 7.2vw, 96px);
+        font-weight: 800;
+        line-height: 0.96;
+        letter-spacing: -0.06em;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--lime);
+      }
+      .hero__lead {
+        max-width: 690px;
+        margin: 0;
+        color: #c8beb3;
+        font-size: clamp(16px, 2vw, 19px);
+        line-height: 1.55;
+      }
+      .hero__rule {
+        height: 8px;
+        margin: 34px 0 24px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--coral), var(--lime) 54%, var(--paper));
+      }
+      .hero__strap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+      }
+      .hero__strap span {
+        padding: 5px 10px;
+        border: 1px solid rgba(243, 234, 219, 0.2);
+        border-radius: 4px;
+        color: #d9cfc3;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      /* Stats band */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-bottom: 1px solid var(--line);
+      }
+      .stat {
+        padding: 26px 22px 24px;
+        border-right: 1px solid var(--line);
+      }
+      .stat:first-child { padding-left: 0; }
+      .stat:last-child { border-right: none; }
+      .stat strong {
+        display: block;
+        font-family: var(--display);
+        font-size: clamp(30px, 4vw, 46px);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.05em;
+      }
+      .stat span {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      /* Sections */
+      section { padding: 66px 0 0; }
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      .sec-head__num {
+        color: var(--coral);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+      .sec-head h2 {
+        margin: 0;
+        font-family: var(--display);
+        font-size: clamp(28px, 4.2vw, 46px);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.055em;
+      }
+      .sec-lead {
+        max-width: 760px;
+        margin: 0 0 30px;
+        color: #463b34;
+        font-size: 17px;
+        line-height: 1.65;
+      }
+      .callout {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 26px 0 0;
+        padding: 20px 22px;
+        border: 1px solid var(--ink);
+        border-radius: 12px;
+        background: var(--lime);
+      }
+      .callout p {
+        max-width: 710px;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .callout strong { font-weight: 800; }
+      .callout a {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .tableWrap {
+        overflow-x: auto;
+        border: 1px solid var(--ink);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.22);
+      }
+      table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      th, td {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      tr:last-child td { border-bottom: none; }
+      th {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      td:first-child { font-weight: 750; white-space: nowrap; }
+      .tag {
+        display: inline-block;
+        padding: 3px 7px;
+        border: 1px solid rgba(21, 17, 15, 0.22);
+        border-radius: 4px;
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .tag--yes { background: var(--lime); border-color: transparent; }
+      .tag--no { background: rgba(255, 107, 74, 0.22); border-color: transparent; }
+      .tag--mid { background: var(--lavender); border-color: transparent; }
+      /* Competitor cards */
+      .compGrid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .compCard {
+        display: flex;
+        flex-direction: column;
+        min-height: 210px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.24);
+      }
+      .compCard--zupper {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--paper);
+        box-shadow: 0 22px 44px rgba(21, 17, 15, 0.22);
+      }
+      .compCard__kind {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .compCard--zupper .compCard__kind { color: var(--lime); }
+      .compCard h3 {
+        margin: 8px 0 8px;
+        font-family: var(--display);
+        font-size: 22px;
+        font-weight: 750;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      .compCard p {
+        margin: 0;
+        color: #4f443d;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .compCard--zupper p { color: #cfc5ba; }
+      .compCard__lane {
+        margin-top: auto;
+        padding-top: 14px;
+        border-top: 1px dashed rgba(21, 17, 15, 0.22);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .compCard--zupper .compCard__lane { border-top-color: rgba(243, 234, 219, 0.2); color: var(--paper); }
+      .compCard__lane b {
+        display: block;
+        margin-bottom: 2px;
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.65;
+      }
+      /* Design direction */
+      .direction {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 30px;
+        align-items: start;
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 22px;
+      }
+      .swatch {
+        min-height: 108px;
+        padding: 14px;
+        border: 1px solid var(--ink);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .swatch strong {
+        font-family: var(--display);
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+      }
+      .swatch span { font-family: var(--mono); font-size: 10px; }
+      .typeCard {
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.24);
+      }
+      .typeCard__sample {
+        font-family: var(--display);
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 0.98;
+        letter-spacing: -0.055em;
+      }
+      .typeCard__label {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .principles {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: p;
+      }
+      .principles li {
+        position: relative;
+        counter-increment: p;
+        padding: 16px 18px 16px 58px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.24);
+      }
+      .principles li::before {
+        content: "0" counter(p);
+        position: absolute;
+        top: 17px;
+        left: 18px;
+        color: var(--coral);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .principles strong {
+        display: block;
+        margin-bottom: 3px;
+        font-family: var(--display);
+        font-size: 16px;
+        font-weight: 750;
+        letter-spacing: -0.025em;
+      }
+      .principles span {
+        color: #4f443d;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      /* Gallery */
+      .shotHero {
+        margin: 0 0 16px;
+        overflow: hidden;
+        border: 1px solid var(--ink);
+        border-radius: 18px;
+        background: var(--ink);
+        box-shadow: 0 26px 56px rgba(21, 17, 15, 0.22);
+      }
+      figure { margin: 0; }
+      figcaption {
+        padding: 11px 4px 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      figcaption strong { color: var(--ink); font-weight: 750; }
+      .shotGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 16px;
+        align-items: start;
+      }
+      .shotGrid figure {
+        overflow: hidden;
+        border: 1px solid var(--ink);
+        border-radius: 16px;
+        background: var(--ink);
+        box-shadow: 0 18px 38px rgba(21, 17, 15, 0.18);
+      }
+      .shotGrid figure img { border-bottom: 1px solid rgba(243, 234, 219, 0.12); }
+      .shotGrid figcaption {
+        padding: 12px 14px 14px;
+        background: var(--ink);
+        color: #cfc5ba;
+      }
+      .shotGrid figcaption strong { color: var(--paper); }
+      .shotTriple {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+        align-items: start;
+      }
+      .shotTriple figure {
+        overflow: hidden;
+        border: 1px solid var(--ink);
+        border-radius: 16px;
+        background: var(--ink);
+        box-shadow: 0 18px 38px rgba(21, 17, 15, 0.18);
+      }
+      .shotTriple figure img { border-bottom: 1px solid rgba(243, 234, 219, 0.12); }
+      .shotTriple figcaption {
+        padding: 12px 14px 14px;
+        background: var(--ink);
+        color: #cfc5ba;
+      }
+      .shotTriple figcaption strong { color: var(--paper); }
+      .shotTriple figure img { object-fit: cover; object-position: top center; }
+      /* Timeline */
+      .timeline {
+        display: grid;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--ink);
+      }
+      .timeline li {
+        display: grid;
+        grid-template-columns: 108px minmax(0, 1fr);
+        gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .timeline__ver {
+        font-family: var(--display);
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.05em;
+      }
+      .timeline__ver small {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .timeline h3 {
+        margin: 0 0 5px;
+        font-family: var(--display);
+        font-size: 18px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+      .timeline p {
+        max-width: 760px;
+        margin: 0;
+        color: #4f443d;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+      /* Pipeline */
+      .pipeGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .pipeCard {
+        padding: 22px;
+        border: 1px solid var(--ink);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.24);
+      }
+      .pipeCard--dark {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .pipeCard__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .pipeCard__top .mono { color: var(--muted); }
+      .pipeCard--dark .pipeCard__top .mono { color: var(--lime); }
+      .pipeCard h3 {
+        margin: 0 0 8px;
+        font-family: var(--display);
+        font-size: 23px;
+        font-weight: 750;
+        letter-spacing: -0.04em;
+      }
+      .pipeCard p {
+        margin: 0 0 14px;
+        color: #4f443d;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+      .pipeCard--dark p { color: #cfc5ba; }
+      .pipeCard ul {
+        margin: 0;
+        padding: 0 0 0 18px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .pipeCard li { margin-bottom: 5px; }
+      .pipeCard code, .inlineCode {
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: rgba(21, 17, 15, 0.08);
+        font-family: var(--mono);
+        font-size: 11.5px;
+      }
+      .pipeCard--dark code { background: rgba(243, 234, 219, 0.12); color: var(--lime); }
+      .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: var(--lime);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .badge--coral { background: var(--coral); }
+      .badge--paper { background: var(--paper); }
+      /* CTA footer */
+      .outro {
+        margin-top: 70px;
+        padding: 44px 0 54px;
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .outro__inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .outro h2 {
+        max-width: 640px;
+        margin: 8px 0 0;
+        font-family: var(--display);
+        font-size: clamp(28px, 4.4vw, 46px);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.055em;
+      }
+      .outro p { margin: 10px 0 0; color: #b9afa4; font-size: 13.5px; }
+      .outroLinks { display: flex; flex-wrap: wrap; gap: 9px; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 11px 18px;
+        border: 1px solid rgba(243, 234, 219, 0.24);
+        border-radius: 999px;
+        color: var(--paper);
+        font-size: 12.5px;
+        font-weight: 750;
+        text-decoration: none;
+        transition: background 150ms ease, color 150ms ease;
+      }
+      .btn:hover { background: rgba(243, 234, 219, 0.1); }
+      .btn--lime { border-color: transparent; background: var(--lime); color: var(--ink); }
+      .btn--lime:hover { background: var(--paper); }
+      .colophon {
+        margin-top: 28px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(243, 234, 219, 0.14);
+        color: #91877d;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      @media (max-width: 900px) {
+        .compGrid { grid-template-columns: 1fr 1fr; }
+        .direction { grid-template-columns: 1fr; }
+        .shotGrid, .shotTriple { grid-template-columns: 1fr 1fr; }
+        .pipeGrid { grid-template-columns: 1fr; }
+        .topnav { display: none; }
+      }
+      @media (max-width: 640px) {
+        .wrap { width: min(100% - 28px, 1140px); }
+        .hero { padding: 48px 0 42px; }
+        .stats { grid-template-columns: 1fr 1fr; }
+        .stat { padding: 18px 14px; border-bottom: 1px solid var(--line); }
+        .stat:first-child { padding-left: 14px; }
+        .stat:nth-child(2) { border-right: none; }
+        .stat:nth-child(3), .stat:nth-child(4) { border-bottom: none; }
+        .compGrid { grid-template-columns: 1fr; }
+        .shotGrid, .shotTriple { grid-template-columns: 1fr; }
+        .shotTriple { grid-template-columns: 1fr 1fr; }
+        .timeline li { grid-template-columns: 1fr; gap: 8px; }
+        section { padding-top: 48px; }
+      }
+    </style>
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar__inner">
+        <a class="brand" href="/" aria-label="Zupper">
+          <span class="brand__mark" aria-hidden="true">Z</span>
+          <span>zupper<small>product notes · 1.9</small></span>
+        </a>
+        <nav class="topnav" aria-label="Page sections">
+          <a href="#sources">Sources</a>
+          <a href="#lane">Our lane</a>
+          <a href="#design">Design</a>
+          <a href="#screens">Screens</a>
+          <a href="#v19">1.9</a>
+          <a href="#v18">1.8</a>
+          <a href="#shipped">Shipped</a>
+          <a href="#pipeline">Pipeline</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="wrap hero__inner">
+        <span class="mono hero__eyebrow">Zupper · product &amp; design notes · December 2026</span>
+        <h1>A record shop <em>in your pocket.</em></h1>
+        <p class="hero__lead">
+          How Zupper moved from another dark music dashboard to a sleeve-first
+          player for open catalogs. This is the homework behind it: the source
+          checks, the competitor gaps, and the design calls that shipped through 1.9.
+        </p>
+        <div class="hero__rule" aria-hidden="true"></div>
+        <div class="hero__strap">
+          <span>Independent artists</span>
+          <span>Audius + Internet Archive</span>
+          <span>No ads · no account</span>
+          <span>Save songs offline</span>
+          <span>APK + Play AAB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap stats" aria-label="Project facts">
+      <div class="stat">
+        <strong>2</strong>
+        <span>open music catalogs: Audius and Internet Archive</span>
+      </div>
+      <div class="stat">
+        <strong>16</strong>
+        <span>scene sleeves, from Afrobeats and Amapiano to Bollywood and Lo-Fi</span>
+      </div>
+      <div class="stat">
+        <strong>0</strong>
+        <span>second clips, ads, analytics SDKs or forced accounts</span>
+      </div>
+      <div class="stat">
+        <strong>2</strong>
+        <span>install paths from one source: GitHub APK and Google Play AAB</span>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <section id="sources">
+        <div class="sec-head">
+          <span class="sec-head__num">01</span>
+          <h2>What the source check found</h2>
+        </div>
+        <p class="sec-lead">
+          The brief was simple: more legal sources for real listening, not
+          previews. We tested the keyless catalogs first, then checked the
+          licensing terms of the bigger names. The table is the short version of what made it in,
+          what we rejected, and why.
+        </p>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Complete tracks?</th>
+                <th>Key / cost</th>
+                <th>Offline</th>
+                <th>Verdict for Zupper</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Audius</td>
+                <td><span class="tag tag--yes">Yes</span> creator uploads</td>
+                <td>Keyless public API</td>
+                <td>Where artists allow</td>
+                <td><strong>Main catalog.</strong> Full streaming, search and artwork already live.</td>
+              </tr>
+              <tr>
+                <td>Internet Archive</td>
+                <td><span class="tag tag--yes">Yes</span> MP3 files</td>
+                <td>Keyless Advanced Search + Metadata API</td>
+                <td>CC files can be saved</td>
+                <td><strong>Second catalog.</strong> Only Jamendo CC albums and netlabels with a Creative Commons or public-domain licence.</td>
+              </tr>
+              <tr>
+                <td>Openverse</td>
+                <td><span class="tag tag--yes">Yes</span> aggregates sources</td>
+                <td>Anonymous search capped at 10/day</td>
+                <td>Depends on source</td>
+                <td><strong>Rejected.</strong> The cap is too low for real search.</td>
+              </tr>
+              <tr>
+                <td>Wikimedia Commons</td>
+                <td><span class="tag tag--yes">Yes</span> free files</td>
+                <td>Keyless MediaWiki API</td>
+                <td>Yes, with attribution</td>
+                <td><strong>Rejected for launch.</strong> Search returned “too busy” errors during tests.</td>
+              </tr>
+              <tr>
+                <td>Jamendo API</td>
+                <td><span class="tag tag--yes">Yes</span></td>
+                <td>Free client ID; non-commercial limit</td>
+                <td>Terms forbid app caching</td>
+                <td><strong>Not added.</strong> Useful only with a commercial licence.</td>
+              </tr>
+              <tr>
+                <td>SoundCloud</td>
+                <td><span class="tag tag--mid">Playable</span></td>
+                <td>Needs paid Artist Pro + OAuth</td>
+                <td>No clear third-party right</td>
+                <td><strong>Later option</strong> if budget allows.</td>
+              </tr>
+              <tr>
+                <td>Bandcamp</td>
+                <td><span class="tag tag--mid">3 free plays</span> then purchase</td>
+                <td>Owned albums via beta API</td>
+                <td>Owned albums only</td>
+                <td><strong>Collection link</strong> later, not a public search catalog.</td>
+              </tr>
+              <tr>
+                <td>Spotify</td>
+                <td><span class="tag tag--mid">In-app only</span> Premium</td>
+                <td>Web API is metadata/control</td>
+                <td>Not allowed</td>
+                <td><strong>Companion.</strong> Playlists, Discover Weekly and remote playback; never raw audio.</td>
+              </tr>
+              <tr>
+                <td>Apple Music</td>
+                <td><span class="tag tag--mid">Subscribers</span></td>
+                <td>$99/year developer membership</td>
+                <td>No file delivery</td>
+                <td><strong>Companion only</strong>, not a launch source.</td>
+              </tr>
+              <tr>
+                <td>Deezer</td>
+                <td><span class="tag tag--no">Previews only</span></td>
+                <td>Keyless</td>
+                <td>No</td>
+                <td><strong>Removed in 1.4.</strong> Previews do not meet the brief.</td>
+              </tr>
+              <tr>
+                <td>YouTube / YT Music</td>
+                <td><span class="tag tag--no">Embed player only</span></td>
+                <td>Data API key, 10k units/day</td>
+                <td>Forbidden by policy</td>
+                <td><strong>Do not use</strong> as a music backend. Policies forbid audio-only players, background play and downloads.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <p>
+            <strong>The reality check:</strong> no free, legal, keyless API
+            supplies complete mainstream songs from the big labels. A
+            Spotify-sized catalog needs licensing. So Zupper ships legal open
+            catalogs now,
+            wins on discovery and design, and leaves room for licensed partners
+            later.
+          </p>
+          <a href="https://github.com/Knighty7-ciper/zupper/blob/main/docs/STRATEGY.md">Read the full source notes →</a>
+        </div>
+      </section>
+
+      <section id="lane">
+        <div class="sec-head">
+          <span class="sec-head__num">02</span>
+          <h2>Where Zupper sits</h2>
+        </div>
+        <p class="sec-lead">
+          Every big player is strong somewhere. None of them put full open-label
+          songs, a saved offline shelf and local files together without a login
+          or an ad break. That is the lane.
+        </p>
+        <div class="compGrid">
+          <article class="compCard">
+            <span class="compCard__kind">Streaming giant</span>
+            <h3>Spotify</h3>
+            <p>Biggest catalog, sharp personalisation, social playlists.</p>
+            <div class="compCard__lane">
+              <b>Zupper’s difference</b>
+              Zero forced login, full open-label songs plus downloads and local files in one shelf, with clear source labels.
+            </div>
+          </article>
+          <article class="compCard">
+            <span class="compCard__kind">Video-first</span>
+            <h3>YouTube Music</h3>
+            <p>Video, live sets and the largest catalog of remixes.</p>
+            <div class="compCard__lane">
+              <b>Zupper’s difference</b>
+              Audio-first and private. No video data cost, no account required for catalog playback.
+            </div>
+          </article>
+          <article class="compCard">
+            <span class="compCard__kind">Ecosystem</span>
+            <h3>Apple Music</h3>
+            <p>Editorial curation, lossless audio, tight hardware links.</p>
+            <div class="compCard__lane">
+              <b>Zupper’s difference</b>
+              Web, Android and iOS from one codebase, with no subscription wall around the catalog.
+            </div>
+          </article>
+          <article class="compCard">
+            <span class="compCard__kind">Creator platform</span>
+            <h3>SoundCloud</h3>
+            <p>Emerging artists, remixes and DJ sets.</p>
+            <div class="compCard__lane">
+              <b>Zupper’s difference</b>
+              Mixes open catalogs and gives independent artists equal billing. No paid API tier needed to start.
+            </div>
+          </article>
+          <article class="compCard">
+            <span class="compCard__kind">Local scene</span>
+            <h3>Audiomack / Boomplay</h3>
+            <p>Free discovery for African scenes; strong Afrobeats and Amapiano ground game.</p>
+            <div class="compCard__lane">
+              <b>Zupper’s difference</b>
+              Scene sleeves for Afrobeats, Amapiano and 14 more sounds, with downloads and a modern full-screen player.
+            </div>
+          </article>
+          <article class="compCard">
+            <span class="compCard__kind">Open catalog</span>
+            <h3>Audius</h3>
+            <p>Creator-owned uploads and a web3-native community.</p>
+            <div class="compCard__lane">
+              <b>Zupper’s difference</b>
+              Makes Audius tracks feel like a polished everyday player: queue, favourites, playlists, sleep timer, offline and cross-source search.
+            </div>
+          </article>
+          <article class="compCard compCard--zupper">
+            <span class="compCard__kind">Zupper’s lane</span>
+            <h3>Open catalogs. No filler.</h3>
+            <p>
+              The quiet player for people who want complete tracks, a clear
+              source label and music that still works on the bus with no signal.
+            </p>
+            <div class="compCard__lane">
+              <b>Proof in 1.6</b>
+              Sleeve-first Home, 16 scene sleeves, honest empty states, playlists, recent plays and a sleep timer — all without an account.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="design">
+        <div class="sec-head">
+          <span class="sec-head__num">03</span>
+          <h2>Liner notes, not another dashboard</h2>
+        </div>
+        <p class="sec-lead">
+          1.4 and 1.5 borrowed music-app patterns: blurred-art heroes, dim cards,
+          gradient buttons. It worked, but it looked like every other player.
+          1.6 takes its cues from record sleeves and liner notes instead. The
+          research references were used to learn patterns, not to copy layouts.
+        </p>
+        <div class="direction">
+          <div>
+            <div class="swatches">
+              <div class="swatch" style="background:#0b090e;color:#f3eadb;border-color:#0b090e">
+                <strong>Ink</strong><span>#0B090E</span>
+              </div>
+              <div class="swatch" style="background:#f3eadb">
+                <strong>Paper</strong><span>#F3EADB</span>
+              </div>
+              <div class="swatch" style="background:#d8ff4f">
+                <strong>Acid lime</strong><span>#D8FF4F</span>
+              </div>
+              <div class="swatch" style="background:#ff6b4a">
+                <strong>Signal coral</strong><span>#FF6B4A</span>
+              </div>
+              <div class="swatch" style="background:#c9b8ff">
+                <strong>Sleeve lilac</strong><span>#C9B8FF</span>
+              </div>
+              <div class="swatch" style="background:#141117;color:#f3eadb;border-color:#141117">
+                <strong>Night shelf</strong><span>#141117</span>
+              </div>
+            </div>
+            <div class="typeCard">
+              <div class="typeCard__sample">RUN IT (with AOBeats)</div>
+              <p class="typeCard__label">
+                Display: Sora, tight tracking and heavy weights. Interface:
+                Manrope. Numbers, indexes and strap lines: monospace with wide
+                tracking, like sleeve credits and shop labels.
+              </p>
+            </div>
+          </div>
+          <ul class="principles">
+            <li>
+              <strong>Paper over glass.</strong>
+              <span>The cover story sits on a warm paper card with ink type. Art and a vinyl peek out behind it, so the first screen reads like a record sleeve, not a hero banner.</span>
+            </li>
+            <li>
+              <strong>Sleeves over rainbow tiles.</strong>
+              <span>Genres are 16 numbered sleeves in four colours. Each one has a scene line (“Lagos → London”, “Piano nights”) and a disc instead of the same icon repeated 16 times.</span>
+            </li>
+            <li>
+              <strong>Print rhythm.</strong>
+              <span>Quick picks became an indexed list. A lime strap line under the cover story carries the promise: open catalogs, no ads, no account, save for offline.</span>
+            </li>
+            <li>
+              <strong>Honest states.</strong>
+              <span>No “Ready offline” badge, no zero-value stat wall and no dead “Nothing playing yet” copy. Empty shelves say what is missing and offer the next action.</span>
+            </li>
+            <li>
+              <strong>One accent family.</strong>
+              <span>Pink-to-violet UI gradients gave way to paper and lime actions with coral details. The gradient stays where it belongs: the Zupper mark and playback sliders.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="screens">
+        <div class="sec-head">
+          <span class="sec-head__num">04</span>
+          <h2>The result on screen</h2>
+        </div>
+        <p class="sec-lead">
+          Captured from the 1.6 build in a desktop and phone-sized browser.
+          Native Android playback controls still need a real-device check.
+        </p>
+        <figure class="shotHero">
+          <img src="shots/home-desktop.webp" alt="Zupper 1.6 Home on desktop: paper liner-note hero with vinyl, lime strap line and Quick picks index" loading="lazy" />
+          <figcaption style="padding:12px 16px;background:#15110f;color:#cfc5ba"><strong style="color:#f3eadb">Home, desktop.</strong> Paper cover card, vinyl sleeve, lime strap line, index list and honest device shelf.</figcaption>
+        </figure>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/genres-desktop.webp" alt="16 record-sleeve genre tiles with discs and scene captions" loading="lazy" />
+            <figcaption><strong>Scenes, not just genres.</strong> 16 sleeves in four colours, numbered and readable. Hover pulls the disc further out.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/search-desktop.webp" alt="Search page with the new scene sleeve grid" loading="lazy" />
+            <figcaption><strong>Search, before typing.</strong> The same sleeve wall gives every search a way in, with no dead empty page.</figcaption>
+          </figure>
+        </div>
+        <div class="shotTriple">
+          <figure>
+            <img src="shots/home-mobile.webp" alt="Zupper Home on a phone: sleeve hero with title, artist, tags and lime strap" loading="lazy" />
+            <figcaption><strong>Home, phone.</strong> The sleeve stacks, the liner card overlaps it and the bottom tabs stay clear.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/genres-mobile.webp" alt="Genre sleeves in a two-column grid on a phone" loading="lazy" />
+            <figcaption><strong>Scenes, phone.</strong> Two columns, tap targets over 44px, titles never hidden by the disc.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/library-mobile.webp" alt="Library on a phone showing playlists and an empty shelf with clear next actions" loading="lazy" />
+            <figcaption><strong>Library, phone.</strong> Zero-value stats are gone. An empty shelf names the next step instead of showing 0 B.</figcaption>
+          </figure>
+        </div>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/nowplaying-desktop.webp" alt="Zupper full-screen Now Playing with artwork, timer, actions, sliders and queue" loading="lazy" />
+            <figcaption><strong>Now playing.</strong> Full-screen sheet with add-to-playlist, sleep timer, queue and coral-to-lime sliders.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/playlist-desktop.webp" alt="A user playlist named Road trip with Play all, Shuffle, Add songs and one track" loading="lazy" />
+            <figcaption><strong>Playlist.</strong> Single-cover hero, Play all, Shuffle, Add songs, delete and per-track remove.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+
+      <section id="v18">
+        <div class="sec-head">
+          <span class="sec-head__num">05</span>
+          <h2>1.8: settings, synced lyrics, a quieter front door</h2>
+        </div>
+        <p class="sec-lead">
+          Version 1.8 answers the loudest feedback. The login screen no longer
+          explains Spotify developer keys or redirect URIs: if a build has no
+          Spotify Client ID, every Spotify control stays hidden. A new Settings
+          sheet holds the look and feel. The full player gains synced lyrics
+          that move line by line with the song. And a Jamendo adapter adds
+          another open catalog when its free client ID is set.
+        </p>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/lyrics-1.8-desktop.webp" alt="Zupper 1.8 full player on desktop with the synced lyrics tab, the current line highlighted and the Up next tab" loading="lazy" />
+            <figcaption><strong>Synced lyrics, desktop.</strong> Lines from LRCLIB follow the song, highlight the current line and scroll to keep it in view. Up next sits one tab away.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/settings-1.8-desktop.webp" alt="Zupper 1.8 Settings drawer with accent colours, synced lyrics and reduce motion toggles, storage and update checks" loading="lazy" />
+            <figcaption><strong>Settings, desktop.</strong> A right drawer for accent colour, synced lyrics, motion, storage, cache clearing, updates and Spotify (only when configured).</figcaption>
+          </figure>
+        </div>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/settings-1.8-phone.webp" alt="Zupper 1.8 Settings as a bottom sheet on a phone" loading="lazy" />
+            <figcaption><strong>Settings, phone.</strong> The same sheet rises as a bottom sheet; controls stay large and thumb-reachable.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/lyrics-1.8-phone.webp" alt="Zupper 1.8 full player on a phone with synced lyrics below the controls" loading="lazy" />
+            <figcaption><strong>Synced lyrics, phone.</strong> Artwork shrinks on phones so the lyric line and Up next stay near the controls.</figcaption>
+          </figure>
+        </div>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/login-1.8-desktop.webp" alt="Zupper 1.8 welcome screen with an Open Zupper button and no Spotify setup text" loading="lazy" />
+            <figcaption><strong>A quieter welcome.</strong> No developer key talk, no redirect URI wall, no account required. One button opens the player.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/settings-lilac-1.8-desktop.webp" alt="Zupper 1.8 Settings with the Sleeve lilac accent selected" loading="lazy" />
+            <figcaption><strong>Accent handoff.</strong> Four palette options repaint the highlight token on the root element and persist on the device.</figcaption>
+          </figure>
+        </div>
+        <p class="sec-lead" style="margin-top:22px">
+          Under the hood: <code>data-accent</code> and <code>data-motion</code>
+          on <code>&lt;html&gt;</code> drive the colour tokens and motion rules,
+          and settings persist in <code>localStorage</code>. Lyrics are fetched
+          from LRCLIB, parsed from LRC and cached for offline reuse. The Jamendo
+          adapter stays dormant until <code>REACT_APP_JAMENDO_CLIENT_ID</code>
+          is provided and hides downloads when a track does not allow them.
+          Short teaser and snippet clips are filtered from results. The privacy
+          policy now lists LRCLIB and Jamendo, and the growth notes live in
+          <a href="https://github.com/Knighty7-ciper/zupper/blob/main/docs/GROWTH_1.7.md">GROWTH_1.7.md</a>.
+        </p>
+      </section>
+
+
+      <section id="v19">
+        <div class="sec-head">
+          <span class="sec-head__num">06</span>
+          <h2>1.9: search that understands a song request</h2>
+        </div>
+        <p class="sec-lead">
+          Version 1.9 rebuilds search around how people ask for a song. Before,
+          typing <em>slander - all you need to know</em> returned a few tracks
+          by the artist plus a pile of unrelated songs that only shared a word.
+          Results were one wall of up to 80 tracks. Now Zupper adopts
+          <a href="https://github.com/krisk/Fuse">Fuse.js</a> (Apache-2.0) for
+          fuzzy matching and wraps it in music-aware ranking: every useful word
+          in the query must match the title, artist or album, or the whole
+          phrase must appear. Exact titles, matching artists and popular tracks
+          rise to the top, and small spelling slips such as
+          <em>slandr</em> or <em>slandar</em> still find the right song.
+        </p>
+        <p class="sec-lead" style="margin-top:12px">
+          Long phrases are relaxed only when the catalog needs it: Zupper sends
+          the full query, the relaxed keyword query, split artist and title
+          parts, then word-by-word fallbacks when the candidate pool is thin.
+          Everything is ranked locally. Artists live in their own row, separate
+          from songs; tapping a card opens that artist's songs with a way back
+          to all results. Songs are served 20 per page from a ranked pool of up
+          to 160, with numbered pages and Prev/Next controls. Search results and
+          artist tracks are cached on the device for 15 minutes.
+        </p>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/search-1.9-desktop.webp" alt="Zupper 1.9 search on desktop for slander - all you need to know: artists row with SLANDER, and one matching song" loading="lazy" />
+            <figcaption><strong>One request, one song.</strong> Artist cards sit above the songs, and unrelated “slander” matches stay out. Every useful word has to match.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/artist-1.9-desktop.webp" alt="Zupper 1.9 artist view for SLANDER with its songs and an All results button" loading="lazy" />
+            <figcaption><strong>Artist view.</strong> An artist card opens their songs on a paginated list; “All results” returns to the search.</figcaption>
+          </figure>
+        </div>
+        <p class="sec-lead" style="margin-top:22px">
+          The same release finishes the phone layout. Capacitor SystemBars now
+          handles insets natively and the CSS reads only
+          <code>env(safe-area-inset-*)</code>, fixing the double padding that
+          pushed the header down and lifted the bottom bar off the gesture
+          edge. Backgrounds reach every edge while content stays clear of
+          notches, cutouts and gesture bars. Copy across the player, Settings,
+          Home and Library also lost its filler labels: no more status pills or
+          hand-holding notes. Version 1.9.0 is versionCode 12.
+        </p>
+        <p class="sec-lead" style="margin-top:12px">
+          Under the hood: <code>src/lib/search.js</code> holds query parsing,
+          edit-distance token matching, Fuse scoring and ranking;
+          <code>src/lib/catalog.js</code> gathers candidates, caches the ranked
+          pool and serves pages; <code>src/views/SearchView.js</code> renders
+          artists, songs, the artist view and numbered pages.
+        </p>
+      </section>
+
+      <section id="shipped">
+        <div class="sec-head">
+          <span class="sec-head__num">07</span>
+          <h2>What shipped, release by release</h2>
+        </div>
+        <ol class="timeline">
+          <li>
+            <div class="timeline__ver">1.4<small>catalogs</small></div>
+            <div>
+              <h3>Open catalogs, real listening</h3>
+              <p>
+                Removed iTunes and Deezer previews. Catalog became Audius plus
+                Internet Archive CC and netlabel MP3s, filtered to complete
+                tracks only. Added the full-screen Now playing sheet, 16 genres
+                and source filter chips.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__ver">1.5<small>library</small></div>
+            <div>
+              <h3>Playlists, recent plays and a sleep timer</h3>
+              <p>
+                Create playlists, add songs from any row or the player, then
+                play, shuffle, remove or delete. Recently played appears on
+                Home. Sleep timer stops the music after 15, 30, 45 or 60
+                minutes. Phones get a bottom tab bar and the sidebar becomes a
+                drawer-free tab layout.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__ver">1.6<small>design + store</small></div>
+            <div>
+              <h3>Sleeve-first identity and a real Play build</h3>
+              <p>
+                New Home cover story, lime strap line, indexed Quick picks,
+                numbered scene sleeves, honest empty and device states, and the
+                coral-to-lime control palette. Release pipeline now produces
+                both the GitHub APK and the Google Play AAB.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__ver">1.7<small>every screen</small></div>
+            <div>
+              <h3>Every screen, less noise</h3>
+              <p>
+                Fluid gutters, type and grids scale from small phones to
+                ultra-wide monitors. The app draws edge-to-edge and keeps
+                content clear of notches, cutouts and gesture bars. Landscape
+                phones get shorter chrome. Search and the player no longer name
+                upstream catalogs.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__ver">1.8<small>settings + lyrics</small></div>
+            <div>
+              <h3>Settings, synced lyrics and a quieter welcome</h3>
+              <p>
+                A Settings sheet adds accent colours, synced lyrics and motion
+                switches, storage stats, cache clearing and update checks.
+                The full player gets LRCLIB synced lyrics and keeps the queue
+                one tab away. Spotify buttons hide unless a Client ID is
+                configured, and the login screen no longer shows developer
+                setup text. A Jamendo adapter adds another open catalog.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__ver">1.9<small>search + phone frame</small></div>
+            <div>
+              <h3>Search rebuilt around the song request</h3>
+              <p>
+                Fuse.js fuzzy matching plus music-aware ranking means every
+                useful word has to match, typos still land on the right song,
+                artists sit in their own row with an artist view, and songs are
+                paged 20 at a time from up to 160 results. Phone safe areas are
+                fixed at the root, and filler labels are gone from the player,
+                Settings, Home and Library.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="pipeline">
+        <div class="sec-head">
+          <span class="sec-head__num">07</span>
+          <h2>Two builds, one source</h2>
+        </div>
+        <p class="sec-lead">
+          Direct installs and Play Store installs have different rules. The
+          Android project now has two product flavours that share one
+          applicationId, versionCode and signing key.
+        </p>
+        <div class="pipeGrid">
+          <article class="pipeCard pipeCard--dark">
+            <div class="pipeCard__top">
+              <span class="mono">GitHub release</span>
+              <span class="badge">APK · self-update</span>
+            </div>
+            <h3>Direct install</h3>
+            <p>
+              Built from the <code>github</code> flavour. Keeps the in-app APK
+              updater, the install-packages permission and the update check.
+            </p>
+            <ul>
+              <li>Output: <code>zupper-1.9.0.apk</code></li>
+              <li><code>zupper_self_update = true</code></li>
+              <li>AppUpdater plugin registered</li>
+              <li><code>REQUEST_INSTALL_PACKAGES</code> present</li>
+            </ul>
+          </article>
+          <article class="pipeCard">
+            <div class="pipeCard__top">
+              <span class="mono">Google Play</span>
+              <span class="badge badge--coral">AAB · no updater</span>
+            </div>
+            <h3>Play Store upload</h3>
+            <p>
+              Built from the <code>play</code> flavour. The updater plugin is
+              not registered, the update check never runs, and the
+              install-packages permission is stripped from the manifest.
+            </p>
+            <ul>
+              <li>Output: <code>zupper-1.9.0-play.aab</code></li>
+              <li><code>zupper_self_update = false</code></li>
+              <li>No AppUpdater plugin; no update button or check</li>
+              <li>No <code>REQUEST_INSTALL_PACKAGES</code>; CI fails if it returns</li>
+            </ul>
+          </article>
+        </div>
+        <div class="callout" style="background:var(--paper);border-color:var(--ink)">
+          <p>
+            <strong>Release command:</strong>
+            <span class="inlineCode">./gradlew assembleGithubRelease bundlePlayRelease</span>
+            in CI. The workflow then checks both merged manifests, hashes both
+            files and attaches them to the GitHub release. Store listing copy,
+            Data Safety answers and asset checklists live in
+            <a href="https://github.com/Knighty7-ciper/zupper/blob/main/docs/PLAY_STORE.md">PLAY_STORE.md</a>.
+          </p>
+          <a href="https://github.com/Knighty7-ciper/zupper/blob/main/docs/PLAY_STORE.md">Open the Play Store pack →</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="outro">
+      <div class="wrap">
+        <div class="outro__inner">
+          <div>
+            <span class="mono" style="color:#d8ff4f">Zupper 1.9.0</span>
+            <h2>Music, minus the noise.</h2>
+            <p>
+              Privacy policy: <a href="/privacy" style="color:#f3eadb">/privacy.html</a>.
+              Source notes: <a href="https://github.com/Knighty7-ciper/zupper/blob/main/docs/STRATEGY.md" style="color:#f3eadb">STRATEGY.md</a>.
+              Growth notes: <a href="https://github.com/Knighty7-ciper/zupper/blob/main/docs/GROWTH_1.7.md" style="color:#f3eadb">GROWTH_1.7.md</a>.
+            </p>
+          </div>
+          <div class="outroLinks">
+            <a class="btn btn--lime" href="https://github.com/Knighty7-ciper/zupper/releases/download/v1.9.0/zupper-1.9.0.apk">Download APK</a>
+            <a class="btn" href="https://github.com/Knighty7-ciper/zupper/releases/tag/v1.9.0">Release notes</a>
+            <a class="btn" href="https://github.com/Knighty7-ciper/zupper">GitHub</a>
+          </div>
+        </div>
+        <div class="colophon">
+          Zupper — music in motion · researched and built December 2026 · no
+          analytics, no ad SDKs, no login wall
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -382,7 +382,7 @@ function Player({ spotify }) {
         if (cancelled) return;
         if (result && result.granted === false) {
           notify(
-            "Storage access is off. Allow it so Zupper can save songs to Downloads/Zupper Music.",
+            "Storage access is off. Allow it to save songs.",
             "info"
           );
         }
@@ -398,7 +398,7 @@ function Player({ spotify }) {
         if (cancelled) return;
         setHydrated(true);
         notify(
-          `Could not read your offline library: ${describeStorageError(error)}`,
+          `Could not read your library: ${describeStorageError(error)}`,
           "error"
         );
       });
@@ -618,7 +618,7 @@ function Player({ spotify }) {
       if (!audio || !catalogTrack) return;
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         notify(
-          `You are offline. Download "${catalogTrack.title}" to listen without internet.`,
+          "You are offline.",
           "info"
         );
         return;
@@ -688,7 +688,7 @@ function Player({ spotify }) {
         if (error && error.name === "AbortError") return;
         dispatch({ type: "SET_PLAYING", playing: false });
         notify(
-          "Could not play this song online. Check your internet connection, or download it for offline listening.",
+          "Could not play this song. Check your connection.",
           "error"
         );
       }
@@ -767,7 +767,7 @@ function Player({ spotify }) {
         if (!options.quiet) {
           notify(
             native
-              ? `Downloading "${catalogTrack.title}" to Downloads/Zupper Music…`
+              ? `Downloading "${catalogTrack.title}"…`
               : `Downloading "${catalogTrack.title}"…`,
             "info"
           );
@@ -796,8 +796,8 @@ function Player({ spotify }) {
         if (!options.quiet) {
           notify(
             native
-              ? `"${catalogTrack.title}" downloaded in high quality to Downloads/Zupper Music.`
-              : `"${catalogTrack.title}" downloaded in high quality and ready offline.`,
+              ? `Saved "${catalogTrack.title}".`
+              : `Saved "${catalogTrack.title}".`,
             "success"
           );
         }
@@ -983,7 +983,7 @@ function Player({ spotify }) {
       );
       notify(
         streaming
-          ? "Could not play this song. Check your internet connection, or download it for offline listening."
+          ? "Could not play this song. Check your connection."
           : "This audio file could not be played.",
         "error"
       );
@@ -1390,7 +1390,7 @@ function Player({ spotify }) {
         .catch(() => {});
     }
     dispatch({ type: "LOGOUT_SPOTIFY" });
-    notify("Spotify disconnected. Your offline library is still here.", "info");
+    notify("Spotify disconnected.", "info");
   }, [dispatch, notify, spotify]);
 
   const openFilePicker = useCallback(() => {
@@ -1429,7 +1429,7 @@ function Player({ spotify }) {
       if (mountedRef.current) setImporting(false);
       if (added) {
         notify(
-          `Added ${added} ${added === 1 ? "song" : "songs"} to your offline library.`,
+          `Added ${added} ${added === 1 ? "song" : "songs"}.`,
           "success"
         );
       }
@@ -1479,7 +1479,7 @@ function Player({ spotify }) {
           dispatch({ type: "REMOVE_LIKED", id: track.id });
         }
         notify(
-          `Removed "${track.title}" from your offline library.`,
+          `Removed "${track.title}".`,
           "info"
         );
         return true;
@@ -1508,7 +1508,7 @@ function Player({ spotify }) {
             {!hydrated ? (
               <div className="viewLoading">
                 <span className="spinner" />
-                Loading your offline library…
+                Loading library…
               </div>
             ) : (
               <>

@@ -249,10 +249,6 @@ function Body({
                     Browse catalog
                   </button>
                 </div>
-                <p className="featured__footnote">
-                  No account needed. Tap the download icon on any track to
-                  keep it on this device.
-                </p>
               </div>
               <div className="featured__sleeve">
                 <span className="featured__vinyl" aria-hidden="true" />
@@ -270,14 +266,8 @@ function Body({
             </>
           ) : (
             <div className="featured__copy featured__fallback">
-              <span className="eyebrow featured__eyebrow">
-                {greeting} · Zupper
-              </span>
+              <span className="eyebrow featured__eyebrow">{greeting}</span>
               <h1>Music, minus the noise.</h1>
-              <p className="featured__artist">
-                Music from around the world, in one quiet player. No ads. No
-                account.
-              </p>
               <div className="featured__actions">
                 <button
                   type="button"
@@ -308,9 +298,6 @@ function Body({
             <div>
               <span className="eyebrow">The index</span>
               <h2>Quick picks</h2>
-              <p className="section__note">
-                Eight picks for right now. One tap starts the track.
-              </p>
             </div>
             <button
               type="button"
@@ -375,7 +362,6 @@ function Body({
             <div>
               <span className="eyebrow">For you</span>
               <h2>Recently played</h2>
-              <p className="section__note">Pick up where you left off.</p>
             </div>
           </div>
           <div className="worldRow">
@@ -405,9 +391,6 @@ function Body({
                   <span className="worldCard__play" aria-hidden="true">
                     <PlayArrowIcon />
                   </span>
-                  <span className="worldCard__source">
-                    {track.source === "local" ? "Local" : "Saved"}
-                  </span>
                 </span>
                 <span className="worldCard__title">{track.title}</span>
                 <span className="worldCard__artist">{track.artist}</span>
@@ -423,9 +406,6 @@ function Body({
             <div>
               <span className="eyebrow">Across the world</span>
               <h2>Sounds beyond borders</h2>
-              <p className="section__note">
-                Independent artists from every corner of the world.
-              </p>
             </div>
             <button
               type="button"
@@ -482,10 +462,6 @@ function Body({
           <div>
             <span className="eyebrow">Pull a sleeve</span>
             <h2>Scenes, not just genres</h2>
-            <p className="section__note">
-              Sixteen sounds, from Lagos and Johannesburg to Seoul, Cairo and
-              Kingston. Pick a scene and press play.
-            </p>
           </div>
         </div>
         <div className="genreGrid">
@@ -514,7 +490,7 @@ function Body({
         <section className="section">
           <div className="section__head">
             <div>
-              <span className="eyebrow">On this device</span>
+              <span className="eyebrow">Library</span>
               <h2>Recently added</h2>
             </div>
             <button
@@ -554,8 +530,7 @@ function Body({
         <section className="section">
           <div className="section__head">
             <div>
-              <span className="eyebrow">Getting started</span>
-              <h2>Make Zupper yours</h2>
+              <h2>Get started</h2>
             </div>
           </div>
           <div className="starterGrid">
@@ -563,18 +538,14 @@ function Body({
               <span className="starterCard__icon">
                 <SearchIcon />
               </span>
-              <h3>Find something new</h3>
-              <p>
-                Search for music from around the world. Tap the download icon to
-                save a song to Downloads/Zupper Music for offline listening.
-              </p>
+              <h3>Search songs</h3>
               <button
                 type="button"
                 className="btn btn--primary btn--small"
                 onClick={() => onNavigate("search")}
               >
                 <SearchIcon />
-                Start searching
+                Search
               </button>
             </article>
 
@@ -582,11 +553,7 @@ function Body({
               <span className="starterCard__icon starterCard__icon--soft">
                 <FolderOpenIcon />
               </span>
-              <h3>Bring your own music</h3>
-              <p>
-                Add MP3, WAV, OGG, M4A, FLAC, AAC or OPUS files from this
-                device. They join your downloads in one offline list.
-              </p>
+              <h3>Add your files</h3>
               <button
                 type="button"
                 className="btn btn--ghost btn--small"
@@ -612,11 +579,7 @@ function Body({
                 <span className="starterCard__icon starterCard__icon--mint">
                   <MusicNoteIcon />
                 </span>
-                <h3>Keep your Spotify</h3>
-                <p>
-                  Connect Spotify for your playlists, Discover Weekly and remote
-                  playback whenever you want them.
-                </p>
+                <h3>Spotify</h3>
                 <a
                   className="btn btn--ghost btn--small"
                   href={accessUrl || "#"}

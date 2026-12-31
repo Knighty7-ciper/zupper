@@ -9,8 +9,7 @@ import { accessUrl, isSpotifyConfigured, openSpotifyAuth } from "./spotify";
 import "./Header.css";
 
 function Header({ onOpenSettings }) {
-  const [{ searchQuery, view, token, user, localTracks }, dispatch] =
-    useStateValue();
+  const [{ searchQuery, view, token, user }, dispatch] = useStateValue();
   const inputRef = useRef(null);
   const spotifyReady = isSpotifyConfigured();
 
@@ -78,27 +77,6 @@ function Header({ onOpenSettings }) {
             <SettingsIcon />
           </button>
         )}
-        <div
-          className="header__status"
-          title={
-            token
-              ? "Spotify account linked"
-              : "Search and play music. No account needed."
-          }
-        >
-          <span
-            className={`statusDot ${token ? "statusDot--on" : "statusDot--idle"}`}
-            aria-hidden="true"
-          />
-          {token
-            ? "Spotify connected"
-            : localTracks.length
-            ? `${localTracks.length} ${
-                localTracks.length === 1 ? "song" : "songs"
-              } offline`
-            : "No account needed"}
-        </div>
-
         {token && (
           <div className="header__user" title={displayName}>
             <Avatar className="header__avatar" alt={displayName} src={avatarSrc}>

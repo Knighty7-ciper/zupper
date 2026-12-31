@@ -69,10 +69,7 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
       />
       <aside className="settings__panel">
         <header className="settings__head">
-          <div>
-            <span className="eyebrow">Zupper</span>
-            <h2>Settings</h2>
-          </div>
+          <h2>Settings</h2>
           <button
             type="button"
             className="settings__close"
@@ -86,7 +83,6 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
         <div className="settings__scroll">
           <section className="settings__section">
             <h3>Look</h3>
-            <p>Choose the highlight colour.</p>
             <div className="settings__accents" role="group" aria-label="Accent colour">
               {ACCENTS.map((accent) => {
                 const selected = (active.accent || "lime") === accent.id;
@@ -110,10 +106,7 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
           <section className="settings__section">
             <h3>Player</h3>
             <div className="settings__row">
-              <div>
-                <strong>Synced lyrics</strong>
-                <span>Show live lyrics in the full player.</span>
-              </div>
+              <strong>Synced lyrics</strong>
               <Toggle
                 checked={active.lyrics !== false}
                 onChange={(value) => setSetting("lyrics", value)}
@@ -121,10 +114,7 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
               />
             </div>
             <div className="settings__row">
-              <div>
-                <strong>Reduce motion</strong>
-                <span>Turn off sliding and fading effects.</span>
-              </div>
+              <strong>Reduce motion</strong>
               <Toggle
                 checked={Boolean(active.reduceMotion)}
                 onChange={(value) => setSetting("reduceMotion", value)}
@@ -138,11 +128,11 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
             <div className="settings__stats">
               <div>
                 <strong>{(localTracks || []).length}</strong>
-                <span>{(localTracks || []).length === 1 ? "song saved" : "songs saved"}</span>
+                <span>Songs</span>
               </div>
               <div>
                 <strong>{formatBytes(offlineSize)}</strong>
-                <span>offline size</span>
+                <span>Size</span>
               </div>
             </div>
             <div className="settings__actions">
@@ -162,11 +152,7 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
                 className="settings__action"
                 onClick={() => {
                   clearLyricsCache();
-                  showToast(
-                    dispatch,
-                    "Lyric cache cleared. Open a song to load lyrics again.",
-                    "success"
-                  );
+                  showToast(dispatch, "Lyric cache cleared.", "success");
                 }}
               >
                 <GraphicEqIcon />
@@ -189,14 +175,7 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
             <section className="settings__section">
               <h3>Spotify</h3>
               <div className="settings__row">
-                <div>
-                  <strong>{token ? "Spotify connected" : "Spotify is off"}</strong>
-                  <span>
-                    {token
-                      ? "Playlists and Discover Weekly are on."
-                      : "Connect to add your playlists and Discover Weekly."}
-                  </span>
-                </div>
+                <strong>Spotify</strong>
                 {token ? (
                   <button
                     type="button"
@@ -224,14 +203,7 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
           <section className="settings__section">
             <h3>Updates</h3>
             <div className="settings__row">
-              <div>
-                <strong>Zupper {APP_VERSION}</strong>
-                <span>
-                  {update && update.canCheckUpdates
-                    ? "Direct updates from GitHub."
-                    : "Updates come from your app store."}
-                </span>
-              </div>
+              <strong>Version {APP_VERSION}</strong>
               {update && update.canCheckUpdates && update.checkNow && (
                 <button
                   type="button"
@@ -281,9 +253,7 @@ function SettingsSheet({ open, onClose, update, onLogout, onNavigate }) {
           </section>
         </div>
 
-        <footer className="settings__foot">
-          Zupper {APP_VERSION} · Music, minus the noise.
-        </footer>
+        <footer className="settings__foot">Version {APP_VERSION}</footer>
       </aside>
     </div>
   );

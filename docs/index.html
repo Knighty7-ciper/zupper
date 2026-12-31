@@ -6,7 +6,7 @@
     <title>Zupper — Product &amp; Design Notes</title>
     <meta
       name="description"
-      content="The research, source checks, competitor notes and design direction behind Zupper 1.8: a sleeve-first music player for open catalogs with synced lyrics and a Settings sheet."
+      content="The research, source checks, competitor notes and design direction behind Zupper 1.9: a sleeve-first music player with a rebuilt search, artist cards, numbered pages and edge-to-edge phone layout."
     />
     <style>
       :root {
@@ -700,13 +700,14 @@
       <div class="wrap topbar__inner">
         <a class="brand" href="index.html" aria-label="Zupper">
           <span class="brand__mark" aria-hidden="true">Z</span>
-          <span>zupper<small>product notes · 1.8</small></span>
+          <span>zupper<small>product notes · 1.9</small></span>
         </a>
         <nav class="topnav" aria-label="Page sections">
           <a href="#sources">Sources</a>
           <a href="#lane">Our lane</a>
           <a href="#design">Design</a>
           <a href="#screens">Screens</a>
+          <a href="#v19">1.9</a>
           <a href="#v18">1.8</a>
           <a href="#shipped">Shipped</a>
           <a href="#pipeline">Pipeline</a>
@@ -721,7 +722,7 @@
         <p class="hero__lead">
           How Zupper moved from another dark music dashboard to a sleeve-first
           player for open catalogs. This is the homework behind it: the source
-          checks, the competitor gaps, and the design calls that shipped through 1.8.
+          checks, the competitor gaps, and the design calls that shipped through 1.9.
         </p>
         <div class="hero__rule" aria-hidden="true"></div>
         <div class="hero__strap">
@@ -1123,9 +1124,66 @@
         </p>
       </section>
 
-      <section id="shipped">
+
+      <section id="v19">
         <div class="sec-head">
           <span class="sec-head__num">06</span>
+          <h2>1.9: search that understands a song request</h2>
+        </div>
+        <p class="sec-lead">
+          Version 1.9 rebuilds search around how people ask for a song. Before,
+          typing <em>slander - all you need to know</em> returned a few tracks
+          by the artist plus a pile of unrelated songs that only shared a word.
+          Results were one wall of up to 80 tracks. Now Zupper adopts
+          <a href="https://github.com/krisk/Fuse">Fuse.js</a> (Apache-2.0) for
+          fuzzy matching and wraps it in music-aware ranking: every useful word
+          in the query must match the title, artist or album, or the whole
+          phrase must appear. Exact titles, matching artists and popular tracks
+          rise to the top, and small spelling slips such as
+          <em>slandr</em> or <em>slandar</em> still find the right song.
+        </p>
+        <p class="sec-lead" style="margin-top:12px">
+          Long phrases are relaxed only when the catalog needs it: Zupper sends
+          the full query, the relaxed keyword query, split artist and title
+          parts, then word-by-word fallbacks when the candidate pool is thin.
+          Everything is ranked locally. Artists live in their own row, separate
+          from songs; tapping a card opens that artist's songs with a way back
+          to all results. Songs are served 20 per page from a ranked pool of up
+          to 160, with numbered pages and Prev/Next controls. Search results and
+          artist tracks are cached on the device for 15 minutes.
+        </p>
+        <div class="shotGrid" style="margin-top:16px">
+          <figure>
+            <img src="shots/search-1.9-desktop.png" alt="Zupper 1.9 search on desktop for slander - all you need to know: artists row with SLANDER, and one matching song" loading="lazy" />
+            <figcaption><strong>One request, one song.</strong> Artist cards sit above the songs, and unrelated “slander” matches stay out. Every useful word has to match.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/artist-1.9-desktop.png" alt="Zupper 1.9 artist view for SLANDER with its songs and an All results button" loading="lazy" />
+            <figcaption><strong>Artist view.</strong> An artist card opens their songs on a paginated list; “All results” returns to the search.</figcaption>
+          </figure>
+        </div>
+        <p class="sec-lead" style="margin-top:22px">
+          The same release finishes the phone layout. Capacitor SystemBars now
+          handles insets natively and the CSS reads only
+          <code>env(safe-area-inset-*)</code>, fixing the double padding that
+          pushed the header down and lifted the bottom bar off the gesture
+          edge. Backgrounds reach every edge while content stays clear of
+          notches, cutouts and gesture bars. Copy across the player, Settings,
+          Home and Library also lost its filler labels: no more status pills or
+          hand-holding notes. Version 1.9.0 is versionCode 12.
+        </p>
+        <p class="sec-lead" style="margin-top:12px">
+          Under the hood: <code>src/lib/search.js</code> holds query parsing,
+          edit-distance token matching, Fuse scoring and ranking;
+          <code>src/lib/catalog.js</code> gathers candidates, caches the ranked
+          pool and serves pages; <code>src/views/SearchView.js</code> renders
+          artists, songs, the artist view and numbered pages.
+        </p>
+      </section>
+
+      <section id="shipped">
+        <div class="sec-head">
+          <span class="sec-head__num">07</span>
           <h2>What shipped, release by release</h2>
         </div>
         <ol class="timeline">
@@ -1193,6 +1251,20 @@
               </p>
             </div>
           </li>
+          <li>
+            <div class="timeline__ver">1.9<small>search + phone frame</small></div>
+            <div>
+              <h3>Search rebuilt around the song request</h3>
+              <p>
+                Fuse.js fuzzy matching plus music-aware ranking means every
+                useful word has to match, typos still land on the right song,
+                artists sit in their own row with an artist view, and songs are
+                paged 20 at a time from up to 160 results. Phone safe areas are
+                fixed at the root, and filler labels are gone from the player,
+                Settings, Home and Library.
+              </p>
+            </div>
+          </li>
         </ol>
       </section>
 
@@ -1218,7 +1290,7 @@
               updater, the install-packages permission and the update check.
             </p>
             <ul>
-              <li>Output: <code>zupper-1.8.0.apk</code></li>
+              <li>Output: <code>zupper-1.9.0.apk</code></li>
               <li><code>zupper_self_update = true</code></li>
               <li>AppUpdater plugin registered</li>
               <li><code>REQUEST_INSTALL_PACKAGES</code> present</li>
@@ -1236,7 +1308,7 @@
               install-packages permission is stripped from the manifest.
             </p>
             <ul>
-              <li>Output: <code>zupper-1.8.0-play.aab</code></li>
+              <li>Output: <code>zupper-1.9.0-play.aab</code></li>
               <li><code>zupper_self_update = false</code></li>
               <li>No AppUpdater plugin; no update button or check</li>
               <li>No <code>REQUEST_INSTALL_PACKAGES</code>; CI fails if it returns</li>
@@ -1261,7 +1333,7 @@
       <div class="wrap">
         <div class="outro__inner">
           <div>
-            <span class="mono" style="color:#d8ff4f">Zupper 1.8.0</span>
+            <span class="mono" style="color:#d8ff4f">Zupper 1.9.0</span>
             <h2>Music, minus the noise.</h2>
             <p>
               Privacy policy: <a href="privacy.html" style="color:#f3eadb">/privacy.html</a>.
@@ -1270,8 +1342,8 @@
             </p>
           </div>
           <div class="outroLinks">
-            <a class="btn btn--lime" href="https://github.com/Knighty7-ciper/zupper/releases/download/v1.8.0/zupper-1.8.0.apk">Download APK</a>
-            <a class="btn" href="https://github.com/Knighty7-ciper/zupper/releases/tag/v1.8.0">Release notes</a>
+            <a class="btn btn--lime" href="https://github.com/Knighty7-ciper/zupper/releases/download/v1.9.0/zupper-1.9.0.apk">Download APK</a>
+            <a class="btn" href="https://github.com/Knighty7-ciper/zupper/releases/tag/v1.9.0">Release notes</a>
             <a class="btn" href="https://github.com/Knighty7-ciper/zupper">GitHub</a>
           </div>
         </div>

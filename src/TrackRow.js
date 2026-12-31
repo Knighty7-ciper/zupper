@@ -1,6 +1,5 @@
 import React from "react";
 import CoverArt from "./components/CoverArt";
-import LogoMark from "./components/LogoMark";
 import PlayArrowIcon from "@material-ui/icons/PlayArrow";
 import GraphicEqIcon from "@material-ui/icons/GraphicEq";
 import DeleteOutlineIcon from "@material-ui/icons/DeleteOutline";
@@ -11,16 +10,6 @@ import PlaylistAddIcon from "@material-ui/icons/PlaylistAdd";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import { isDownloadAllowed } from "./lib/catalog";
 import "./TrackRow.css";
-
-function badgeFor(track) {
-  if (track.source === "local") return { label: "Local", className: "local" };
-  if (track.source === "catalog") return { label: "Zupper", className: "catalog" };
-  if (track.source === "spotify") return { label: "Spotify", className: "spotify" };
-  if (track.source === "download") {
-    return { label: "Downloaded", className: "saved" };
-  }
-  return { label: "Offline", className: "saved" };
-}
 
 function TrackRow({
   track,
@@ -40,8 +29,6 @@ function TrackRow({
   meta,
 }) {
   if (!track) return null;
-  const badge = badgeFor(track);
-  const showZ = badge.className === "catalog";
   const canAddToPlaylist =
     track.source !== "spotify" && !track.spotifyId && Boolean(track.id);
   const addToPlaylist =
@@ -93,22 +80,6 @@ function TrackRow({
           <span className="trackRow__title">{track.title || "Untitled"}</span>
           <span className="trackRow__sub">{subtitle || "Unknown artist"}</span>
         </span>
-        {showZ ? (
-          <span
-            className={`trackRow__z${isCurrent ? " is-current" : ""}${
-              isCurrent && isPlaying ? " is-spinning" : ""
-            }`}
-            title={track.providerLabel || "Zupper Music"}
-            aria-hidden="true"
-          >
-            <span className="trackRow__zRing" />
-            <LogoMark />
-          </span>
-        ) : (
-          <span className={`badge badge--${badge.className} trackRow__badge`}>
-            {badge.label}
-          </span>
-        )}
         {meta && <span className="trackRow__meta">{meta}</span>}
         <span className="trackRow__play" aria-hidden="true">
           {busy ? (
@@ -133,15 +104,15 @@ function TrackRow({
           aria-label={
             downloaded
               ? `${track.title || "Song"} is downloaded`
-              : `Download ${track.title || "song"} for offline listening`
+              : `Download ${track.title || "song"}`
           }
           aria-pressed={downloaded}
           title={
             downloaded
-              ? "Downloaded to Downloads/Zupper Music"
+              ? "Downloaded"
               : downloading
               ? "Downloading…"
-              : "Download in high quality for offline listening"
+              : "Download"
           }
         >
           {downloading ? (

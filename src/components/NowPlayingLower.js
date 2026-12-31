@@ -194,7 +194,6 @@ function NowPlayingLower({
           >
             <SubtitlesIcon />
             <span>Lyrics</span>
-            {synced.length > 0 && <i>Synced</i>}
           </button>
         )}
         {showQueueTab && (

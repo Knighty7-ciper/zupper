@@ -7,7 +7,8 @@
   flex-shrink: 0;
   gap: 18px;
   min-height: 84px;
-  margin: 0 clamp(8px, 1.4vw, 18px) clamp(6px, 1vw, 14px);
+  margin: 0 calc(18px + var(--z-safe-right))
+    calc(14px + var(--z-safe-bottom)) calc(18px + var(--z-safe-left));
   padding: 10px clamp(12px, 1.6vw, 20px);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 22px;
@@ -408,12 +409,19 @@
   }
 }
 
+@media (max-width: 900px) {
+  /* The mobile tab bar below the player owns the bottom safe area. */
+  .footer {
+    margin: 0 calc(8px + var(--z-safe-right)) 6px
+      calc(8px + var(--z-safe-left));
+  }
+}
+
 @media (max-width: 760px) {
   .footer {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px;
     min-height: 70px;
-    margin: 0 8px 6px;
     padding: 8px 14px;
     border-radius: 20px;
   }

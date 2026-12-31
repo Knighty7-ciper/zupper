@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zupper — Music in motion</title>
+    <meta
+      name="description"
+      content="Zupper is a music player for Android, iOS and the web. Search songs and artists, play, download for offline listening, and bring your local files and Spotify along."
+    />
+    <meta name="theme-color" content="#0b090e" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <meta property="og:title" content="Zupper — Music in motion" />
+    <meta
+      property="og:description"
+      content="A sleeve-first music player with a smarter search, offline downloads and synced lyrics."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/logo512.png" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="siteHeader">
+      <div class="wrap siteHeader__inner">
+        <a class="brand" href="/" aria-label="Zupper home">
+          <img src="/favicon.svg" alt="" width="34" height="34" />
+          <span class="brand__name">zupper</span>
+          <span class="brand__tag">Music in motion</span>
+        </a>
+        <nav class="siteNav" aria-label="Main">
+          <a href="#search">Search</a>
+          <a href="#features">Features</a>
+          <a href="#shots">Screens</a>
+          <a href="/design">Design</a>
+          <a href="https://github.com/Knighty7-ciper/zupper" rel="noopener">GitHub</a>
+        </nav>
+        <a class="button button--lime button--small siteHeader__cta" href="#download">
+          Download
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero__grid">
+          <div class="hero__copy" data-reveal>
+            <span class="pill">
+              <span class="pill__dot" aria-hidden="true"></span>
+              Version 1.9.0 · Android &amp; web
+            </span>
+            <h1>Music in motion.</h1>
+            <p class="hero__lead">
+              Search a world of songs, play them right away, and keep them
+              offline. Artists and songs get their own space, spelling mistakes
+              are welcome, and every result is a page you can turn.
+            </p>
+            <div class="hero__actions">
+              <a class="button button--lime" href="#download">
+                Get Zupper for Android
+              </a>
+              <a class="button button--ghost" href="/design">
+                Read the design notes
+              </a>
+            </div>
+            <ul class="hero__facts" aria-label="Highlights">
+              <li>No account needed</li>
+              <li>Local files welcome</li>
+              <li>Spotify is optional</li>
+            </ul>
+          </div>
+
+          <div class="hero__stage" data-reveal>
+            <div class="browserFrame" data-app-frame>
+              <div class="browserFrame__bar" aria-hidden="true">
+                <span></span><span></span><span></span>
+                <div class="browserFrame__url">zupper · Home</div>
+              </div>
+              <img
+                src="/shots/home-1.9-desktop.webp"
+                width="1280"
+                height="900"
+                alt="Zupper Home on desktop: featured track card and Quick picks"
+              />
+            </div>
+            <div class="phoneFrame phoneFrame--hero">
+              <img
+                src="/shots/home-1.9-phone.webp"
+                width="390"
+                height="844"
+                alt="Zupper Home on a phone"
+              />
+            </div>
+            <div class="accentDots" aria-hidden="true">
+              <button type="button" class="accentDot accentDot--lime is-active" data-accent="lime" aria-label="Lime accent"></button>
+              <button type="button" class="accentDot accentDot--lilac" data-accent="lilac" aria-label="Lilac accent"></button>
+              <button type="button" class="accentDot accentDot--mint" data-accent="mint" aria-label="Mint accent"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wrap ticker" aria-hidden="true">
+          <div class="ticker__track">
+            <span>Fuzzy search</span><span>Artists + songs</span><span>Numbered pages</span>
+            <span>Offline downloads</span><span>Synced lyrics</span><span>Local files</span>
+            <span>Sleep timer</span><span>Playlists</span>
+            <span>Fuzzy search</span><span>Artists + songs</span><span>Numbered pages</span>
+            <span>Offline downloads</span><span>Synced lyrics</span><span>Local files</span>
+            <span>Sleep timer</span><span>Playlists</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--search" id="search">
+        <div class="wrap">
+          <div class="section__head" data-reveal>
+            <span class="kicker">New in 1.9</span>
+            <h2>Search that finds the song.</h2>
+            <p>
+              The search engine was rebuilt around how people actually look for
+              music. Type an artist and a title, in any order, with or without
+              a dash. Zupper splits artists from songs, forgives small typos,
+              and scores every match by how well it covers what you typed.
+            </p>
+          </div>
+
+          <div class="searchProof" data-reveal>
+            <div class="searchProof__shot">
+              <div class="browserFrame browserFrame--flat">
+                <div class="browserFrame__bar" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                  <div class="browserFrame__url">
+                    slander - all you need to know
+                  </div>
+                </div>
+                <img
+                  src="/shots/search-1.9-desktop.webp"
+                  width="1280"
+                  height="900"
+                  alt="Search results showing artists and one matching song"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div class="searchProof__points">
+              <article class="point">
+                <span class="point__num">01</span>
+                <div>
+                  <h3>Artists are not songs</h3>
+                  <p>
+                    Matching artist profiles sit in their own row. Tap one to
+                    see their songs, then step back to the full result list.
+                  </p>
+                </div>
+              </article>
+              <article class="point">
+                <span class="point__num">02</span>
+                <div>
+                  <h3>Every useful word must match</h3>
+                  <p>
+                    Search for <em>slander - all you need to know</em> and
+                    unrelated tracks that only share the word “slander” stay
+                    out of the way. Ranked with
+                    <a href="https://github.com/krisk/Fuse" rel="noopener">Fuse.js</a>
+                    fuzzy matching.
+                  </p>
+                </div>
+              </article>
+              <article class="point">
+                <span class="point__num">03</span>
+                <div>
+                  <h3>Pages, not a wall</h3>
+                  <p>
+                    20 songs per page, up to 160 ranked results. Tap 1, 2, 3,
+                    4 or Next, and the page brings you back to the top.
+                  </p>
+                </div>
+              </article>
+              <article class="point">
+                <span class="point__num">04</span>
+                <div>
+                  <h3>Small spelling slips are fine</h3>
+                  <p>
+                    Miss a letter or swap one? “slandr” and “slandar” still find
+                    the right song.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="searchGallery" data-reveal>
+            <figure>
+              <div class="phoneFrame">
+                <img
+                  src="/shots/search-1.9-phone.webp"
+                  width="390"
+                  height="844"
+                  alt="Zupper search on a phone with artist cards and one song"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>Search on a phone: artists first, then songs.</figcaption>
+            </figure>
+            <figure class="searchGallery__wide">
+              <div class="browserFrame browserFrame--flat">
+                <div class="browserFrame__bar" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                  <div class="browserFrame__url">Artist view</div>
+                </div>
+                <img
+                  src="/shots/artist-1.9-desktop.webp"
+                  width="1280"
+                  height="900"
+                  alt="Artist view for SLANDER with its songs"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>An artist card opens their songs, with a way back.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--paper" id="features">
+        <div class="wrap">
+          <div class="section__head" data-reveal>
+            <span class="kicker kicker--ink">Everything in one calm place</span>
+            <h2>Play it. Keep it. Bring your own.</h2>
+            <p>
+              Zupper is a full music player, not a preview box. Stream from
+              open catalogs, save songs to your device, add local files, and
+              connect Spotify only if you want to.
+            </p>
+          </div>
+
+          <div class="featureGrid">
+            <article class="feature" data-reveal>
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              </span>
+              <h3>Yours offline</h3>
+              <p>
+                Save songs to <code>Downloads/Zupper Music</code> on Android,
+                or to the app on the web. Downloads and local files share one
+                offline list in Your Library.
+              </p>
+            </article>
+            <article class="feature" data-reveal>
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </span>
+              <h3>Local files welcome</h3>
+              <p>
+                Add MP3, WAV, OGG, M4A, AAC, FLAC, OPUS or WebM. Zupper reads
+                the title, artist, album and cover art for you.
+              </p>
+            </article>
+            <article class="feature" data-reveal>
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/></svg>
+              </span>
+              <h3>Synced lyrics</h3>
+              <p>
+                Open the Lyrics tab in the full player. Lines move with the
+                song and stay cached for offline listening. Free from LRCLIB;
+                turn them off in Settings whenever you like.
+              </p>
+            </article>
+            <article class="feature" data-reveal>
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+              </span>
+              <h3>Sleep timer &amp; playlists</h3>
+              <p>
+                Set 15, 30, 45 or 60 minutes and let playback stop on its own.
+                Build playlists from any song, then shuffle or pick up from
+                Recently played.
+              </p>
+            </article>
+            <article class="feature" data-reveal>
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+              </span>
+              <h3>Spotify, only if you want</h3>
+              <p>
+                When the build includes Spotify, connect it for playlists,
+                Discover Weekly, search and remote playback. Without it, every
+                Spotify button stays hidden.
+              </p>
+            </article>
+            <article class="feature" data-reveal>
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+              </span>
+              <h3>Made for every screen</h3>
+              <p>
+                1.9 fixes the phone frame for good: content sits clear of
+                notches, camera cutouts and gesture bars, while backgrounds
+                reach the very edge. On phones, navigation moves to a bottom
+                tab bar.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--shots" id="shots">
+        <div class="wrap">
+          <div class="section__head" data-reveal>
+            <span class="kicker">A look inside</span>
+            <h2>Quiet interface. Loud covers.</h2>
+            <p>
+              Ink, paper, acid lime and signal coral. Sora and Manrope type.
+              Four accent colours in Settings: lime, coral, lilac and mint.
+            </p>
+          </div>
+
+          <div class="shotGrid" data-reveal>
+            <figure class="shot shot--wide">
+              <img
+                src="/shots/search-1.9-desktop.webp"
+                width="1280"
+                height="900"
+                alt="Desktop search results for slander - all you need to know"
+                loading="lazy"
+              />
+              <figcaption>Search: artists on top, the exact song below.</figcaption>
+            </figure>
+            <figure class="shot shot--tall">
+              <img
+                src="/shots/settings-1.9-phone.webp"
+                width="390"
+                height="844"
+                alt="Zupper Settings on a phone"
+                loading="lazy"
+              />
+              <figcaption>Settings on a phone.</figcaption>
+            </figure>
+            <figure class="shot shot--wide">
+              <img
+                src="/shots/settings-1.9-desktop.webp"
+                width="1280"
+                height="900"
+                alt="Zupper Settings sheet on desktop"
+                loading="lazy"
+              />
+              <figcaption>Accent, lyrics, motion, storage and updates in one sheet.</figcaption>
+            </figure>
+            <figure class="shot shot--tall">
+              <img
+                src="/shots/home-1.9-phone.webp"
+                width="390"
+                height="844"
+                alt="Zupper Home on a phone"
+                loading="lazy"
+              />
+              <figcaption>Home, edge to edge.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--download" id="download">
+        <div class="wrap download">
+          <div class="download__copy" data-reveal>
+            <span class="kicker">Download</span>
+            <h2>Zupper 1.9.0</h2>
+            <p>
+              The direct Android build. Saves songs to your Downloads folder
+              and can check GitHub for updates. The Play Store bundle is the
+              same app without the in-app installer.
+            </p>
+            <div class="download__actions">
+              <a class="button button--lime" href="/download">
+                Download APK
+              </a>
+              <a class="button button--ghost" href="/download/play">
+                Play Store bundle (.aab)
+              </a>
+            </div>
+            <p class="download__fine">
+              Android 8.0+ · Free · No account ·
+              <a href="https://github.com/Knighty7-ciper/zupper/releases/tag/v1.9.0" rel="noopener">Release notes &amp; source</a>
+            </p>
+            <p class="download__fine">
+              Only download or save music you have the right to keep.
+            </p>
+          </div>
+
+          <div class="download__card" data-reveal>
+            <div class="download__row">
+              <span>Version</span>
+              <strong>1.9.0</strong>
+            </div>
+            <div class="download__row">
+              <span>Android build</span>
+              <strong>versionCode 12</strong>
+            </div>
+            <div class="download__row">
+              <span>APK size</span>
+              <strong id="apk-size">See release assets</strong>
+            </div>
+            <div class="download__row">
+              <span>Bundle</span>
+              <strong>APK + Play AAB</strong>
+            </div>
+            <div class="hashBox">
+              <span class="hashBox__label">APK SHA-256</span>
+              <code id="apk-sha">See the v1.9.0 release notes</code>
+              <button
+                type="button"
+                class="copyButton"
+                id="copy-hash"
+                data-copy-hash=""
+              >
+                <span>Copy hash</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="wrap siteFooter__inner">
+        <a class="brand brand--footer" href="/" aria-label="Zupper home">
+          <img src="/favicon.svg" alt="" width="30" height="30" />
+          <span class="brand__name">zupper</span>
+        </a>
+        <p class="siteFooter__line">A sleeve-first music player.</p>
+        <nav aria-label="Footer">
+          <a href="/privacy">Privacy</a>
+          <a href="/design">Design notes</a>
+          <a href="https://github.com/Knighty7-ciper/zupper" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

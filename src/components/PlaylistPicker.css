@@ -5,7 +5,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: calc(18px + var(--z-safe-top)) calc(18px + var(--z-safe-right))
+    calc(18px + var(--z-safe-bottom)) calc(18px + var(--z-safe-left));
   background: rgba(4, 5, 10, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);

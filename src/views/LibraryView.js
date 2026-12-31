@@ -64,7 +64,7 @@ function LibraryView({
   };
 
   const filters = [
-    { key: "all", label: "All offline songs" },
+    { key: "all", label: "All" },
     { key: "downloads", label: "Downloads" },
     { key: "local", label: "Local files" },
     { key: "liked", label: "Favourites" },
@@ -111,24 +111,24 @@ function LibraryView({
       ? {
           icon: <FolderOpenIcon />,
           title: "No local files yet",
-          text: "Pick audio from this device. Your files join downloads in one shelf and never leave the phone.",
+          text: "Pick audio from this device.",
         }
       : activeFilter === "downloads"
       ? {
           icon: <LibraryMusicIcon />,
           title: "No downloads yet",
-          text: "Tap the download icon on any song in Search. It lands in Downloads/Zupper Music and plays without internet.",
+          text: "Tap download on any song in Search.",
         }
       : activeFilter === "liked"
       ? {
           icon: <FavoriteIcon />,
           title: "No favourite songs yet",
-          text: "Tap the heart on any song you love. Zupper keeps it here. Press download to keep it offline too.",
+          text: "Tap the heart on any song.",
         }
       : {
           icon: <LibraryMusicIcon />,
-          title: "Nothing on your shelf yet",
-          text: "Find a song in Search and tap download, or add music from this device. Everything here plays without internet.",
+          title: "Your library is empty",
+          text: "Find a song in Search or add files from this device.",
         };
 
   const openSearch = () => onNavigate("search");
@@ -243,7 +243,6 @@ function LibraryView({
             </span>
             <span className="playlistTile__text">
               <strong>New playlist</strong>
-              <span>Build your own mix</span>
             </span>
           </button>
         </div>
@@ -253,7 +252,7 @@ function LibraryView({
         <>
           <div className="statStrip">
             <div className="statStrip__item">
-              <span>Offline songs</span>
+              <span>Downloads</span>
               <strong>{localTracks.length}</strong>
             </div>
             <div className="statStrip__item">

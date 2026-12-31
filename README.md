@@ -1,23 +1,69 @@
 # Zupper
 
 Zupper is a sleeve-first music player for Android, iOS and the web. Search
-songs from around the world, press play, and keep them offline. Spotify,
-local files and your saved songs live in one calm place.
+songs and artists, press play, and keep songs offline. Spotify, local files
+and your saved songs live in one calm place.
 
-[![Zupper Home in 1.7](docs/shots/home-1.7-desktop.png)](docs/talk.html)
+[![Zupper 1.9 Home on desktop](docs/shots/home-1.9-desktop.png)](https://zupper-anc4zc.freebuff.site)
 
-**[Product & design notes](docs/case-study.html)** ·
+**[Website](https://zupper-anc4zc.freebuff.site)** ·
+**[Search](https://zupper-anc4zc.freebuff.site/#search)** ·
+**[Design notes](docs/case-study.html)** ·
 **[How Zupper works, step by step (talk)](docs/talk.html)** ·
-**[1.7 growth notes and homework](docs/GROWTH_1.7.md)** ·
 **[Privacy policy](docs/privacy-policy.md)** ·
-**[Play Store pack](docs/PLAY_STORE.md)** ·
-**[Download 1.8.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.8.0/zupper-1.8.0.apk)** ·
-**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.8.0/zupper-1.8.0-play.aab)**
+**[Play Store pack](docs/PLAY_STORE.md)**
+
+**[Download Zupper 1.9.0 APK](https://github.com/Knighty7-ciper/zupper/releases/download/v1.9.0/zupper-1.9.0.apk)** ·
+**[Play Store AAB](https://github.com/Knighty7-ciper/zupper/releases/download/v1.9.0/zupper-1.9.0-play.aab)** ·
+**[Release notes](https://github.com/Knighty7-ciper/zupper/releases/tag/v1.9.0)**
+
+## New in 1.9.0
+
+- **Search rebuilt around the song request.** Adopts
+  [Fuse.js](https://github.com/krisk/Fuse) (Apache-2.0) and wraps it in
+  music-aware ranking. Every useful word in a query must match the title,
+  artist or album, or the whole phrase must appear. Type
+  `slander - all you need to know` and unrelated songs that only share the
+  word “slander” stay out. Typos such as `slandr` or `slandar` still find the
+  right song.
+- **Artists are separate from songs.** Matching artists appear in their own
+  row above the songs. Tap a card to open that artist's songs, then step back
+  to all results. Like YouTube, but for music search.
+- **Numbered pages instead of an 80-song wall.** Songs are served 20 per page
+  from a ranked pool of up to 160 results, with page 1, 2, 3, 4…, Prev/Next
+  and a page counter. Changing page brings you back to the top.
+- **Phone layout fixed at the root.** Native safe-area insets are applied once,
+  so the header sits at the top, the tab bar sits at the bottom, backgrounds
+  reach every edge, and content stays clear of notches, camera cutouts and
+  gesture bars. No double padding.
+- **Clearer labels.** Status pills and hand-holding notes are gone from the
+  player, Settings, Home, Library and search. Shorter copy, same features.
+- **Public website.** A download and design site with search notes, phone and
+  desktop screenshots, direct APK and Play bundle links.
+
+## Screenshots
+
+| Home (desktop) | Search (desktop) |
+| --- | --- |
+| ![Zupper 1.9 Home](docs/shots/home-1.9-desktop.png) | ![Search for slander - all you need to know](docs/shots/search-1.9-desktop.png) |
+| **Artist view** | **Settings (desktop)** |
+| ![Artist view for SLANDER](docs/shots/artist-1.9-desktop.png) | ![Zupper 1.9 Settings](docs/shots/settings-1.9-desktop.png) |
+
+| Home (phone) | Search (phone) | Settings (phone) |
+| --- | --- | --- |
+| ![Zupper 1.9 Home on a phone](docs/shots/home-1.9-phone.png) | ![Zupper 1.9 search on a phone](docs/shots/search-1.9-phone.png) | ![Zupper 1.9 Settings on a phone](docs/shots/settings-1.9-phone.png) |
+
+More screenshots are in [docs/shots](docs/shots) and on the
+[website](https://zupper-anc4zc.freebuff.site/#shots).
 
 ## What Zupper does
 
 - **Open catalogs:** Search finds songs from around the world. Zupper plays
-them in one list and does not name the upstream catalogs in the app.
+  them in one list and does not name the upstream catalogs in the app.
+- **Smart search:** Fuse.js fuzzy matching plus local ranking. A query is
+  tried as written, then relaxed to its useful keywords, split into artist and
+  title parts around “-”, “–” or “by”, and finally word-by-word when the
+  candidate pool is thin. Results are cached for 15 minutes.
 - **Yours offline:** The Android app asks for storage permission and saves
   downloaded songs to `Downloads/Zupper Music` on the device. Downloaded songs
   and local files share one offline list. Favourite songs, Downloads and Local
@@ -41,9 +87,8 @@ them in one list and does not name the upstream catalogs in the app.
 - **Synced lyrics:** Open the full player and switch to the Lyrics tab. Lines
   move with the song and scroll to the current line. Lyrics come from the free
   LRCLIB catalog and are saved for offline use. Turn them off in Settings.
-- **More catalogs:** Search combines open catalogs. A Jamendo adapter adds
-  worldwide Creative Commons songs with legal download links when
-  `REACT_APP_JAMENDO_CLIENT_ID` is set. The app never shows catalog names.
+- **More catalogs:** A Jamendo adapter adds worldwide Creative Commons songs
+  with legal download links when `REACT_APP_JAMENDO_CLIENT_ID` is set.
 - **Full player:** Open the Now playing sheet from the footer artwork or the
   expand button. It has large artwork with a blurred backdrop, seek bar,
   shuffle, repeat, favourite, download, add-to-playlist, sleep timer, volume,
@@ -52,9 +97,8 @@ them in one list and does not name the upstream catalogs in the app.
 - **Built for every screen:** Fluid gutters, type and grids scale from small
   phones to ultra-wide monitors. At 900 px and below the sidebar becomes a
   bottom tab bar (Home, Search, Library, Favourites) with a compact mini
-  player above it. The viewport is edge-to-edge and respects notches, camera
-  cutouts and gesture bars on every side. Landscape phones get a shorter
-  header, footer and tabs.
+  player above it. Native SystemBars insets keep content clear of notches,
+  camera cutouts and gesture bars on every side.
 - **Scene sleeves:** 16 numbered record-sleeve tiles, including Afrobeats,
   Amapiano, Latin, K-Pop, Bollywood, Arabic, French, Gospel, Jazz, Hip-Hop and
   Lo-Fi. Each has a short scene line and a peeking disc.
@@ -98,16 +142,55 @@ download Spotify-protected audio; Spotify playback stays inside Spotify.
 
 Play Store listing text, Data Safety answers, asset checklist and release steps
 are in [docs/PLAY_STORE.md](docs/PLAY_STORE.md). The privacy policy is in
-[docs/privacy-policy.md](docs/privacy-policy.md) and served by the web app at
-`/privacy.html` (also copied to `docs/privacy.html` for GitHub Pages). When
-GitHub Pages is enabled for `/docs`, the design case study is the site index
-and the policy is at `/privacy.html`.
+[docs/privacy-policy.md](docs/privacy-policy.md), served by the web app at
+`/privacy.html`, and on the website at `/privacy`.
+
+## Website
+
+The public site lives in [`site/`](site):
+
+- `site/public/index.html` — landing page, search notes, screenshots, download
+  and checksum.
+- `site/public/design.html` — design case study (mirrors
+  `docs/case-study.html` with `.webp` screenshots).
+- `site/public/privacy.html` — privacy policy.
+- `site/worker.js` — Cloudflare Worker that redirects `/download` to the
+  latest APK, `/download/play` to the Play bundle, and falls back to the
+  landing page for unknown page routes.
+- `freebuff-site.json` — Sites manifest. Published at
+  [zupper-anc4zc.freebuff.site](https://zupper-anc4zc.freebuff.site).
+
+## Search engine
+
+`src/lib/search.js` holds the ranking engine; `src/lib/catalog.js` gathers and
+caches candidates; `src/views/SearchView.js` renders the artists row, songs,
+artist view and numbered pages.
+
+- **Query parsing:** `"artist - title"` and `"title by artist"` split into
+  parts. Filler words (`the`, `to`, `of`, `feat`, `ft`, `x`…) are ignored for
+  matching; `u` normalises to `you`.
+- **Token matching:** every useful query word must match a word in the title,
+  artist or album (prefix or small edit distance), or the full phrase must
+  appear. Short words allow one typo; words of 8+ letters allow two.
+- **Ranking:** coverage of title, artist and album; exact and prefix title
+  matches; exact and prefix artist matches; split-part bonus; Fuse.js score;
+  and a small popularity tie-break.
+- **Candidate gathering:** catalog track search (popular + newest), archive
+  search (Creative Commons and public-domain items only) and Jamendo when
+  configured. Long or misspelled queries are relaxed word by word only when
+  the first pass leaves fewer than 30 candidates.
+- **Pagination:** 160 ranked tracks kept per query, 20 per page. Artists come
+  from the catalog artist search, ranked by name and handle, and only shown when
+  they have at least one track. An artist view loads up to 100 tracks from
+  that profile and paginates them the same way.
+- **Cache:** ranked results, artists and artist tracks are cached in memory
+  and `localStorage` for 15 minutes. Settings → Clear search cache removes
+  them.
 
 ## Run it
 
-Requirements: Node.js 24 or newer and npm. The scripts set the OpenSSL legacy
-flag needed by Create React App 3 on modern Node versions. Capacitor 9's CLI
-also needs Node 24+.
+Require Node 18+ and npm. Capacitor 9's CLI also needs Node 24+ for native
+builds.
 
 ```bash
 npm install
@@ -162,7 +245,7 @@ REACT_APP_JAMENDO_CLIENT_ID=your_jamendo_client_id
    (Settings → Secrets and variables → Actions → Variables). The release
    workflow passes it to the web build. `SPOTIFY_CLIENT_ID` works the same way.
 4. Restart the dev server or rebuild. Search and Home pick Jamendo up
-automatically; tracks without download permission hide the download icon.
+   automatically; tracks without download permission hide the download icon.
 
 ## Synced lyrics
 
@@ -183,7 +266,8 @@ device; Settings can clear the lyric cache or turn lyrics off.
 - Removing a track in Your Library deletes its file from Downloads and the app.
 - Browsers and phones can clear app data. If space runs out, remove a few
   tracks and try again.
-- Catalog search results and home shelves are cached briefly for speed.
+- Catalog search results, artist tracks and home shelves are cached briefly
+  for speed.
 
 ## Updates
 
@@ -198,9 +282,9 @@ device; Settings can clear the lyric cache or turn lyrics off.
 ### Publishing an update
 
 1. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and the
-   matching version in `package.json`, `package-lock.json`,
-   `src/lib/appUpdate.js` and the fallback in `AppUpdaterPlugin.java`).
-2. Commit and push to `main`, or push a tag such as `v1.8.0`.
+   matching version in `package.json`, `package-lock.json` and
+   `src/lib/appUpdate.js`).
+2. Commit and push to `main`, or push a tag such as `v1.9.0`.
 3. Run the **Publish Android release** workflow with the version number. It
    builds the web app, syncs Capacitor, runs
    `./gradlew assembleGithubRelease bundlePlayRelease`, checks the Play
@@ -226,6 +310,9 @@ npx cap open android
 - Android permissions: `INTERNET`, `REQUEST_INSTALL_PACKAGES` (self-update),
   `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE`
   (storage access for song downloads).
+- Safe areas: `capacitor.config.json` sets SystemBars `insetsHandling` to
+  `native`; CSS reads `env(safe-area-inset-*)` once. Do not also pad with
+  Capacitor's injected inset variables.
 - Native code: `AppUpdaterPlugin.java` (self-update) and
   `ZupperStoragePlugin.java` (Downloads/Zupper Music storage).
 - Native builds bundle the web app and do not use the service worker.
@@ -250,20 +337,25 @@ npx cap open android
 src/
   App.js                 Session restore, Spotify loading, login gate
   Player.js              Audio playback, streaming, downloads, likes, updates
-  Body.js                New Home: featured song, quick picks, recently played
+  Body.js                Home: featured song, quick picks, recently played
   Login.js               Welcome screen and optional Spotify connect
-  Header.js              Search bar, mobile brand and account status
+  Header.js              Search bar and settings entry
   Sidebar.js             Navigation, collection, your playlists, Spotify
   Footer.js              Mini player bar with like, seek, queue and volume
-  views/SearchView.js    Zupper Music search, genres, Spotify results
+  views/SearchView.js    Search: artists row, songs, artist view, pages
   views/LibraryView.js   All songs, Downloads, Local files, Liked, playlists
   views/PlaylistView.js  One user playlist: play, shuffle, remove, delete
-  lib/catalog.js         Catalog search, normalisation and download helpers
+  lib/search.js          Fuse.js ranking, query parsing and token matching
+  lib/catalog.js         Candidate gathering, caching, pages and downloads
   lib/playlists.js       Playlist IDs, storage parsing and track snapshots
   lib/localDb.js         IndexedDB + Downloads/Zupper Music storage
   lib/appUpdate.js       PWA and Android update checks
-  components/            Brand, LogoMark, CoverArt, NowPlaying, PlaylistPicker,
-                         Toast, UpdatePrompt
+  components/            Brand, LogoMark, CoverArt, NowPlaying, SettingsSheet,
+                         PlaylistPicker, Toast, UpdatePrompt
+site/
+  worker.js              Sites Worker: download redirects and page fallback
+  public/                Landing page, design notes, privacy, fonts, shots
+freebuff-site.json       Sites manifest (points at site/worker.js)
 android/                 Capacitor Android shell, github/play flavours,
                          AppUpdater and ZupperStorage plugins
 ios/                     Capacitor iOS shell

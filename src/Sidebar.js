@@ -214,30 +214,20 @@ function Sidebar({ onLogout, onOpenSettings }) {
             </button>
           </div>
         )}
-        <button
-          type="button"
-          className="sidebar__device"
-          onClick={() => go("library", "all")}
-          title="Open Your Library"
-        >
-          <span className="sidebar__deviceEyebrow">On this device</span>
-          {localTracks.length ? (
-            <>
-              <strong>
-                {localTracks.length}{" "}
-                {localTracks.length === 1 ? "song" : "songs"} ready
-              </strong>
-              <span>
-                {formatBytes(offlineSize)} · Downloads/Zupper Music
-              </span>
-            </>
-          ) : (
-            <>
-              <strong>Your offline shelf is empty</strong>
-              <span>Tap the download icon on any song to save it here.</span>
-            </>
-          )}
-        </button>
+        {localTracks.length > 0 && (
+          <button
+            type="button"
+            className="sidebar__device"
+            onClick={() => go("library", "all")}
+            title="Open your library"
+          >
+            <strong>
+              {localTracks.length}{" "}
+              {localTracks.length === 1 ? "song" : "songs"}
+            </strong>
+            <span>{formatBytes(offlineSize)}</span>
+          </button>
+        )}
         {onOpenSettings && (
           <button
             type="button"
@@ -247,7 +237,6 @@ function Sidebar({ onLogout, onOpenSettings }) {
             <SettingsIcon />
             <span>
               <strong>Settings</strong>
-              <small>Sound, look and storage</small>
             </span>
           </button>
         )}

@@ -121,16 +121,6 @@ function NowPlaying({
     ? spotifyTrack.id
     : "zupper";
 
-  const provider = isLocal
-    ? !localTrack
-      ? "Zupper"
-      : localTrack.source === "catalog"
-      ? localTrack.providerLabel || "Streaming online"
-      : localTrack.source === "local"
-      ? "On this device"
-      : "Downloaded · offline"
-    : "Spotify";
-
   const likeTrack = localTrack
     ? localTrack
     : spotifyTrack
@@ -212,7 +202,6 @@ function NowPlaying({
             <KeyboardArrowDownIcon />
           </button>
           <span className="nowPlaying__barTitle">Now playing</span>
-          <span className="nowPlaying__provider">{provider}</span>
         </header>
 
         {title ? (
@@ -236,12 +225,6 @@ function NowPlaying({
               </div>
 
               <div className="nowPlaying__infoCol">
-                <span className="eyebrow nowPlaying__eyebrow">
-                  {provider}
-                  {localTrack && localTrack.license
-                    ? ` · ${localTrack.license}`
-                    : ""}
-                </span>
                 <h1 className="nowPlaying__title">{title}</h1>
                 <p className="nowPlaying__artist">{artist || "Unknown artist"}</p>
                 {album && <p className="nowPlaying__album">{album}</p>}
@@ -277,14 +260,8 @@ function NowPlaying({
                         if (!downloadBusy) onDownload(localTrack);
                       }}
                       disabled={downloadBusy}
-                      aria-label={`Download ${
-                        localTrack.title || "this song"
-                      } for offline listening`}
-                      title={
-                        downloadBusy
-                          ? "Downloading…"
-                          : "Download for offline listening"
-                      }
+                      aria-label={`Download ${localTrack.title || "this song"}`}
+                      title={downloadBusy ? "Downloading…" : "Download"}
                     >
                       {downloadBusy ? (
                         <span className="spinner spinner--small" />
@@ -334,13 +311,6 @@ function NowPlaying({
                   {sleepRemaining > 0 && !timerOpen && (
                     <span className="nowPlaying__timerLabel">
                       Sleep in {formatTime(sleepRemaining)}
-                    </span>
-                  )}
-                  {isLocal && queueList.length > 0 && (
-                    <span className="nowPlaying__queueTag">
-                      <QueueMusicIcon />
-                      {queueList.length}{" "}
-                      {queueList.length === 1 ? "song" : "songs"} in queue
                     </span>
                   )}
                 </div>
@@ -501,14 +471,13 @@ function NowPlaying({
         ) : (
           <div className="nowPlaying__empty">
             <QueueMusicIcon />
-            <h2>The stage is empty</h2>
-            <p>Pick a track from Home or Search. It will play here.</p>
+            <h2>Nothing playing</h2>
             <button
               type="button"
               className="btn btn--primary btn--small"
               onClick={onClose}
             >
-              Back to music
+              Close
             </button>
           </div>
         )}

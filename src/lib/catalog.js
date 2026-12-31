@@ -1,12 +1,22 @@
+import {
+  rankTracks,
+  rankArtists,
+  buildAudiusQueries,
+  buildArtistQueries,
+  buildLeaveOneOutQueries,
+} from "./search";
+
 const API_BASE = "https://api.audius.co/v1";
 const APP_NAME = "Zupper";
-const CACHE_PREFIX = "zupper_music_v4_";
+const CACHE_PREFIX = "zupper_music_v5_";
 const SEARCH_CACHE_MS = 15 * 60 * 1000;
 const HOME_CACHE_MS = 45 * 60 * 1000;
 const ARCHIVE_SEARCH = "https://archive.org/advancedsearch.php";
 const ARCHIVE_METADATA = "https://archive.org/metadata";
 const ARCHIVE_DOWNLOAD = "https://archive.org/download";
 const MIN_FULL_SECONDS = 40;
+const MAX_SEARCH_RESULTS = 160;
+const DEFAULT_PAGE_SIZE = 20;
 const MAX_SONG_SECONDS = 1800;
 const JAMENDO_API = "https://api.jamendo.com/v3.0/tracks/";
 const JAMENDO_CLIENT_ID = (process.env.REACT_APP_JAMENDO_CLIENT_ID || "").trim();
@@ -183,6 +193,40 @@ function normalizeAudius(raw) {
     downloadable: true,
     playCount: Number(raw.play_count) || 0,
   };
+}
+
+/* ------------------------------ Audius (artists) --------------------- */
+
+function normalizeArtist(raw) {
+  if (!raw || !raw.id || raw.is_deactivated) return null;
+  const name = textValue(raw.name) || textValue(raw.handle);
+  if (!name) return null;
+  const picture =
+    raw.profile_picture && typeof raw.profile_picture === "object"
+      ? raw.profile_picture["480x480"] ||
+        raw.profile_picture["150x150"] ||
+        raw.profile_picture["1000x1000"] ||
+        null
+      : textValue(raw.profile_picture) || null;
+  return {
+    id: String(raw.id),
+    name,
+    handle: textValue(raw.handle) || "",
+    avatar: picture,
+    trackCount: Number(raw.track_count) || 0,
+    followers: Number(raw.follower_count) || 0,
+  };
+}
+
+function uniqueArtists(list) {
+  const seen = new Set();
+  const result = [];
+  list.forEach((artist) => {
+    if (!artist || seen.has(artist.id)) return;
+    seen.add(artist.id);
+    result.push(artist);
+  });
+  return result;
 }
 
 /* ------------------------------ Internet Archive (tracks) ------------ */
@@ -466,108 +510,228 @@ async function searchRaw(query, limit, sortByPopular, offset = 0) {
   return uniqueTracks(list.map(normalizeAudius));
 }
 
-async function searchAudius(query) {
-  const errors = [];
-  const fetchSafe = (value, count, popular) =>
+async function fetchJsonSafe(url, timeoutMs, retries = 1) {
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      return await fetchJson(url, timeoutMs);
+    } catch (error) {
+      if (attempt < retries) {
+        await new Promise((resolve) => window.setTimeout(resolve, 450));
+      }
+    }
+  }
+  return null;
+}
+
+async function searchAudiusArtists(query) {
+  const queries = buildArtistQueries(query);
+  const list = queries.length ? queries : [query];
+  const bodies = await Promise.all(
+    list.map((item) =>
+      fetchJsonSafe(
+        `${API_BASE}/users/search?${new URLSearchParams({
+          query: item,
+          limit: "10",
+          app_name: APP_NAME,
+        }).toString()}`,
+        9000
+      )
+    )
+  );
+  const artists = [];
+  bodies.forEach((body) => {
+    const rows = Array.isArray(body && body.data) ? body.data : [];
+    rows.forEach((raw) => {
+      const artist = normalizeArtist(raw);
+      if (artist) artists.push(artist);
+    });
+  });
+  return uniqueArtists(artists);
+}
+
+async function searchAudiusCandidates(query, errors) {
+  const queries = buildAudiusQueries(query);
+  const primary = queries.length ? queries[0] : query;
+  const fetchSafePage = (value, count, popular) =>
     searchRaw(value, count, popular).catch((error) => {
       errors.push(error);
       return [];
     });
 
-  // Merge popular and newest results so fewer songs are hidden.
-  const [popular, newest] = await Promise.all([
-    fetchSafe(query, 100, true),
-    fetchSafe(query, 100, false),
-  ]);
-  let merged = uniqueTracks(popular.concat(newest)).filter((track) =>
+  const requests = [
+    fetchSafePage(primary, 100, true),
+    fetchSafePage(primary, 100, false),
+  ];
+  queries.slice(1).forEach((item) => {
+    requests.push(fetchSafePage(item, 100, true));
+  });
+  const groups = await Promise.all(requests);
+  let pool = uniqueTracks([].concat.apply([], groups)).filter((track) =>
     isFullSong(track.duration)
   );
 
-  // A long query can be too narrow. Search single words as a fallback.
-  const words = query
-    .split(/\s+/)
-    .filter((word) => word.length >= 3)
-    .slice(0, 3);
-  if (merged.length < 25 && words.length > 1) {
-    const extraGroups = await Promise.all(
-      words.map((word) => fetchSafe(word, 40, true))
-    );
-    extraGroups.forEach((group) => {
-      merged = uniqueTracks(merged.concat(group)).filter((track) =>
-        isFullSong(track.duration)
+  // A long or misspelled query can be too narrow for the catalog. Relax it
+  // word by word, fetch the candidates, then rank them locally.
+  if (pool.length < 30) {
+    const relaxed = buildLeaveOneOutQueries(query);
+    if (relaxed.length) {
+      const extra = await Promise.all(
+        relaxed.map((item) => fetchSafePage(item, 60, true))
       );
-    });
+      pool = uniqueTracks(pool.concat([].concat.apply([], extra))).filter(
+        (track) => isFullSong(track.duration)
+      );
+    }
   }
-  if (!merged.length && errors.length) throw errors[0];
-  return merged;
+  return pool;
 }
 
-function interleave(groups) {
-  const result = [];
-  const seen = new Set();
-  const longest = groups.reduce(
-    (max, group) => Math.max(max, group ? group.length : 0),
-    0
+async function gatherSearchPool(clean) {
+  const errors = [];
+  const archiveQuery = clean.replace(/\s+[-–—]\s+/g, " ").trim();
+  const [audius, archive, jamendo] = await Promise.all([
+    searchAudiusCandidates(clean, errors).catch(() => []),
+    searchArchive(archiveQuery || clean, 18).catch(() => []),
+    searchJamendo(clean, 50).catch(() => []),
+  ]);
+  const pool = uniqueTracks(audius.concat(archive, jamendo)).filter((track) =>
+    isFullSong(track.duration)
   );
-  for (let index = 0; index < longest; index += 1) {
-    for (let g = 0; g < groups.length; g += 1) {
-      const group = groups[g];
-      const track = group && group[index];
-      if (track && !seen.has(track.id)) {
-        seen.add(track.id);
-        result.push(track);
+  return { pool, errors };
+}
+
+/**
+ * Search songs and artists, one page at a time.
+ * Returns 20 songs per page by default, from a ranked pool of up to 160.
+ */
+export async function searchCatalogPage(query, options = {}) {
+  const clean = String(query || "").replace(/\s+/g, " ").trim();
+  const page = Math.max(1, Number(options.page) || 1);
+  const pageSize = Math.min(
+    40,
+    Math.max(1, Number(options.pageSize) || DEFAULT_PAGE_SIZE)
+  );
+  if (clean.length < 2) {
+    return { items: [], artists: [], page, pageSize, total: 0, totalPages: 0 };
+  }
+  const cacheKey = `search:${clean.toLowerCase()}`;
+  const artistKey = `artists:${clean.toLowerCase()}`;
+  const force = options.force === true;
+  let ranked = force ? null : readCache(cacheKey, SEARCH_CACHE_MS);
+  let artists = force ? null : readCache(artistKey, SEARCH_CACHE_MS);
+
+  if (!ranked || !artists) {
+    if (inFlight.has(cacheKey) && !force) {
+      const shared = await inFlight.get(cacheKey);
+      ranked = shared.tracks;
+      artists = shared.artists;
+    } else {
+      const work = (async () => {
+        const { pool, errors } = await gatherSearchPool(clean);
+        const rankedTracks = rankTracks(pool, clean).slice(
+          0,
+          MAX_SEARCH_RESULTS
+        );
+        // Artist lookup runs after the song burst so the catalog does not
+        // rate-limit it.
+        const artistPool = await searchAudiusArtists(clean).catch(() => []);
+        const rankedArtists = rankArtists(artistPool, clean, { limit: 6 });
+        writeCache(cacheKey, rankedTracks);
+        writeCache(artistKey, rankedArtists);
+        if (!rankedTracks.length && !rankedArtists.length && errors.length) {
+          throw errors[0];
+        }
+        return { tracks: rankedTracks, artists: rankedArtists };
+      })();
+      inFlight.set(cacheKey, work);
+      try {
+        const result = await work;
+        ranked = result.tracks;
+        artists = result.artists;
+      } finally {
+        inFlight.delete(cacheKey);
       }
     }
   }
-  return result;
+
+  ranked = ranked || [];
+  artists = artists || [];
+  const total = ranked.length;
+  const totalPages = total > 0 ? Math.ceil(total / pageSize) : 0;
+  const safePage = totalPages ? Math.min(page, totalPages) : page;
+  const start = (safePage - 1) * pageSize;
+  return {
+    items: total ? ranked.slice(start, start + pageSize) : [],
+    artists,
+    page: safePage,
+    pageSize,
+    total,
+    totalPages,
+  };
 }
 
+/** Older callers want a flat list, for example Home's quick picks. */
 export async function searchCatalog(query, options = {}) {
-  const clean = String(query || "").trim();
-  if (clean.length < 2) return [];
-  const limit = Math.max(1, options.limit || 80);
-  const cacheKey = `search:${clean.toLowerCase()}`;
-  if (options.force !== true) {
-    const cached = readCache(cacheKey, SEARCH_CACHE_MS);
-    if (cached) return cached.slice(0, limit);
-  }
+  const limit = Math.max(1, Number(options.limit) || 12);
+  const result = await searchCatalogPage(query, {
+    page: 1,
+    pageSize: limit,
+    force: options.force,
+  });
+  return result.items;
+}
 
-  if (inFlight.has(cacheKey) && options.force !== true) {
-    const tracks = await inFlight.get(cacheKey);
-    return tracks.slice(0, limit);
+/** Paginated songs for one artist profile. */
+export async function getArtistTracks(artist, options = {}) {
+  const id = artist && artist.id;
+  const page = Math.max(1, Number(options.page) || 1);
+  const pageSize = Math.min(
+    40,
+    Math.max(1, Number(options.pageSize) || DEFAULT_PAGE_SIZE)
+  );
+  if (!id) {
+    return { items: [], page, pageSize, total: 0, totalPages: 0 };
   }
-
-  const work = (async () => {
-    // Query every source together. One failing source does not stop the others.
-    const [audius, archive, jamendo] = await Promise.all([
-      searchAudius(clean).catch(() => []),
-      searchArchive(clean).catch(() => []),
-      searchJamendo(clean, 14).catch(() => []),
-    ]);
-    const merged = interleave([audius, archive, jamendo])
-      .filter((track) => isFullSong(track.duration))
-      .slice(0, 120);
-    if (merged.length) writeCache(cacheKey, merged);
-    return merged;
-  })();
-
-  inFlight.set(cacheKey, work);
-  try {
-    const merged = await work;
-    if (!merged.length) {
-      // Fresh error message if Audius also failed.
-      await catalogGet(
-        `/tracks/search?${new URLSearchParams({
-          query: clean,
-          limit: "1",
-          app_name: APP_NAME,
-        }).toString()}`
-      );
-    }
-    return merged.slice(0, limit);
-  } finally {
-    inFlight.delete(cacheKey);
+  const cacheKey = `artist:${id}`;
+  let tracks =
+    options.force === true ? null : readCache(cacheKey, SEARCH_CACHE_MS);
+  if (!tracks) {
+    const body = await fetchJson(
+      `${API_BASE}/users/${encodeURIComponent(id)}/tracks?${new URLSearchParams(
+        { limit: "100", offset: "0", app_name: APP_NAME }
+      ).toString()}`,
+      10000
+    );
+    const rows = Array.isArray(body && body.data) ? body.data : [];
+    tracks = uniqueTracks(
+      rows.map((raw) => {
+        if (!raw) return null;
+        const fallbackUser = {
+          id,
+          name: artist.name,
+          handle: artist.handle,
+        };
+        return normalizeAudius(
+          raw.user ? raw : Object.assign({}, raw, { user: fallbackUser })
+        );
+      })
+    ).filter((track) => isFullSong(track.duration));
+    tracks.sort(
+      (a, b) => (Number(b.playCount) || 0) - (Number(a.playCount) || 0)
+    );
+    writeCache(cacheKey, tracks);
   }
+  const total = tracks.length;
+  const totalPages = total > 0 ? Math.ceil(total / pageSize) : 0;
+  const safePage = totalPages ? Math.min(page, totalPages) : page;
+  const start = (safePage - 1) * pageSize;
+  return {
+    items: total ? tracks.slice(start, start + pageSize) : [],
+    page: safePage,
+    pageSize,
+    total,
+    totalPages,
+  };
 }
 
 export async function getHomeCatalog(options = {}) {

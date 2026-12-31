@@ -3,8 +3,6 @@
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
-  padding: var(--z-safe-top) var(--z-safe-right) var(--z-safe-bottom)
-    var(--z-safe-left);
   overflow: hidden;
   background: radial-gradient(1100px 560px at 92% -12%, rgba(216, 255, 79, 0.075) 0%, transparent 60%),
     radial-gradient(900px 560px at -4% 104%, rgba(255, 107, 74, 0.09) 0%, transparent 58%),
@@ -26,6 +24,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  padding-right: var(--z-safe-right);
+  padding-left: var(--z-safe-left);
   background: linear-gradient(180deg, rgba(29, 21, 42, 0.66) 0%, rgba(8, 9, 15, 0.16) 30%, transparent 52%);
   backdrop-filter: blur(2px);
 }
@@ -85,7 +85,8 @@
   }
 
   .mobileTabs {
-    padding: 2px 8px 3px;
+    padding: 2px calc(8px + var(--z-safe-right))
+      calc(3px + var(--z-safe-bottom)) calc(8px + var(--z-safe-left));
   }
 
   .mobileTab {
@@ -117,9 +118,11 @@
     flex-shrink: 0;
     align-items: stretch;
     gap: 2px;
-    padding: 5px 8px 6px;
+    /* The nav bar background reaches the bottom edge; labels stay above the gesture bar. */
+    padding: 5px calc(8px + var(--z-safe-right))
+      calc(6px + var(--z-safe-bottom)) calc(8px + var(--z-safe-left));
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba(8, 9, 15, 0.96);
+    background: #0b090e;
   }
 
   .mobileTab {
